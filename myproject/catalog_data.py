@@ -370,33 +370,25 @@ HERO_SLIDES = [
 #   podar-international-school.webp  Podar Education Network emblem, from the Shahnoorwadi school page
 #       https://www.podareducation.org/school/chhatrapati-sambhaji-nagar-shahnoorwadi-cbse ->
 #       https://www.podareducation.org/images/logo.png
-# No official logo could be confirmed for Saraswati Bhuvan Prashala, Holy Cross English High School,
-# MGM Clover Dale School or The Jain International School (Beed Bypass): they keep a generated
-# monogram crest (<slug>.svg), not their own logo.
+# Only schools whose official logo could be confirmed are listed (the owner asked to drop the rest:
+# Saraswati Bhuvan Prashala, Holy Cross English High School, MGM Clover Dale School and
+# The Jain International School, Beed Bypass).
 SCHOOLS = [
     # slug, name, area, board, primary colour (card accent / crest), logo file
-    {"slug": "saraswati-bhuvan-prashala", "name": "Saraswati Bhuvan Prashala", "area": "Aurangpura",
-     "board": "State Board", "primary_color": "#7B1E2B"},
-    {"slug": "holy-cross-english-high-school", "name": "Holy Cross English High School", "area": "Cantonment",
-     "board": "State Board", "primary_color": "#1F3A68"},
     {"slug": "kendriya-vidyalaya-aurangabad-cantt", "name": "Kendriya Vidyalaya, Aurangabad Cantt",
      "area": "Padegaon", "board": "CBSE", "primary_color": "#1E5AA8"},
     {"slug": "nath-valley-school", "name": "Nath Valley School", "area": "Paithan Road",
      "board": "CBSE", "primary_color": "#1F6B4A"},
-    {"slug": "mgm-clover-dale-school", "name": "MGM Clover Dale School", "area": "CIDCO N-6",
-     "board": "CBSE", "primary_color": "#0F6E74"},
     {"slug": "stepping-stones-high-school", "name": "Stepping Stones High School", "area": "Jalgaon Road",
      "board": "CBSE", "primary_color": "#B4532A"},
     {"slug": "deogiri-global-academy", "name": "Deogiri Global Academy", "area": "Padampura",
      "board": "CBSE", "primary_color": "#5B2C83"},
-    {"slug": "jain-international-school", "name": "The Jain International School", "area": "Beed Bypass",
-     "board": "CBSE", "primary_color": "#C2410C"},
     {"slug": "riverdale-high-school", "name": "Riverdale High School", "area": "Satara, Beed Bypass",
      "board": "CBSE", "primary_color": "#334155"},
     {"slug": "podar-international-school", "name": "Podar International School", "area": "Shahnoorwadi",
      "board": "CBSE & ICSE", "primary_color": "#A11D33"},
 ]
-# Schools whose real logo is installed, and its file extension; the rest use <slug>.svg crests.
+# Logo file extension per school.
 SCHOOL_LOGO_EXT = {
     "kendriya-vidyalaya-aurangabad-cantt": "svg",
     "nath-valley-school": "webp",
@@ -436,14 +428,10 @@ SCHOOL_ITEMS = {
 
 # Which items each school's page lists, and a small price step per school.
 _SCHOOL_KITS = {
-    "saraswati-bhuvan-prashala": (0, ["shirt-half", "trousers", "skirt", "tie", "belt"]),
-    "holy-cross-english-high-school": (20, ["shirt-half", "trousers", "pinafore", "tie", "belt", "sweater"]),
     "kendriya-vidyalaya-aurangabad-cantt": (-20, ["shirt-half", "trousers", "skirt", "tie", "belt", "sports-tshirt"]),
     "nath-valley-school": (60, ["shirt-full", "trousers", "skirt", "tie", "sweater", "track-pants"]),
-    "mgm-clover-dale-school": (40, ["shirt-half", "trousers", "skirt", "sports-tshirt", "track-pants"]),
     "stepping-stones-high-school": (30, ["shirt-half", "trousers", "pinafore", "tie", "sports-tshirt"]),
     "deogiri-global-academy": (10, ["shirt-half", "trousers", "skirt", "tie", "belt"]),
-    "jain-international-school": (50, ["shirt-half", "trousers", "skirt", "sports-tshirt"]),
     "riverdale-high-school": (40, ["shirt-half", "trousers", "pinafore", "belt", "track-pants"]),
     "podar-international-school": (60, ["shirt-half", "trousers", "skirt", "tie", "sports-tshirt", "sweater"]),
 }

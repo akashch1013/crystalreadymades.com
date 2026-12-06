@@ -246,6 +246,7 @@ export const BlogPage = () => {
               Crystal family, straight to your inbox.
             </p>
             <form
+              noValidate
               onSubmit={(e) => e.preventDefault()}
               className="flex flex-col sm:flex-row gap-3 max-w-md mx-auto"
             >

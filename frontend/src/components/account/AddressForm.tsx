@@ -52,6 +52,9 @@ const AddressForm: React.FC<AddressFormProps> = ({ address: addressProp, onSubmi
 
   const [loading, setLoading] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
+  // Shown in the page instead of native alert() popups.
+  const [formError, setFormError] = useState('');
+  const [locationMessage, setLocationMessage] = useState('');
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
     const target = e.target;
@@ -91,6 +94,7 @@ const AddressForm: React.FC<AddressFormProps> = ({ address: addressProp, onSubmi
     }
 
     try {
+      setFormError('');
       setLoading(true);
       const token = localStorage.getItem('token');
       
@@ -129,7 +133,8 @@ const AddressForm: React.FC<AddressFormProps> = ({ address: addressProp, onSubmi
 
       if (!response.ok) {
         const errorData = await response.json().catch(() => ({}));
-        throw new Error(errorData.message || 'Failed to save address');
+        const firstFieldError = Object.values(errorData).find(v => Array.isArray(v) && typeof v[0] === 'string') as string[] | undefined;
+        throw new Error(errorData.detail || errorData.message || firstFieldError?.[0] || 'Failed to save address');
       }
 
       const updatedUser = await response.json();
@@ -142,7 +147,12 @@ const AddressForm: React.FC<AddressFormProps> = ({ address: addressProp, onSubmi
       navigate(redirectTo === 'checkout' ? '/checkout' : '/account/addresses');
     } catch (error: any) {
       console.error('Error saving address:', error);
-      alert(error.message || 'Failed to save address. Please try again.');
+      setFormError(
+        error instanceof TypeError
+          ? "Couldn't reach the server. Please check your connection and try again."
+          : error.message || 'Failed to save address. Please try again.'
+      );
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     } finally {
       setLoading(false);
     }
@@ -152,10 +162,11 @@ const AddressForm: React.FC<AddressFormProps> = ({ address: addressProp, onSubmi
 
   const handleCurrentLocation = () => {
     if (!navigator.geolocation) {
-      alert("Geolocation is not supported by your browser");
+      setLocationMessage('Your browser does not support location. Please enter the address manually.');
       return;
     }
     
+    setLocationMessage('');
     setLocationLoading(true);
     navigator.geolocation.getCurrentPosition(
       async (position) => {
@@ -186,18 +197,18 @@ const AddressForm: React.FC<AddressFormProps> = ({ address: addressProp, onSubmi
               ...(data.address.state && { state: undefined }),
             }) as Record<string, string>);
           } else {
-             alert("Could not find address details for your location.");
+             setLocationMessage('Could not find address details for your location. Please enter them manually.');
           }
         } catch (error) {
           console.error("Error fetching location data", error);
-          alert("Failed to fetch address details. Please enter manually.");
+          setLocationMessage('Could not fetch address details. Please enter them manually.');
         } finally {
           setLocationLoading(false);
         }
       },
       (error) => {
         console.error("Geolocation error:", error);
-        alert("Unable to retrieve your location. Check your browser location permissions.");
+        setLocationMessage('Could not get your location. Allow location access for this site, or enter the address manually.');
         setLocationLoading(false);
       },
       { timeout: 10000 }
@@ -206,7 +217,10 @@ const AddressForm: React.FC<AddressFormProps> = ({ address: addressProp, onSubmi
 
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-6">
+    <form onSubmit={handleSubmit} className="space-y-6" noValidate>
+      {formError && (
+        <div className="alert alert-error" role="alert">{formError}</div>
+      )}
       
       {/* Personal Info Section */}
       <h3 className="h3 mb-2 pb-2 border-b border-line text-lg">Personal Details</h3>
@@ -259,6 +273,7 @@ const AddressForm: React.FC<AddressFormProps> = ({ address: addressProp, onSubmi
           <Navigation size={18} className={locationLoading ? "animate-pulse" : ""} /> 
           {locationLoading ? "Locating..." : "Use my current location"}
         </button>
+        {locationMessage && <p className="helper mt-2 text-amber-800" role="status">{locationMessage}</p>}
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">

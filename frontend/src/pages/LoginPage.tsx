@@ -80,12 +80,9 @@ const LoginPage: React.FC = () => {
 
       if (success) {
         navigate(redirectTo === 'checkout' ? '/checkout' : redirectTo);
-      } else {
-        setLoginError('Invalid phone or password');
       }
     } catch (error) {
-      setLoginError('An error occurred during login');
-      console.error('Login error:', error);
+      setLoginError(error instanceof Error && error.message ? error.message : 'Could not sign you in. Please try again.');
     } finally {
       setIsSubmitting(false);
     }
@@ -107,7 +104,7 @@ const LoginPage: React.FC = () => {
               </div>
             )}
 
-            <form className="mt-8 space-y-6" onSubmit={handleSubmit}>
+            <form noValidate className="mt-8 space-y-6" onSubmit={handleSubmit}>
               <div>
                 <label htmlFor="phone" className="label mb-1">
                   Phone Number
@@ -161,7 +158,7 @@ const LoginPage: React.FC = () => {
                 <p className="text-sm text-muted">
                   Don't have an account?{' '}
                   <Link
-                    to={`/register${redirectTo !== '/' ? `?redirect=${redirectTo}` : ''}`}
+                    to={`/register${redirectTo !== '/' ? `?redirect=${encodeURIComponent(redirectTo)}` : ''}`}
                     className="text-brand hover:text-brand-strong font-medium"
                   >
                     Sign up

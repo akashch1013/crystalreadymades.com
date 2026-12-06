@@ -1,14 +1,25 @@
   import React, { createContext, useState, useContext, useEffect } from 'react';
   import axios from 'axios';
   import { User } from '../types';
-import { API_BASE } from '../config';
+import { API_BASE, apiErrorMessage } from '../config';
+
+/** Message for a failed login/register call: the server's own words, or a clear fallback. */
+function authErrorMessage(error: any, fallback: string): string {
+  if (!error?.response) {
+    return "Couldn't reach the server. It may be waking up; please try again in a minute.";
+  }
+  if (error.response.status >= 500) return 'Something went wrong on our side. Please try again.';
+  return apiErrorMessage(error, fallback);
+}
 
   interface AuthContextType {
     user: User | null;
     setUser: (user: User | null) => void; // <-- Add this line
     isAuthenticated: boolean;
     isAdmin: boolean;
+    /** Resolves true on success; throws an Error whose message is safe to show the user. */
     login: (phone: string, password: string) => Promise<boolean>;
+    /** Resolves true when the OTP was sent; throws an Error whose message is safe to show the user. */
     register: (name: string, phone: string, password: string, email?: string) => Promise<boolean>;
     verifyOtp: (email: string, otp: string) => Promise<boolean>;
     logout: () => void;
@@ -84,11 +95,7 @@ import { API_BASE } from '../config';
         return true;
       } catch (error: any) {
         console.error('Login failed:', error);
-        const errorMessage = error.response?.data?.detail || error.response?.data?.message;
-        if (errorMessage) {
-          alert(errorMessage);
-        }
-        return false;
+        throw new Error(authErrorMessage(error, 'Invalid phone number or password.'));
       } finally {
         setLoading(false);
       }
@@ -104,12 +111,7 @@ import { API_BASE } from '../config';
         return true;
       } catch (error: any) {
         console.error('Registration failed:', error);
-        if (error.response?.data?.detail) {
-          alert(error.response.data.detail);
-        } else if (error.response?.data?.message) {
-          alert(error.response.data.message);
-        }
-        return false;
+        throw new Error(authErrorMessage(error, 'Could not create your account. Please check your details.'));
       } finally {
         setLoading(false);
       }

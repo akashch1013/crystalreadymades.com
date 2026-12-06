@@ -1,5 +1,5 @@
 import React from 'react';
-import { Routes, Route, Navigate } from 'react-router-dom';
+import { Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import Layout from './components/layout/Layout';
 import HomePage from './pages/HomePage';
 import ProductsPage from './pages/ProductsPage';
@@ -31,6 +31,7 @@ const ProtectedRoute: React.FC<{
   requiresAdmin?: boolean
 }> = ({ element, requiresAuth = true, requiresAdmin = false }) => {
   const { isAuthenticated, isAdmin, loading } = useAuth();
+  const location = useLocation();
   
   if (loading) {
     // Show loading indicator while checking authentication
@@ -39,7 +40,9 @@ const ProtectedRoute: React.FC<{
   
   if (requiresAuth && !isAuthenticated) {
     // Redirect to login page if authentication is required but user is not authenticated
-    return <Navigate to="/login" replace />;
+    // Come back to this page after logging in.
+    const back = location.pathname + location.search;
+    return <Navigate to={`/login?redirect=${encodeURIComponent(back)}`} replace />;
   }
   
   if (requiresAdmin && !isAdmin) {

@@ -128,7 +128,7 @@ const Footer: React.FC = () => {
           {/* 4. Newsletter */}
           <div className="col-span-2 lg:col-span-1">
             <h4 className="text-lg font-semibold mb-4 text-text">Stay Updated</h4>
-            <form className="flex flex-col space-y-3">
+            <form className="flex flex-col space-y-3" noValidate onSubmit={(e) => e.preventDefault()}>
               <input
                 type="email"
                 placeholder="Email address"

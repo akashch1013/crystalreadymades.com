@@ -183,6 +183,15 @@ const Header: React.FC = () => {
 
           {/* Icons - Desktop */}
           <div className="hidden md:flex items-center space-x-4">
+            {/* The cart is open to everyone; login is asked for at checkout. */}
+            <Link to="/cart" className="relative text-muted hover:text-brand" aria-label="Cart">
+              <ShoppingCart size={22} />
+              {cartItemCount > 0 && (
+                <span className="absolute -top-2 -right-2 bg-brand text-white text-xs rounded-full w-5 h-5 flex items-center justify-center">
+                  {cartItemCount}
+                </span>
+              )}
+            </Link>
             {isAuthenticated ? (
               <>
                 {/* Desktop wishlist icon moved into the account dropdown menu */}
@@ -194,14 +203,6 @@ const Header: React.FC = () => {
                     </span>
                   )}
                 </Link> */}
-                <Link to="/cart" className="relative text-muted hover:text-brand">
-                  <ShoppingCart size={22} />
-                  {cartItemCount > 0 && (
-                    <span className="absolute -top-2 -right-2 bg-brand text-white text-xs rounded-full w-5 h-5 flex items-center justify-center">
-                      {cartItemCount}
-                    </span>
-                  )}
-                </Link>
                 {/* Top notification icon hidden on desktop */}
                 {/* <Link to="/notifications" className="relative text-muted hover:text-brand">
                   <Bell size={22} />
@@ -270,16 +271,14 @@ const Header: React.FC = () => {
               </Link>
             )}
 
-            {isAuthenticated && (
-              <Link to="/cart" className="relative mr-4 text-muted">
-                <ShoppingCart size={22} />
-                {cartItemCount > 0 && (
-                  <span className="absolute -top-2 -right-2 bg-brand text-white text-xs rounded-full w-5 h-5 flex items-center justify-center">
-                    {cartItemCount}
-                  </span>
-                )}
-              </Link>
-            )}
+            <Link to="/cart" className="relative mr-4 text-muted" aria-label="Cart">
+              <ShoppingCart size={22} />
+              {cartItemCount > 0 && (
+                <span className="absolute -top-2 -right-2 bg-brand text-white text-xs rounded-full w-5 h-5 flex items-center justify-center">
+                  {cartItemCount}
+                </span>
+              )}
+            </Link>
             <button
               onClick={toggleMobileMenu}
               className="text-muted focus:outline-none"

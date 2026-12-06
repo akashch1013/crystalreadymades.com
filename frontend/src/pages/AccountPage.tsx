@@ -12,12 +12,14 @@ import {
 } from 'lucide-react';
 import { Order } from '../types';
 import { formatPrice, API_BASE, statusBadgeClass } from '../config';
+import { useConfirm } from '../contexts/ConfirmContext';
 
 // ─────────────────────────────────────────
 // AddressList
 // ─────────────────────────────────────────
 const AddressList: React.FC = () => {
   const { user, refreshUser } = useAuth();
+  const confirm = useConfirm();
 
   useEffect(() => {
     refreshUser();
@@ -41,7 +43,7 @@ const AddressList: React.FC = () => {
   };
 
   const handleDelete = async (addressId: string) => {
-    if (!window.confirm('Delete this address?')) return;
+    if (!(await confirm({ title: 'Delete this address?', confirmText: 'Delete', danger: true }))) return;
     try {
       const apiUrl = API_BASE;
       const token = localStorage.getItem('token');
@@ -242,6 +244,10 @@ const AccountSettings: React.FC = () => {
 
   const handlePasswordSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!currentPwd || !newPwd || !confirmPwd) {
+      setPwdMsg({ type: 'error', text: 'Please fill in all three password fields.' });
+      return;
+    }
     if (newPwd !== confirmPwd) {
       setPwdMsg({ type: 'error', text: 'New passwords do not match.' });
       return;
@@ -293,7 +299,7 @@ const AccountSettings: React.FC = () => {
           </div>
         )}
 
-        <form onSubmit={handlePasswordSubmit} className="space-y-4 max-w-md">
+        <form noValidate onSubmit={handlePasswordSubmit} className="space-y-4 max-w-md">
           <div>
             <label htmlFor="currentPassword" className="label mb-1.5">Current Password</label>
             <input

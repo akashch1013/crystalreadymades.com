@@ -160,11 +160,16 @@ const CartSummary: React.FC = () => {
         )}
       </form>
       
+      {!isAuthenticated && (
+        <p className="alert border-line bg-surface-muted text-text mb-3">
+          Log in or create an account to place your order. Your cart will be kept.
+        </p>
+      )}
       <button
         onClick={handleCheckout}
         className="btn btn-primary w-full"
       >
-        Proceed to Checkout
+        {isAuthenticated ? 'Proceed to Checkout' : 'Log in to Checkout'}
       </button>
       
       <div className="mt-4 text-center text-sm text-muted">

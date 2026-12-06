@@ -53,10 +53,10 @@ class LoginView(APIView):
         try:
             user = User.objects.get(phone=phone)
         except User.DoesNotExist:
-            return Response({"detail": "Invalid credentials"}, status=status.HTTP_401_UNAUTHORIZED)
+            return Response({"detail": "Incorrect phone number or password."}, status=status.HTTP_401_UNAUTHORIZED)
             
         if not user.check_password(password):
-            return Response({"detail": "Invalid credentials"}, status=status.HTTP_401_UNAUTHORIZED)
+            return Response({"detail": "Incorrect phone number or password."}, status=status.HTTP_401_UNAUTHORIZED)
             
         if not user.is_email_verified:
             return Response({"detail": "Please verify your email before logging in"}, status=status.HTTP_403_FORBIDDEN)

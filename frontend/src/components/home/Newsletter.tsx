@@ -42,7 +42,7 @@ const Newsletter: React.FC = () => {
               </p>
             </div>
           ) : (
-            <form onSubmit={handleSubmit} className="flex flex-col sm:flex-row gap-2">
+            <form noValidate onSubmit={handleSubmit} className="flex flex-col sm:flex-row gap-2">
               <div className="flex-grow">
                 <input
                   type="email"

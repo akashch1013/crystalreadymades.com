@@ -6,9 +6,11 @@ import { useProducts } from "../contexts/ProductContext";
 import { useCart } from "../contexts/CartContext";
 import { Product } from "../types";
 import { formatPrice } from '../config';
+import { useConfirm } from '../contexts/ConfirmContext';
 
 const WishlistPage: React.FC = () => {
   const { items, removeItem, clearWishlist } = useWishlist();
+  const confirm = useConfirm();
   const { getProductById } = useProducts();
   const { addItem } = useCart();
 
@@ -28,8 +30,8 @@ const WishlistPage: React.FC = () => {
     addItem(product, 1);
   };
 
-  const handleClearWishlist = () => {
-    if (window.confirm("Are you sure you want to clear your wishlist?")) {
+  const handleClearWishlist = async () => {
+    if (await confirm({ title: 'Clear your wishlist?', message: 'All saved items will be removed.', confirmText: 'Clear wishlist', danger: true })) {
       clearWishlist();
     }
   };

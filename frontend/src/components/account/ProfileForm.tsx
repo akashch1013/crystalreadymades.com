@@ -31,6 +31,14 @@ const ProfileForm: React.FC = () => {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!formData.name.trim()) {
+      setMessage({ type: 'error', text: 'Please enter your name.' });
+      return;
+    }
+    if (formData.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email.trim())) {
+      setMessage({ type: 'error', text: 'Please enter a valid email address.' });
+      return;
+    }
     try {
       setIsSaving(true);
       const apiUrl = API_BASE;
@@ -212,7 +220,7 @@ const ProfileForm: React.FC = () => {
             </div>
           )}
 
-          <form onSubmit={handleVerifyOtp} className="space-y-5 max-w-md">
+          <form noValidate onSubmit={handleVerifyOtp} className="space-y-5 max-w-md">
             <div>
               <label htmlFor="otp" className="label mb-1.5">Enter OTP Code</label>
               <input
@@ -272,7 +280,7 @@ const ProfileForm: React.FC = () => {
             </div>
           )}
 
-          <form onSubmit={handleSubmit} className="space-y-5">
+          <form noValidate onSubmit={handleSubmit} className="space-y-5">
             {/* Full Name */}
             <div>
               <label htmlFor="name" className="label mb-1.5 flex items-center gap-1.5">

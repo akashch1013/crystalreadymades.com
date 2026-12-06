@@ -12,6 +12,7 @@ import { useProducts } from "../../contexts/ProductContext";
 import { useToast } from "../../contexts/ToastContext";
 import { Order, OrderStatus } from "../../types";
 import { formatPrice, API_BASE, orderCustomerName, statusBadgeClass } from '../../config';
+import { useConfirm } from '../../contexts/ConfirmContext';
 
 type AdminReview = {
   id: string | number;
@@ -239,6 +240,7 @@ const EditProductWrapper: React.FC<{ onSubmit: (product: any) => void | Promise<
 const ProductsManagement: React.FC = () => {
   const { products, deleteProduct, refreshProducts } = useProducts();
   const { success } = useToast();
+  const confirm = useConfirm();
   const navigate = useNavigate();
 
   React.useEffect(() => {
@@ -325,8 +327,8 @@ const ProductsManagement: React.FC = () => {
                           <button
                             className="btn btn-secondary px-3 py-2 text-red-600 hover:text-red-700"
                             title="Delete product"
-                            onClick={() => {
-                              if (confirm("Are you sure you want to delete this product?")) {
+                            onClick={async () => {
+                              if (await confirm({ title: `Delete "${product.name}"?`, message: 'This removes the product from the store.', confirmText: 'Delete product', danger: true })) {
                                 deleteProduct(product.id);
                               }
                             }}

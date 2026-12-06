@@ -117,12 +117,9 @@ const RegisterPage: React.FC = () => {
       if (success) {
         // Stop redirect and switch to OTP verification view
         setIsVerifying(true);
-      } else {
-        setRegisterError('Phone number or email already exists');
       }
     } catch (error) {
-      setRegisterError('An error occurred during registration');
-      console.error('Registration error:', error);
+      setRegisterError(error instanceof Error && error.message ? error.message : 'Could not create your account. Please try again.');
     } finally {
       setIsSubmitting(false);
     }
@@ -175,7 +172,7 @@ const RegisterPage: React.FC = () => {
                   </p>
                 </div>
 
-                <form onSubmit={handleVerifyOtp} className="space-y-6">
+                <form noValidate onSubmit={handleVerifyOtp} className="space-y-6">
                   <div>
                     <label htmlFor="otp" className="label text-center block mb-2">
                       Enter OTP Code
@@ -231,7 +228,7 @@ const RegisterPage: React.FC = () => {
                 </div>
               )}
               
-              <form className="space-y-5" onSubmit={handleSubmit}>
+              <form noValidate className="space-y-5" onSubmit={handleSubmit}>
                 <div>
                   <label htmlFor="name" className="label mb-1">
                     Full Name

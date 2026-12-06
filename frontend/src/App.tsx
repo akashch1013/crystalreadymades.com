@@ -9,6 +9,7 @@ import { OrderProvider } from './contexts/OrderContext';
 import { NotificationProvider } from './contexts/NotificationContext';
 import { ToastProvider } from './contexts/ToastContext';
 import ScrollToTop from './components/layout/ScrollToTop';
+import { ConfirmProvider } from './contexts/ConfirmContext';
 
 function App() {
   return (
@@ -21,7 +22,9 @@ function App() {
               <NotificationProvider>
                 <OrderProvider>
                   <ToastProvider>
-                    <AppRouter />
+                    <ConfirmProvider>
+                      <AppRouter />
+                    </ConfirmProvider>
                   </ToastProvider>
                 </OrderProvider>
               </NotificationProvider>

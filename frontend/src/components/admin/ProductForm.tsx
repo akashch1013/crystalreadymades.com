@@ -250,7 +250,7 @@ const ProductForm: React.FC<ProductFormProps> = ({ product, onSubmit }) => {
   };
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-6">
+    <form noValidate onSubmit={handleSubmit} className="space-y-6">
       {submitError.length > 0 && (
         <div className="alert alert-error" role="alert">
           <p className="font-medium">

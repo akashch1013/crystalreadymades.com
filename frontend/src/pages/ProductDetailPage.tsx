@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Link, useParams, useNavigate } from 'react-router-dom';
-import { Star, Heart, ShoppingBag, Share2, ChevronLeft, ChevronRight } from 'lucide-react';
+import { Star, Heart, ShoppingBag, Share2, ChevronLeft, ChevronRight, Check } from 'lucide-react';
 import ProductReview from '../components/products/ProductReview';
 import { useProducts } from '../contexts/ProductContext';
 import { useCart } from '../contexts/CartContext';
@@ -14,7 +14,7 @@ const ProductDetailPage: React.FC = () => {
   const { slug } = useParams<{ slug: string }>();
   const navigate = useNavigate();
   const { getProductBySlug } = useProducts();
-  const { addItem } = useCart();
+  const { addItem, isInCart } = useCart();
   const { addItem: addToWishlist, removeItem: removeFromWishlist, isInWishlist } = useWishlist();
   const { user } = useAuth();
   const { success, info, error: showError } = useToast();
@@ -82,8 +82,9 @@ const ProductDetailPage: React.FC = () => {
         return;
       }
 
+      // addItem merges into the existing line for this product, so this never creates a duplicate.
       addItem(product, quantity);
-      success(`${product.name} added to cart`);
+      success('Added to cart');
     }
   };
   
@@ -408,7 +409,12 @@ const ProductDetailPage: React.FC = () => {
           
           {/* Action Buttons */}
           <div className="space-y-4">
-            {product.inStock ? (
+            {isInCart(product.id) ? (
+              <Link to="/cart" className="btn btn-secondary w-full" aria-label="In cart. View cart">
+                <Check size={18} className="mr-2" />
+                In cart — View cart
+              </Link>
+            ) : product.inStock ? (
               <button
                 onClick={handleAddToCart}
                 className="btn btn-primary w-full"

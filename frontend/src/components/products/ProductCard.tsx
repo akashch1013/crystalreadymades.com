@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { Heart, ShoppingBag, Star } from 'lucide-react';
+import { Check, Heart, ShoppingBag, Star } from 'lucide-react';
 import { Product } from '../../types';
 import { useCart } from '../../contexts/CartContext';
 import { useWishlist } from '../../contexts/WishlistContext';
@@ -48,12 +48,13 @@ const StarRating: React.FC<{ rating: number; count?: number }> = ({ rating, coun
 };
 
 const ProductCard: React.FC<ProductCardProps> = ({ product, layout = 'grid' }) => {
-  const { addItem } = useCart();
+  const { addItem, isInCart, removeProduct } = useCart();
   const { addItem: addToWishlist, removeItem: removeFromWishlist, isInWishlist } = useWishlist();
   const { success, info } = useToast();
 
   const isWishlisted = isInWishlist(product.id);
   const isOutOfStock = product.quantity <= 0;
+  const inCart = isInCart(product.id);
 
   const discountPct = product.salePrice
     ? Math.round(((product.price - product.salePrice) / product.price) * 100)
@@ -66,9 +67,13 @@ const ProductCard: React.FC<ProductCardProps> = ({ product, layout = 'grid' }) =
   const handleAddToCart = (e: React.MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
-    if (!isOutOfStock) {
+    // Toggle: a second click takes the product back out of the cart.
+    if (inCart) {
+      removeProduct(product.id);
+      info('Removed from cart');
+    } else if (!isOutOfStock) {
       addItem(product, 1);
-      success(`${product.name} added to cart`);
+      success('Added to cart');
     }
   };
 
@@ -144,12 +149,19 @@ const ProductCard: React.FC<ProductCardProps> = ({ product, layout = 'grid' }) =
               )}
             </div>
             <button
+              type="button"
               onClick={handleAddToCart}
-              disabled={isOutOfStock}
-              className="shrink-0 rounded-full border border-line bg-surface p-1.5 text-text transition-colors hover:border-brand hover:bg-brand hover:text-white disabled:cursor-not-allowed disabled:opacity-40 sm:p-2"
-              aria-label="Add to cart"
+              disabled={isOutOfStock && !inCart}
+              className={`shrink-0 rounded-full border p-1.5 transition-colors disabled:cursor-not-allowed disabled:opacity-40 sm:p-2 ${
+                inCart
+                  ? 'border-brand bg-brand text-white hover:border-brand-strong hover:bg-brand-strong'
+                  : 'border-line bg-surface text-text hover:border-brand hover:bg-brand hover:text-white'
+              }`}
+              aria-pressed={inCart}
+              aria-label={inCart ? 'Remove from cart' : 'Add to cart'}
+              title={inCart ? 'In cart (tap to remove)' : 'Add to cart'}
             >
-              <ShoppingBag size={16} />
+              {inCart ? <Check size={16} strokeWidth={2.5} /> : <ShoppingBag size={16} />}
             </button>
           </div>
         </div>
@@ -237,14 +249,23 @@ const ProductCard: React.FC<ProductCardProps> = ({ product, layout = 'grid' }) =
           <div className="mb-4" />
 
           {/* Add to cart / Stock status */}
-          {isOutOfStock ? (
+          {isOutOfStock && !inCart ? (
             <p className="text-sm font-semibold text-red-700 mb-3">Currently unavailable.</p>
           ) : (
             <button
+              type="button"
               onClick={handleAddToCart}
-              className="btn btn-primary w-full sm:w-auto"
+              aria-pressed={inCart}
+              className={`btn w-full sm:w-auto ${inCart ? 'btn-secondary' : 'btn-primary'}`}
             >
-              Add to Cart
+              {inCart ? (
+                <>
+                  <Check size={18} className="mr-2" />
+                  In cart · Remove
+                </>
+              ) : (
+                'Add to Cart'
+              )}
             </button>
           )}
         </div>

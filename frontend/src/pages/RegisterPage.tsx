@@ -87,8 +87,8 @@ const RegisterPage: React.FC = () => {
     
     if (!formData.password.trim()) {
       newErrors.password = 'Password is required';
-    } else if (formData.password.length < 6) {
-      newErrors.password = 'Password must be at least 6 characters';
+    } else if (formData.password.length < 8) {
+      newErrors.password = 'Password must be at least 8 characters';
     }
     
     if (formData.password !== formData.confirmPassword) {
@@ -111,12 +111,15 @@ const RegisterPage: React.FC = () => {
     setRegisterError('');
     
     try {
-      // register() from AuthContext sets the user and token in localStorage.
-      const success = await register(formData.name, formData.phone, formData.password, formData.email);
-      
-      if (success) {
-        // Stop redirect and switch to OTP verification view
+      const { verificationRequired } = await register(formData.name, formData.phone, formData.password, formData.email);
+
+      if (verificationRequired) {
+        // Switch to the OTP verification view (the redirect effect waits while verifying).
         setIsVerifying(true);
+      } else {
+        // Account created and already logged in by register(): same exit as after OTP success.
+        success('Account created! Welcome to CrystalReadymade');
+        navigate(redirectTo === 'checkout' ? '/checkout' : redirectTo);
       }
     } catch (error) {
       setRegisterError(error instanceof Error && error.message ? error.message : 'Could not create your account. Please try again.');
@@ -292,7 +295,7 @@ const RegisterPage: React.FC = () => {
                     value={formData.password}
                     onChange={handleChange}
                     className={`input ${errors.password ? 'border-red-500 focus:border-red-500 focus:ring-red-200' : ''}`}
-                    placeholder="Minimum 6 characters"
+                    placeholder="Minimum 8 characters"
                   />
                   {errors.password && <p className="mt-1 text-sm text-red-600">{errors.password}</p>}
                 </div>

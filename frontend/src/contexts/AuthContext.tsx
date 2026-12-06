@@ -8,7 +8,10 @@ function authErrorMessage(error: any, fallback: string): string {
   if (!error?.response) {
     return "Couldn't reach the server. It may be waking up; please try again in a minute.";
   }
-  if (error.response.status >= 500) return 'Something went wrong on our side. Please try again.';
+  if (error.response.status >= 500) {
+    const detail = error.response.data?.detail;
+    return typeof detail === 'string' && detail.trim() ? detail : 'Something went wrong on our side. Please try again.';
+  }
   return apiErrorMessage(error, fallback);
 }
 
@@ -19,8 +22,11 @@ function authErrorMessage(error: any, fallback: string): string {
     isAdmin: boolean;
     /** Resolves true on success; throws an Error whose message is safe to show the user. */
     login: (phone: string, password: string) => Promise<boolean>;
-    /** Resolves true when the OTP was sent; throws an Error whose message is safe to show the user. */
-    register: (name: string, phone: string, password: string, email?: string) => Promise<boolean>;
+    /**
+     * Resolves { verificationRequired: true } when an OTP was emailed, or { verificationRequired: false }
+     * when the account was created and the user is already logged in. Throws an Error whose message is safe to show the user.
+     */
+    register: (name: string, phone: string, password: string, email?: string) => Promise<{ verificationRequired: boolean }>;
     verifyOtp: (email: string, otp: string) => Promise<boolean>;
     logout: () => void;
     refreshUser: () => Promise<void>;
@@ -34,7 +40,7 @@ function authErrorMessage(error: any, fallback: string): string {
     isAuthenticated: false,
     isAdmin: false,
     login: async () => false,
-    register: async () => false,
+    register: async () => ({ verificationRequired: true }),
     verifyOtp: async () => false,
     logout: () => {},
     refreshUser: async () => {},
@@ -101,14 +107,32 @@ function authErrorMessage(error: any, fallback: string): string {
       }
     };
 
-    const register = async (name: string, phone: string, password: string, email?: string): Promise<boolean> => {
+    const register = async (
+      name: string,
+      phone: string,
+      password: string,
+      email?: string,
+    ): Promise<{ verificationRequired: boolean }> => {
       try {
         setLoading(true);
         const apiUrl = API_BASE;
-        await axios.post(`${apiUrl}/api/auth/register`, { name, phone, password, email });
-        
-        // Backend now only sends OTP. Login happens after verification!
-        return true;
+        const response = await axios.post(`${apiUrl}/api/auth/register`, { name, phone, password, email });
+        const data = response.data || {};
+
+        // The account was created straight away (no email verification): log in now.
+        if (data.email_verification_required === false && data.token && data.user) {
+          setUser(data.user);
+          localStorage.setItem('user', JSON.stringify(data.user));
+          localStorage.setItem('token', data.token);
+
+          axios.defaults.headers.common = axios.defaults.headers.common || {};
+          axios.defaults.headers.common.Authorization = `Bearer ${data.token}`;
+
+          return { verificationRequired: false };
+        }
+
+        // Otherwise an OTP was emailed; login happens after verification.
+        return { verificationRequired: true };
       } catch (error: any) {
         console.error('Registration failed:', error);
         throw new Error(authErrorMessage(error, 'Could not create your account. Please check your details.'));

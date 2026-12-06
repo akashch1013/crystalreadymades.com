@@ -27,6 +27,10 @@ interface CartContextValue {
   addItem: (product: Product, quantity: number) => void;
   updateQuantity: (itemId: string, quantity: number) => void;
   removeItem: (itemId: string) => void;
+  /** True when any cart line belongs to this product. */
+  isInCart: (productId: string | number) => boolean;
+  /** Removes every cart line for this product. */
+  removeProduct: (productId: string | number) => void;
   clearCart: () => void;
   itemCount: number;
   /**
@@ -57,6 +61,8 @@ const CartContext = createContext<CartContextValue>({
   addItem: () => {},
   updateQuantity: () => {},
   removeItem: () => {},
+  isInCart: () => false,
+  removeProduct: () => {},
   clearCart: () => {},
   itemCount: 0,
   subtotal: 0,
@@ -233,7 +239,7 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
     setItems(prevItems => {
       const existingItemIndex = prevItems.findIndex(
-        item => item.productId === product.id
+        item => String(item.productId) === String(product.id)
       );
       if (existingItemIndex >= 0) {
         const updatedItems = [...prevItems];
@@ -283,6 +289,14 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
     setItems(prevItems => prevItems.filter(item => item.id !== itemId));
   };
 
+  const sameProduct = (a: string | number, b: string | number) => String(a) === String(b);
+
+  const isInCart = (productId: string | number) => items.some(item => sameProduct(item.productId, productId));
+
+  const removeProduct = (productId: string | number) => {
+    setItems(prevItems => prevItems.filter(item => !sameProduct(item.productId, productId)));
+  };
+
   const clearCart = () => {
     setItems([]);
     setCouponCode(null);
@@ -326,6 +340,8 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
       addItem,
       updateQuantity,
       removeItem,
+      isInCart,
+      removeProduct,
       clearCart,
       itemCount,
       subtotal,

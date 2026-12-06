@@ -241,6 +241,80 @@ class ChangePasswordView(APIView):
         return Response({"detail": "Password updated."})
 
 
+RESET_CODE_SENT = ("If an account with that phone number has an email address, "
+                   "we've sent a 6-digit code to it.")
+RESET_CODE_INVALID = "That code is wrong or has expired. Please request a new one."
+
+
+def _latest_reset_otp(user):
+    return user.password_reset_otps.filter(used=False).order_by('-created_at').first()
+
+
+class ForgotPasswordView(APIView):
+    """POST {phone}: email a password-reset code to the account's address.
+
+    Always answers the same way, so it can't be used to find out which phone
+    numbers have accounts. A new code is sent at most once a minute."""
+    permission_classes = [AllowAny]
+    authentication_classes = []
+    parser_classes = [JSONParser]
+
+    def post(self, request):
+        phone = str(request.data.get('phone') or '').strip()
+        if not phone:
+            return Response({"detail": "Please enter your phone number."}, status=status.HTTP_400_BAD_REQUEST)
+
+        user = User.objects.filter(phone=phone, is_active=True).first()
+        if user and user.email:
+            latest = _latest_reset_otp(user)
+            if not latest or timezone.now() - latest.created_at >= timedelta(seconds=60):
+                user.password_reset_otps.filter(used=False).update(used=True)
+                code = email_service.generate_otp()
+                PasswordResetOTP.objects.create(user=user, otp_hash=hashlib.sha256(code.encode()).hexdigest())
+                email_service.send_password_reset_otp(user_name=user.name or 'there', to_email=user.email, otp=code)
+        return Response({"detail": RESET_CODE_SENT})
+
+
+class ResetPasswordView(APIView):
+    """POST {phone, otp, new_password}: set a new password with an emailed code."""
+    permission_classes = [AllowAny]
+    authentication_classes = []
+    parser_classes = [JSONParser]
+
+    def post(self, request):
+        phone = str(request.data.get('phone') or '').strip()
+        code = str(request.data.get('otp') or '').strip()
+        new = request.data.get('new_password') or ''
+        if not phone or not code:
+            return Response({"detail": "Please enter your phone number and the code from the email."},
+                            status=status.HTTP_400_BAD_REQUEST)
+        if len(new) < 8:
+            return Response({"detail": "New password must be at least 8 characters."},
+                            status=status.HTTP_400_BAD_REQUEST)
+
+        user = User.objects.filter(phone=phone, is_active=True).first()
+        otp = _latest_reset_otp(user) if user else None
+        if not otp or otp.is_expired() or otp.attempts >= PasswordResetOTP.MAX_ATTEMPTS:
+            return Response({"detail": RESET_CODE_INVALID}, status=status.HTTP_400_BAD_REQUEST)
+        if not otp.check_otp(code):
+            otp.attempts += 1
+            otp.save(update_fields=['attempts'])
+            left = PasswordResetOTP.MAX_ATTEMPTS - otp.attempts
+            if left <= 0:
+                return Response({"detail": RESET_CODE_INVALID}, status=status.HTTP_400_BAD_REQUEST)
+            return Response({"detail": f"Incorrect code. {left} attempt{'s' if left != 1 else ''} left."},
+                            status=status.HTTP_400_BAD_REQUEST)
+
+        with transaction.atomic():
+            otp.used = True
+            otp.save(update_fields=['used'])
+            user.set_password(new)
+            # The code arrived by email, so the address is proven.
+            user.is_email_verified = True
+            user.save(update_fields=['password', 'is_email_verified'])
+        return Response({"detail": "Your password has been reset. You can now log in."})
+
+
 class UserUpdateView(APIView):
     permission_classes = [IsAuthenticated]
 

@@ -284,3 +284,28 @@ class Coupon(models.Model):
 
     def __str__(self):
         return f"{self.code} ({self.percent_off}% off)"
+
+
+class PasswordResetOTP(models.Model):
+    """A 6-digit password-reset code, stored only as a SHA-256 hash.
+    Valid for 10 minutes and for at most MAX_ATTEMPTS wrong guesses."""
+    MAX_ATTEMPTS = 5
+
+    user = models.ForeignKey('User', on_delete=models.CASCADE, related_name='password_reset_otps')
+    otp_hash = models.CharField(max_length=64)
+    created_at = models.DateTimeField(auto_now_add=True)
+    attempts = models.PositiveSmallIntegerField(default=0)
+    used = models.BooleanField(default=False)
+
+    def is_expired(self):
+        from django.utils import timezone
+        from datetime import timedelta
+        return timezone.now() > self.created_at + timedelta(minutes=10)
+
+    def check_otp(self, otp_input: str) -> bool:
+        import hashlib
+        import hmac
+        return hmac.compare_digest(self.otp_hash, hashlib.sha256(otp_input.encode()).hexdigest())
+
+    def __str__(self):
+        return f"Password reset for {self.user.phone} ({'used' if self.used else 'active'})"

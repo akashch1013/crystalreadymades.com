@@ -25,7 +25,7 @@ export const FAQ = () => {
       icon: <Truck size={24} />,
       title: "Shipping & Delivery",
       questions: [
-        { q: "How long does delivery take in Chhatrapati Sambhajinagar?", a: "For local orders, we typically deliver within 24-48 hours. Professional uniforms may take longer depending on tailoring requirements." },
+        { q: "How long does delivery take in Chhatrapati Sambhajinagar?", a: "Orders are usually delivered within 7-10 business days of being placed, including 2-3 days to prepare and quality-check your order. Custom-tailored uniforms may take longer. You can also collect from our Gulmandi store." },
         { q: "Do you ship across India?", a: "Yes, we ship our readymade collections pan-India via our trusted courier partners." }
       ]
     },
@@ -43,7 +43,7 @@ export const FAQ = () => {
       icon: <RefreshCcw size={24} />,
       title: "Returns & Exchanges",
       questions: [
-        { q: "What is your return policy for e-commerce orders?", a: "We offer a 3-day return window for readymade garments if the tags are intact. Refunds are processed as store credit." },
+        { q: "What is your return policy for e-commerce orders?", a: "Readymade garments can be returned within 7 days of delivery, unused and with tags intact. Refunds go back to your original payment method within 5-7 business days of us receiving the item. See our Refund Policy for details." },
         { q: "Are custom uniforms returnable?", a: "Custom uniforms are non-returnable as they are made to your specific measurements, but we offer free alterations for 7 days." }
       ]
     }

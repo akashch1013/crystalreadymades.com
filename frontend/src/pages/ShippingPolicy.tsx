@@ -27,8 +27,7 @@ const sections: LegalSection[] = [
         <Term>Rest of India:</Term> five (5) to seven (7) business days after processing.
       </p>,
       <p>
-        The total estimated time from order to delivery is seven (7) to ten (10) business days. Most orders are delivered
-        within three (3) to ten (10) business days.
+        The total estimated time from order to delivery is seven (7) to ten (10) business days.
       </p>,
     ],
   },

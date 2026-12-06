@@ -4,6 +4,7 @@ import { X, Plus, Minus } from 'lucide-react';
 import { CartItem as CartItemType } from '../../types';
 import { useCart } from '../../contexts/CartContext';
 import { useToast } from '../../contexts/ToastContext';
+import { formatPrice } from '../../config';
 
 interface CartItemProps {
   item: CartItemType;
@@ -92,11 +93,11 @@ const CartItem: React.FC<CartItemProps> = ({ item }) => {
             
             <div className="flex items-baseline">
               <p className="text-base sm:text-lg font-medium text-text">
-                ₹{totalPrice.toFixed(2)}
+                {formatPrice(totalPrice)}
               </p>
               {item.salePrice && (
                 <p className="ml-1.5 sm:ml-2 text-xs sm:text-sm text-muted line-through">
-                  ₹{(item.price * item.quantity).toFixed(2)}
+                  {formatPrice((item.price * item.quantity))}
                 </p>
               )}
             </div>

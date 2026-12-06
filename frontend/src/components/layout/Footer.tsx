@@ -152,7 +152,7 @@ const Footer: React.FC = () => {
             <div className="flex flex-col sm:flex-row sm:space-x-6 space-y-3 sm:space-y-0 mb-4 md:mb-0 text-center sm:text-left w-full sm:w-auto">
               <div className="flex items-center justify-center sm:justify-start hover:text-text transition-colors">
                 <Mail size={14} className="mr-2" />
-                <span>support@crystalreadymade.com</span>
+                <span>support@crystalreadymades.com</span>
               </div>
 
               <div className="flex items-center justify-center sm:justify-start hover:text-text transition-colors">
@@ -161,7 +161,7 @@ const Footer: React.FC = () => {
               </div>
 
               <a
-                href="https://maps.app.goo.gl/Ah2a5u4x49SEpT5v6"
+                href="https://maps.app.goo.gl/udjoPGbFH8BR2yR89"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="flex items-center justify-center sm:justify-start hover:text-text transition-colors mx-auto sm:mx-0"

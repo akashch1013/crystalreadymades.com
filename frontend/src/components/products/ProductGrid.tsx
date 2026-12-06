@@ -14,23 +14,17 @@ const ProductGrid: React.FC<ProductGridProps> = ({
   loading = false,
   emptyMessage = 'No products found',
 }) => {
-  // Loading skeleton — horizontal card shape
+  // Loading skeleton: same shape as the grid card
   if (loading) {
     return (
-      <div className="flex flex-col gap-4">
-        {[...Array(5)].map((_, i) => (
-          <div key={i} className="flex bg-surface border border-line rounded-2xl overflow-hidden animate-pulse">
-            {/* Image skeleton */}
-            <div className="flex-shrink-0 w-[160px] sm:w-[200px] md:w-[220px] bg-surface-muted" style={{ minHeight: 200 }} />
-            {/* Text skeleton */}
-            <div className="flex-1 p-5 space-y-3">
-              <div className="h-3 bg-surface-muted rounded w-1/4" />
-              <div className="h-5 bg-surface-muted rounded w-3/4" />
-              <div className="h-3 bg-surface-muted rounded w-1/2" />
-              <div className="h-3 bg-surface-muted rounded w-2/3" />
-              <div className="mt-auto pt-4 flex gap-3">
-                <div className="h-8 bg-surface-muted rounded-full w-28" />
-              </div>
+      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-6">
+        {[...Array(6)].map((_, i) => (
+          <div key={i} className="card overflow-hidden animate-pulse">
+            <div className="aspect-square bg-surface-muted" />
+            <div className="p-4 space-y-3">
+              <div className="h-3 bg-surface-muted rounded w-1/3" />
+              <div className="h-4 bg-surface-muted rounded w-3/4" />
+              <div className="h-4 bg-surface-muted rounded w-1/4" />
             </div>
           </div>
         ))}
@@ -49,9 +43,9 @@ const ProductGrid: React.FC<ProductGridProps> = ({
   }
 
   return (
-    <div className="flex flex-col gap-4">
+    <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-6">
       {products.map((product) => (
-        <ProductCard key={product.id} product={product} layout="list" />
+        <ProductCard key={product.id} product={product} />
       ))}
     </div>
   );

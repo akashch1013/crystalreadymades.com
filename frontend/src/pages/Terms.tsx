@@ -392,8 +392,8 @@ export const TermsAndPolicies = () => {
                   <Mail className="text-brand" size={20} />
                   <h3 className="h4 text-text">Email</h3>
                 </div>
-                <a href="mailto:support@crystalreadymade.com" className="text-brand hover:text-brand-dark transition-colors font-medium break-all">
-                  support@crystalreadymade.com
+                <a href="mailto:support@crystalreadymades.com" className="text-brand hover:text-brand-dark transition-colors font-medium break-all">
+                  support@crystalreadymades.com
                 </a>
               </div>
 
@@ -402,8 +402,8 @@ export const TermsAndPolicies = () => {
                   <Phone className="text-brand" size={20} />
                   <h3 className="h4 text-text">Phone</h3>
                 </div>
-                <a href="tel:+919876543210" className="text-brand hover:text-brand-dark transition-colors font-medium">
-                  +91 9876543210
+                <a href="tel:+919130094080" className="text-brand hover:text-brand-dark transition-colors font-medium">
+                  +91 91300 94080
                 </a>
               </div>
 

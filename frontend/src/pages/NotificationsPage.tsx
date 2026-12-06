@@ -9,12 +9,7 @@ const NotificationsPage: React.FC = () => {
   useEffect(() => {
     document.title = 'Notifications | CrystalReadymade';
     
-    // Simulate loading
-    const timer = setTimeout(() => {
-      setLoading(false);
-    }, 800);
-    
-    return () => clearTimeout(timer);
+    setLoading(false);
   }, []);
   
   const handleMarkAsRead = (id: string) => {
@@ -107,7 +102,7 @@ const NotificationsPage: React.FC = () => {
                   : notification.type === 'order'
                   ? 'border-brand'
                   : notification.type === 'promotion'
-                  ? 'border-purple-500'
+                  ? 'border-accent'
                   : 'border-line'
               }`}
             >
@@ -117,7 +112,7 @@ const NotificationsPage: React.FC = () => {
                     notification.type === 'order'
                       ? 'bg-brand/10 text-brand'
                       : notification.type === 'promotion'
-                      ? 'bg-purple-100 text-purple-600'
+                      ? 'bg-accent/20 text-text'
                       : 'bg-surface-muted text-muted'
                   }`}
                 >

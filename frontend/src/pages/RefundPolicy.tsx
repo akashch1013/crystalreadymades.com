@@ -153,7 +153,7 @@ export const RefundPolicy = () => {
                 <div className="text-brand font-bold text-xl min-w-fit w-8 h-8 flex items-center justify-center rounded-full bg-brand/10">1</div>
                 <div>
                   <p className="text-text font-semibold mb-1">Contact Support</p>
-                  <p className="text-muted">Contact our customer support at <a href="mailto:support@crystalreadymade.com" className="text-brand hover:underline font-medium">support@crystalreadymade.com</a> <span className="font-semibold">within 7 days of delivery.</span></p>
+                  <p className="text-muted">Contact our customer support at <a href="mailto:support@crystalreadymades.com" className="text-brand hover:underline font-medium">support@crystalreadymades.com</a> <span className="font-semibold">within 7 days of delivery.</span></p>
                 </div>
               </div>
 
@@ -244,15 +244,15 @@ export const RefundPolicy = () => {
               <div className="bg-surface-muted p-6 rounded-lg border border-line">
                 <Mail className="text-brand mb-3" size={28} />
                 <h3 className="h4 text-text mb-2">Email</h3>
-                <a href="mailto:support@crystalreadymade.com" className="text-brand hover:text-brand-dark transition-colors font-medium break-all">
-                  support@crystalreadymade.com
+                <a href="mailto:support@crystalreadymades.com" className="text-brand hover:text-brand-dark transition-colors font-medium break-all">
+                  support@crystalreadymades.com
                 </a>
               </div>
               <div className="bg-surface-muted p-6 rounded-lg border border-line">
                 <Phone className="text-brand mb-3" size={28} />
                 <h3 className="h4 text-text mb-2">Phone</h3>
-                <a href="tel:+919876543210" className="text-brand hover:text-brand-dark transition-colors font-medium">
-                  +91 9876543210
+                <a href="tel:+919130094080" className="text-brand hover:text-brand-dark transition-colors font-medium">
+                  +91 91300 94080
                 </a>
               </div>
             </div>

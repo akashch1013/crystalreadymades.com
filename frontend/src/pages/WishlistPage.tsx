@@ -5,6 +5,7 @@ import { useWishlist } from "../contexts/WishlistContext";
 import { useProducts } from "../contexts/ProductContext";
 import { useCart } from "../contexts/CartContext";
 import { Product } from "../types";
+import { formatPrice } from '../config';
 
 const WishlistPage: React.FC = () => {
   const { items, removeItem, clearWishlist } = useWishlist();
@@ -81,17 +82,17 @@ const WishlistPage: React.FC = () => {
                       {product.salePrice != null ? (
                         <div className="flex items-center">
                           <span className="text-lg font-semibold text-text">
-                            ₹{product.salePrice.toFixed(2)}
+                            {formatPrice(product.salePrice)}
                           </span>
                           {product.price != null && (
                             <span className="ml-2 text-sm text-muted line-through">
-                              ₹{product.price.toFixed(2)}
+                              {formatPrice(product.price)}
                             </span>
                           )}
                         </div>
                       ) : product.price != null ? (
                         <span className="text-lg font-semibold text-text">
-                          ₹{product.price.toFixed(2)}
+                          {formatPrice(product.price)}
                         </span>
                       ) : (
                         <span className="text-sm text-muted">Price not available</span>

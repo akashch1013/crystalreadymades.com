@@ -5,6 +5,7 @@ import { Product } from '../../types';
 import { useCart } from '../../contexts/CartContext';
 import { useWishlist } from '../../contexts/WishlistContext';
 import { useToast } from '../../contexts/ToastContext';
+import { formatPrice } from '../../config';
 
 interface ProductCardProps {
   product: Product;
@@ -13,6 +14,8 @@ interface ProductCardProps {
 
 /** Renders filled + half + empty stars matching Amazon's style */
 const StarRating: React.FC<{ rating: number; count?: number }> = ({ rating, count }) => {
+  // Show nothing until a product has real reviews.
+  if (!count || rating <= 0) return null;
   const filled = Math.floor(rating);
   const half = rating - filled >= 0.5;
   const empty = 5 - filled - (half ? 1 : 0);
@@ -165,11 +168,11 @@ const ProductCard: React.FC<ProductCardProps> = ({ product, layout = 'grid' }) =
             <div className="flex flex-col">
               {product.salePrice ? (
                 <div className="flex items-center gap-1.5 flex-wrap">
-                  <span className="text-lg font-bold text-text">₹{product.salePrice.toLocaleString()}</span>
-                  <span className="text-xs text-muted line-through">₹{product.price.toLocaleString()}</span>
+                  <span className="text-lg font-bold text-text">{formatPrice(product.salePrice)}</span>
+                  <span className="text-xs text-muted line-through">{formatPrice(product.price)}</span>
                 </div>
               ) : (
-                <span className="text-lg font-bold text-text">₹{product.price.toLocaleString()}</span>
+                <span className="text-lg font-bold text-text">{formatPrice(product.price)}</span>
               )}
             </div>
 
@@ -233,7 +236,7 @@ const ProductCard: React.FC<ProductCardProps> = ({ product, layout = 'grid' }) =
           </p>
 
           {/* Product Name */}
-          <h3 className="text-[16px] sm:text-[18px] font-medium text-[#0f1111] leading-snug mb-1 line-clamp-3 sm:line-clamp-2 group-hover:text-brand transition-colors">
+          <h3 className="text-[16px] sm:text-[18px] font-medium text-text leading-snug mb-1 line-clamp-3 sm:line-clamp-2 group-hover:text-brand transition-colors">
             {product.name}
           </h3>
 
@@ -242,7 +245,7 @@ const ProductCard: React.FC<ProductCardProps> = ({ product, layout = 'grid' }) =
             <StarRating rating={rating} count={reviewCount} />
           </div>
 
-          <p className="text-xs text-[#0f1111] mb-1 sm:hidden">
+          <p className="text-xs text-text mb-1 sm:hidden">
             Brand: <strong>{product.brand || product.category}</strong>
           </p>
 
@@ -257,31 +260,25 @@ const ProductCard: React.FC<ProductCardProps> = ({ product, layout = 'grid' }) =
         <div className="mt-2">
           {/* Price block */}
           <div className="flex items-baseline gap-2 mb-1">
-            <span className="text-[22px] sm:text-[28px] font-medium text-[#0f1111]">
-              <span className="text-[12px] sm:text-[14px] align-top mr-0.5">₹</span>
-              {displayPrice.toLocaleString('en-IN', { minimumFractionDigits: 0 })}
+            <span className="text-[22px] sm:text-[28px] font-medium text-text">
+              {formatPrice(displayPrice)}
             </span>
             {product.salePrice && (
-              <span className="text-sm text-[#565959] line-through">
-                M.R.P: ₹{product.price.toLocaleString('en-IN', { minimumFractionDigits: 0 })}
+              <span className="text-sm text-muted line-through">
+                M.R.P: {formatPrice(product.price)}
               </span>
             )}
           </div>
 
-          {/* Prime / Delivery info simulation */}
-          <div className="mb-4">
-            {/* <p className="text-sm text-[#0f1111]">
-              <span className="text-[#007185] font-semibold">FREE Delivery</span> by Crystal Readymades
-            </p> */}
-          </div>
+          <div className="mb-4" />
 
           {/* Add to cart / Stock status */}
           {isOutOfStock ? (
-            <p className="text-sm font-semibold text-[#B12704] mb-3">Currently unavailable.</p>
+            <p className="text-sm font-semibold text-red-700 mb-3">Currently unavailable.</p>
           ) : (
             <button
               onClick={handleAddToCart}
-              className="bg-brand hover:bg-brand-strong text-white border border-brand shadow-sm rounded-full px-5 py-2 text-sm font-semibold transition-colors w-full sm:w-auto"
+              className="btn btn-primary w-full sm:w-auto"
             >
               Add to Cart
             </button>

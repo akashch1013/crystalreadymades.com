@@ -11,6 +11,7 @@ import {
   Edit2, ShoppingBag, Package, ChevronRight, Lock, Bell, AlertTriangle,
 } from 'lucide-react';
 import { Order } from '../types';
+import { formatPrice, API_BASE, statusBadgeClass } from '../config';
 
 // ─────────────────────────────────────────
 // AddressList
@@ -26,7 +27,7 @@ const AddressList: React.FC = () => {
 
   const handleSetDefault = async (addressId: string) => {
     try {
-      const apiUrl = import.meta.env.VITE_API_URL;
+      const apiUrl = API_BASE;
       const token = localStorage.getItem('token');
       await fetch(`${apiUrl}/api/addresses/${addressId}/set-default`, {
         method: 'PATCH',
@@ -42,7 +43,7 @@ const AddressList: React.FC = () => {
   const handleDelete = async (addressId: string) => {
     if (!window.confirm('Delete this address?')) return;
     try {
-      const apiUrl = import.meta.env.VITE_API_URL;
+      const apiUrl = API_BASE;
       const token = localStorage.getItem('token');
       await fetch(`${apiUrl}/api/addresses/${addressId}`, {
         method: 'DELETE',
@@ -157,23 +158,16 @@ const AddressList: React.FC = () => {
 // RecentOrders — embedded inside account overview
 // ─────────────────────────────────────────
 const RecentOrders: React.FC = () => {
-  const { getOrdersByUser } = useOrders();
+  const { getOrdersByUser, orders: contextOrders, loading: ordersLoading } = useOrders();
   const [orders, setOrders] = useState<Order[]>([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    const userOrders = getOrdersByUser();
-    setOrders(userOrders.slice(0, 3));
+    if (ordersLoading) return;
+    setOrders(getOrdersByUser().slice(0, 3));
     setLoading(false);
-  }, []);
-
-  const statusColors: Record<string, string> = {
-    pending: 'bg-yellow-100 text-yellow-800',
-    processing: 'bg-blue-100 text-blue-700',
-    shipped: 'bg-purple-100 text-purple-700',
-    delivered: 'bg-green-100 text-green-700',
-    cancelled: 'bg-red-50 text-red-600',
-  };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [ordersLoading, contextOrders]);
 
   if (loading) return <div className="card p-6 animate-pulse h-24 bg-surface-muted" />;
 
@@ -209,11 +203,11 @@ const RecentOrders: React.FC = () => {
                   Order #{String(order.id).slice(-8).toUpperCase()}
                 </p>
                 <p className="text-xs text-muted mt-0.5">
-                  {order.items.length} item{order.items.length !== 1 ? 's' : ''} · ₹{order.total.toFixed(0)}
+                  {order.items.length} item{order.items.length !== 1 ? 's' : ''} · {formatPrice(order.total)}
                 </p>
               </div>
 
-              <span className={`badge text-xs font-medium shrink-0 ${statusColors[order.status] || 'bg-surface-muted text-muted'}`}>
+              <span className={`${statusBadgeClass(order.status)} shrink-0`}>
                 {order.status.charAt(0).toUpperCase() + order.status.slice(1)}
               </span>
 
@@ -253,11 +247,28 @@ const AccountSettings: React.FC = () => {
       return;
     }
     setSaving(true);
-    // Placeholder: hook up to a change-password API when ready
-    await new Promise(r => setTimeout(r, 900));
-    setSaving(false);
-    setPwdMsg({ type: 'success', text: 'Password updated successfully!' });
-    setCurrentPwd(''); setNewPwd(''); setConfirmPwd('');
+    setPwdMsg(null);
+    try {
+      const res = await fetch(`${API_BASE}/api/user/change-password`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${localStorage.getItem('token')}`,
+        },
+        body: JSON.stringify({ current_password: currentPwd, new_password: newPwd }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        setPwdMsg({ type: 'error', text: data.detail || 'Could not update the password.' });
+        return;
+      }
+      setPwdMsg({ type: 'success', text: 'Password updated successfully.' });
+      setCurrentPwd(''); setNewPwd(''); setConfirmPwd('');
+    } catch {
+      setPwdMsg({ type: 'error', text: 'Could not reach the server. Please try again.' });
+    } finally {
+      setSaving(false);
+    }
   };
 
   return (

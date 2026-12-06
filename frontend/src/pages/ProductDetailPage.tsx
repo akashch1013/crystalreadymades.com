@@ -8,6 +8,7 @@ import { useWishlist } from '../contexts/WishlistContext';
 import { useAuth } from '../contexts/AuthContext';
 import { useToast } from '../contexts/ToastContext';
 import { Review } from '../types';
+import { formatPrice, API_BASE } from '../config';
 
 const ProductDetailPage: React.FC = () => {
   const { slug } = useParams<{ slug: string }>();
@@ -33,7 +34,6 @@ const ProductDetailPage: React.FC = () => {
       
       const fetchProduct = async () => {
         try {
-          const API_BASE = import.meta.env.VITE_API_URL;
           const response = await fetch(`${API_BASE}/api/products/${slug}`);
           
           if (!response.ok) {
@@ -125,7 +125,6 @@ const ProductDetailPage: React.FC = () => {
     }
 
     try {
-      const API_BASE = import.meta.env.VITE_API_URL;
       const token = localStorage.getItem('token');
       const response = await fetch(`${API_BASE}/api/products/${slug}/reviews`, {
         method: 'POST',
@@ -314,14 +313,14 @@ const ProductDetailPage: React.FC = () => {
           <div className="mb-6">
             {product.salePrice ? (
               <div className="flex items-baseline">
-                <span className="text-2xl font-bold text-text">₹{product.salePrice.toFixed(2)}</span>
-                <span className="ml-2 text-lg text-muted line-through">₹{product.price.toFixed(2)}</span>
+                <span className="text-2xl font-bold text-text">{formatPrice(product.salePrice)}</span>
+                <span className="ml-2 text-lg text-muted line-through">{formatPrice(product.price)}</span>
                 <span className="ml-2 text-sm bg-brand/10 text-brand-strong px-2 py-0.5 rounded-full">
                   {Math.round(((product.price - product.salePrice) / product.price) * 100)}% OFF
                 </span>
               </div>
             ) : (
-              <span className="text-2xl font-bold text-text">₹{product.price.toFixed(2)}</span>
+              <span className="text-2xl font-bold text-text">{formatPrice(product.price)}</span>
             )}
           </div>
           

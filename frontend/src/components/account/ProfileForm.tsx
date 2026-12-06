@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { useAuth } from '../../contexts/AuthContext';
 import { User, Mail, Phone, CheckCircle, Edit2, Save, X, ShieldCheck } from 'lucide-react';
 import axios from 'axios';
+import { API_BASE } from '../../config';
 
 const ProfileForm: React.FC = () => {
   const { user, refreshUser, setUser } = useAuth();
@@ -32,7 +33,7 @@ const ProfileForm: React.FC = () => {
     e.preventDefault();
     try {
       setIsSaving(true);
-      const apiUrl = import.meta.env.VITE_API_URL;
+      const apiUrl = API_BASE;
       const token = localStorage.getItem('token');
       const res = await axios.put(
         `${apiUrl}/api/user/update`,
@@ -77,7 +78,7 @@ const ProfileForm: React.FC = () => {
     setOtpLoading(true);
     setOtpError('');
     try {
-      const apiUrl = import.meta.env.VITE_API_URL;
+      const apiUrl = API_BASE;
       const res = await axios.post(`${apiUrl}/api/auth/verify-email-change`, {
         email: pendingEmail,
         otp,
@@ -104,7 +105,7 @@ const ProfileForm: React.FC = () => {
 
   const handleResendOtp = async () => {
     try {
-      const apiUrl = import.meta.env.VITE_API_URL;
+      const apiUrl = API_BASE;
       const token = localStorage.getItem('token');
       // Re-trigger the update to resend OTP
       await axios.put(

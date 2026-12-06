@@ -4,21 +4,21 @@
 
 @layer base {
   :root {
-    --bg: #f9f6f2;
-    --surface: #ffffff;
-    --surface-muted: #f3efe9;
-    --text: #1f1b1c;
-    --muted: #6f6764;
-    --brand: #e05b7a;
-    --brand-strong: #c84b67;
-    --accent: #d8c7b6;
-    --line: #e7e1da;
+    --bg: 249 246 242; /* #f9f6f2 */
+    --surface: 255 255 255; /* #ffffff */
+    --surface-muted: 243 239 233; /* #f3efe9 */
+    --text: 31 27 28; /* #1f1b1c */
+    --muted: 111 103 100; /* #6f6764 */
+    --brand: 224 91 122; /* #e05b7a */
+    --brand-strong: 200 75 103; /* #c84b67 */
+    --accent: 216 199 182; /* #d8c7b6 */
+    --line: 231 225 218; /* #e7e1da */
   }
 
   html {
     font-family: 'Inter', ui-sans-serif, system-ui, sans-serif;
-    background-color: var(--bg);
-    color: var(--text);
+    background-color: rgb(var(--bg));
+    color: rgb(var(--text));
   }
 
   body {

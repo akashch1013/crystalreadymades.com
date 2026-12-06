@@ -1,7 +1,8 @@
 import React from 'react';
 import { useCart } from '../../contexts/CartContext';
+import { formatPrice } from '../../config';
 
-const formatCurrency = (value: number) => `Rs. ${value.toFixed(2)}`;
+const formatCurrency = (value: number) => `${formatPrice(value)}`;
 
 const OrderReview: React.FC = () => {
   const { items, subtotal, tax, shipping, discount, total } = useCart();

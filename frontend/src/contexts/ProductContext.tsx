@@ -6,8 +6,10 @@ import React, {
   useEffect,
 } from "react";
 import { Product, FilterOptions, Category, Brand } from "../types";
+import { API_BASE } from '../config';
 
 interface ProductContextValue {
+  loading: boolean;
   products: Product[];
   categories: Category[];
   brands: Brand[];
@@ -22,6 +24,7 @@ interface ProductContextValue {
 }
 
 const ProductContext = createContext<ProductContextValue>({
+  loading: false,
   products: [],
   categories: [],
   brands: [],
@@ -42,6 +45,7 @@ export const useProducts = () => useContext(ProductContext);
 export const ProductProvider: React.FC<{ children: React.ReactNode }> = ({
   children,
 }) => {
+  const [loading, setLoading] = useState(true);
   const [products, setProducts] = useState<Product[]>([]);
   const [categories, setCategories] = useState<Category[]>([]);
   const [brands, setBrands] = useState<Brand[]>([]);
@@ -61,7 +65,6 @@ export const ProductProvider: React.FC<{ children: React.ReactNode }> = ({
     }
   };
 
-  const API_BASE = import.meta.env.VITE_API_URL;
   
   useEffect(() => {
     const fetchData = async () => {
@@ -111,6 +114,8 @@ export const ProductProvider: React.FC<{ children: React.ReactNode }> = ({
         setBrands(brandData.map((b: any) => ({ ...b, id: String(b.id) })));
       } catch (error) {
         console.error("Failed to fetch product data:", error);
+      } finally {
+        setLoading(false);
       }
     };
 
@@ -262,6 +267,7 @@ export const ProductProvider: React.FC<{ children: React.ReactNode }> = ({
   return (
     <ProductContext.Provider
       value={{
+        loading,
         products,
         categories,
         brands,

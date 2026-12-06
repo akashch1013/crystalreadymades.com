@@ -4,11 +4,12 @@ import { ArrowLeft, ShoppingBag, Truck, Check, X } from 'lucide-react';
 import { useOrders } from '../contexts/OrderContext';
 import { useToast } from '../contexts/ToastContext';
 import { Order, OrderStatus } from '../types';
+import { formatPrice } from '../config';
 
 const OrderDetailPage: React.FC = () => {
   const { orderId } = useParams<{ orderId: string }>();
   const navigate = useNavigate();
-  const { getOrderById, cancelOrder } = useOrders();
+  const { getOrderById, cancelOrder, orders: contextOrders, loading: ordersLoading } = useOrders();
   const { success, error: showError } = useToast();
   
   const [order, setOrder] = useState<Order | null>(null);
@@ -17,23 +18,17 @@ const OrderDetailPage: React.FC = () => {
   const [showCancelModal, setShowCancelModal] = useState(false);
   
   useEffect(() => {
-    if (orderId) {
-      // Simulate API loading
-      setLoading(true);
-      setTimeout(() => {
-        const foundOrder = getOrderById(orderId);
-        
-        if (foundOrder) {
-          setOrder(foundOrder);
-          document.title = `Order #${String(foundOrder.id).slice(-8)} | CrystalReadymade`;
-        } else {
-          navigate('/orders', { replace: true });
-        }
-        
-        setLoading(false);
-      }, 800);
+    if (!orderId || ordersLoading) return;
+    const foundOrder = getOrderById(orderId);
+    if (foundOrder) {
+      setOrder(foundOrder);
+      document.title = `Order #${String(foundOrder.id).slice(-8)} | CrystalReadymade`;
+    } else {
+      navigate('/orders', { replace: true });
     }
-  }, [orderId, getOrderById, navigate]);
+    setLoading(false);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [orderId, ordersLoading, contextOrders]);
   
   const confirmCancelOrder = async () => {
     if (!order) return;
@@ -294,7 +289,7 @@ const OrderDetailPage: React.FC = () => {
                       <p className="text-sm text-muted">Quantity: {item.quantity}</p>
                     </div>
                     <div className="text-sm font-medium text-text">
-                      ₹{(item.price * item.quantity).toFixed(2)}
+                      {formatPrice((item.price * item.quantity))}
                     </div>
                   </div>
                 ))}
@@ -308,27 +303,27 @@ const OrderDetailPage: React.FC = () => {
               <div className="space-y-2">
                 <div className="flex justify-between text-sm">
                   <span className="text-muted">Subtotal</span>
-                  <span className="text-text">₹{order.subtotal.toFixed(2)}</span>
+                  <span className="text-text">{formatPrice(order.subtotal)}</span>
                 </div>
                 <div className="flex justify-between text-sm">
                   <span className="text-muted">Shipping</span>
                   <span className="text-text">
-                    {shippingCost === 0 ? 'Free' : `₹${shippingCost.toFixed(2)}`}
+                    {shippingCost === 0 ? 'Free' : `${formatPrice(shippingCost)}`}
                   </span>
                 </div>
                 <div className="flex justify-between text-sm">
                   <span className="text-muted">Tax</span>
-                  <span className="text-text">₹{(order.tax ?? 0).toFixed(2)}</span>
+                  <span className="text-text">{formatPrice((order.tax ?? 0))}</span>
                 </div>
                 {order.discount > 0 && (
                   <div className="flex justify-between text-sm">
                     <span className="text-muted">Discount</span>
-                    <span className="text-green-600">-₹{(order.discount ?? 0).toFixed(2)}</span>
+                    <span className="text-green-600">-{formatPrice((order.discount ?? 0))}</span>
                   </div>
                 )}
                 <div className="flex justify-between text-base font-medium pt-2 border-t border-line mt-2">
                   <span className="text-text">Total</span>
-                  <span className="text-text">₹{(order.total ?? 0).toFixed(2)}</span>
+                  <span className="text-text">{formatPrice((order.total ?? 0))}</span>
                 </div>
               </div>
             </div>

@@ -50,13 +50,13 @@ const CategoryPage: React.FC = () => {
           <div className="w-full h-full bg-gradient-to-br from-brand/20 via-accent/30 to-surface-muted" />
         )}
         {/* Overlay */}
-        <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/20 to-transparent" />
+        <div className="absolute inset-0 bg-gradient-to-t from-bg via-bg/70 to-transparent" />
 
         {/* Back link */}
         <div className="absolute top-5 left-5 z-10">
           <Link
             to="/"
-            className="inline-flex items-center gap-1.5 text-white/90 hover:text-white text-sm font-medium bg-black/30 backdrop-blur-sm px-3 py-1.5 rounded-full transition-colors"
+            className="inline-flex items-center gap-1.5 text-text hover:text-brand text-sm font-medium bg-surface/90 border border-line backdrop-blur-sm px-3 py-1.5 rounded-full transition-colors"
           >
             <ArrowLeft size={15} />
             Home
@@ -65,10 +65,10 @@ const CategoryPage: React.FC = () => {
 
         {/* Title */}
         <div className="absolute bottom-0 left-0 right-0 p-6 sm:p-10 z-10">
-          <p className="caption text-white/70 mb-1">Category</p>
-          <h1 className="h1 text-white">{parentCategory?.name}</h1>
+          <p className="caption text-brand mb-1">Category</p>
+          <h1 className="h1 text-text">{parentCategory?.name}</h1>
           {parentCategory?.description && (
-            <p className="text-white/80 text-sm sm:text-base mt-1 max-w-xl">
+            <p className="text-muted text-sm sm:text-base mt-1 max-w-xl">
               {parentCategory.description}
             </p>
           )}
@@ -92,35 +92,31 @@ const CategoryPage: React.FC = () => {
                 <Link
                   key={child.id}
                   to={`/products?category=${encodeURIComponent(child.slug)}`}
-                  className="group relative block h-[200px] sm:h-[240px] rounded-2xl overflow-hidden shadow-sm hover:shadow-soft transition-all duration-300 border border-line"
+                  className="group flex flex-col overflow-hidden card card-hover"
                 >
-                  {/* Background */}
-                  {child.image ? (
-                    <img
-                      src={child.image}
-                      alt={child.name}
-                      className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
-                    />
-                  ) : (
-                    <div className="w-full h-full bg-gradient-to-br from-brand/10 via-accent/20 to-surface-muted flex items-center justify-center">
-                      <Tag size={48} className="text-brand/30" />
-                    </div>
-                  )}
-
-                  {/* Overlay */}
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/65 via-black/15 to-transparent transition-opacity duration-300 group-hover:from-black/75" />
-
-                  {/* Content */}
-                  <div className="absolute inset-0 flex flex-col justify-end p-5 z-10">
-                    <h3 className="text-white text-xl font-semibold leading-tight mb-1">
+                  <div className="aspect-[3/2] overflow-hidden bg-surface-muted">
+                    {child.image ? (
+                      <img
+                        src={child.image}
+                        alt={child.name}
+                        className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
+                      />
+                    ) : (
+                      <div className="w-full h-full flex items-center justify-center">
+                        <Tag size={48} className="text-brand/30" />
+                      </div>
+                    )}
+                  </div>
+                  <div className="flex flex-1 flex-col p-5">
+                    <h3 className="text-text text-lg font-semibold leading-tight mb-1 group-hover:text-brand transition-colors">
                       {child.name}
                     </h3>
                     {child.description && (
-                      <p className="text-white/70 text-xs sm:text-sm leading-5 line-clamp-2 mb-3">
+                      <p className="text-muted text-sm leading-5 line-clamp-2 mb-4">
                         {child.description}
                       </p>
                     )}
-                    <span className="inline-flex items-center gap-1.5 text-xs font-medium text-white bg-brand px-4 py-1.5 rounded-full w-fit shadow transition-transform duration-200 group-hover:scale-105">
+                    <span className="btn btn-primary mt-auto w-fit gap-1.5 text-xs md:text-sm px-4 py-2">
                       <ShoppingBag size={13} />
                       Shop Now
                     </span>

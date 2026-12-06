@@ -5,6 +5,7 @@ import { useCart } from '../../contexts/CartContext';
 import { useOrders } from '../../contexts/OrderContext';
 import { createRazorpayOrder, verifyPayment } from '../../services/razorpay';
 import { loadRazorpayScript } from '../../utils/loadRazorpay';
+import { formatPrice } from '../../config';
 
 interface CheckoutFormProps {
   onSuccess: (orderId: string) => void;
@@ -252,7 +253,7 @@ const CheckoutForm: React.FC<CheckoutFormProps> = ({ onSuccess }) => {
             ? 'Processing...'
             : paymentMethod === 'cod'
             ? 'Place Order'
-            : `Pay ₹${total.toFixed(2)}`}
+            : `Pay ${formatPrice(total)}`}
         </button>
       </div>
     </form>

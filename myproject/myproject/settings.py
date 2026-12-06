@@ -98,7 +98,8 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 DATABASES = {
     "default": {
         "ENGINE": "django.db.backends.sqlite3",
-        "NAME": BASE_DIR / "db.sqlite3",
+        # DATABASE_PATH lets a demo run use a copy instead of the committed catalog database.
+        "NAME": os.environ.get("DATABASE_PATH") or BASE_DIR / "db.sqlite3",
     }
 }
 

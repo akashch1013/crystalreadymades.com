@@ -14,3 +14,4 @@ media/
 *.bak
 *.tmp
 *.orig
+demo.sqlite3

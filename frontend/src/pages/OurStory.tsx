@@ -324,7 +324,7 @@ export const OurStory = () => {
               </div>
 
               <a
-                href="https://maps.app.goo.gl/Ah2a5u4x49SEpT5v6"
+                href="https://maps.app.goo.gl/udjoPGbFH8BR2yR89"
                 target="_blank"
                 rel="noreferrer"
                 className="btn btn-secondary gap-2 w-full sm:w-auto"
@@ -351,7 +351,7 @@ export const OurStory = () => {
                   <Mail size={17} className="text-brand shrink-0" />
                   <div>
                     <p className="caption text-muted">Email Support</p>
-                    <p className="text-sm font-semibold text-text break-all">support@crystalreadymade.com</p>
+                    <p className="text-sm font-semibold text-text break-all">support@crystalreadymades.com</p>
                   </div>
                 </div>
                 <div className="flex items-center gap-3 p-4 rounded-2xl bg-surface-muted border border-line">

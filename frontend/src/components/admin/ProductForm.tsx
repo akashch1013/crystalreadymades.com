@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { Product, Category, Brand } from "../../types";
 import { getCategories, getBrands } from "../../data/mockData";
+import { API_BASE } from '../../config';
 
 interface ProductFormProps {
   product?: Product;
@@ -155,7 +156,7 @@ const ProductForm: React.FC<ProductFormProps> = ({ product, onSubmit }) => {
       };
 
       const token = localStorage.getItem("token");
-      const apiUrl = import.meta.env.VITE_API_URL;
+      const apiUrl = API_BASE;
 
       const url = product 
         ? `${apiUrl}/api/products/${product.id}` 
@@ -190,7 +191,7 @@ const ProductForm: React.FC<ProductFormProps> = ({ product, onSubmit }) => {
       <div>
         <label
           htmlFor="name"
-          className="block text-sm font-medium text-gray-700 mb-1"
+          className="label block mb-1"
         >
           Product Name
         </label>
@@ -200,9 +201,7 @@ const ProductForm: React.FC<ProductFormProps> = ({ product, onSubmit }) => {
           name="name"
           value={formData.name}
           onChange={handleChange}
-          className={`w-full p-2 border ${
-            errors.name ? "border-red-500" : "border-gray-300"
-          } rounded-md`}
+          className={`input${errors.name ? " border-red-500" : ""}`}
         />
         {errors.name && (
           <p className="mt-1 text-sm text-red-600">{errors.name}</p>
@@ -212,7 +211,7 @@ const ProductForm: React.FC<ProductFormProps> = ({ product, onSubmit }) => {
       <div>
         <label
           htmlFor="description"
-          className="block text-sm font-medium text-gray-700 mb-1"
+          className="label block mb-1"
         >
           Description
         </label>
@@ -222,9 +221,7 @@ const ProductForm: React.FC<ProductFormProps> = ({ product, onSubmit }) => {
           rows={4}
           value={formData.description}
           onChange={handleChange}
-          className={`w-full p-2 border ${
-            errors.description ? "border-red-500" : "border-gray-300"
-          } rounded-md`}
+          className={`textarea${errors.description ? " border-red-500" : ""}`}
         />
         {errors.description && (
           <p className="mt-1 text-sm text-red-600">{errors.description}</p>
@@ -235,9 +232,9 @@ const ProductForm: React.FC<ProductFormProps> = ({ product, onSubmit }) => {
         <div>
           <label
             htmlFor="price"
-            className="block text-sm font-medium text-gray-700 mb-1"
+            className="label block mb-1"
           >
-            Price ($)
+            Price (₹)
           </label>
           <input
             type="number"
@@ -247,9 +244,7 @@ const ProductForm: React.FC<ProductFormProps> = ({ product, onSubmit }) => {
             step="0.01"
             value={formData.price}
             onChange={handleChange}
-            className={`w-full p-2 border ${
-              errors.price ? "border-red-500" : "border-gray-300"
-            } rounded-md`}
+            className={`input${errors.price ? " border-red-500" : ""}`}
           />
           {errors.price && (
             <p className="mt-1 text-sm text-red-600">{errors.price}</p>
@@ -259,9 +254,9 @@ const ProductForm: React.FC<ProductFormProps> = ({ product, onSubmit }) => {
         <div>
           <label
             htmlFor="salePrice"
-            className="block text-sm font-medium text-gray-700 mb-1"
+            className="label block mb-1"
           >
-            Sale Price ($) <span className="text-gray-500">(Optional)</span>
+            Sale Price (₹) <span className="text-muted">(Optional)</span>
           </label>
           <input
             type="number"
@@ -271,9 +266,7 @@ const ProductForm: React.FC<ProductFormProps> = ({ product, onSubmit }) => {
             step="0.01"
             value={formData.salePrice || ""}
             onChange={handleChange}
-            className={`w-full p-2 border ${
-              errors.salePrice ? "border-red-500" : "border-gray-300"
-            } rounded-md`}
+            className={`input${errors.salePrice ? " border-red-500" : ""}`}
           />
           {errors.salePrice && (
             <p className="mt-1 text-sm text-red-600">{errors.salePrice}</p>
@@ -285,7 +278,7 @@ const ProductForm: React.FC<ProductFormProps> = ({ product, onSubmit }) => {
         <div>
           <label
             htmlFor="category"
-            className="block text-sm font-medium text-gray-700 mb-1"
+            className="label block mb-1"
           >
             Category
           </label>
@@ -294,9 +287,7 @@ const ProductForm: React.FC<ProductFormProps> = ({ product, onSubmit }) => {
             name="category"
             value={formData.category}
             onChange={handleChange}
-            className={`w-full p-2 border ${
-              errors.category ? "border-red-500" : "border-gray-300"
-            } rounded-md`}
+            className={`select${errors.category ? " border-red-500" : ""}`}
           >
             <option value="">Select Category</option>
             {categories.map((category: Category) => (
@@ -313,7 +304,7 @@ const ProductForm: React.FC<ProductFormProps> = ({ product, onSubmit }) => {
         <div>
           <label
             htmlFor="brand"
-            className="block text-sm font-medium text-gray-700 mb-1"
+            className="label block mb-1"
           >
             Brand
           </label>
@@ -322,9 +313,7 @@ const ProductForm: React.FC<ProductFormProps> = ({ product, onSubmit }) => {
             name="brand"
             value={formData.brand}
             onChange={handleChange}
-            className={`w-full p-2 border ${
-              errors.brand ? "border-red-500" : "border-gray-300"
-            } rounded-md`}
+            className={`select${errors.brand ? " border-red-500" : ""}`}
           >
             <option value="">Select Brand</option>
             {brands.map((brand: Brand) => (
@@ -343,7 +332,7 @@ const ProductForm: React.FC<ProductFormProps> = ({ product, onSubmit }) => {
         <div>
           <label
             htmlFor="quantity"
-            className="block text-sm font-medium text-gray-700 mb-1"
+            className="label block mb-1"
           >
             Quantity in Stock
           </label>
@@ -354,9 +343,7 @@ const ProductForm: React.FC<ProductFormProps> = ({ product, onSubmit }) => {
             min="0"
             value={formData.quantity}
             onChange={handleChange}
-            className={`w-full p-2 border ${
-              errors.quantity ? "border-red-500" : "border-gray-300"
-            } rounded-md`}
+            className={`input${errors.quantity ? " border-red-500" : ""}`}
           />
           {errors.quantity && (
             <p className="mt-1 text-sm text-red-600">{errors.quantity}</p>
@@ -370,16 +357,16 @@ const ProductForm: React.FC<ProductFormProps> = ({ product, onSubmit }) => {
             name="stock"
             checked={formData.stock}
             onChange={handleChange}
-            className="h-4 w-4 text-pink-600 focus:ring-pink-500 border-gray-300 rounded"
+            className="h-4 w-4 rounded border-line text-brand focus:ring-brand"
           />
-          <label htmlFor="inStock" className="ml-2 block text-sm text-gray-700">
+          <label htmlFor="inStock" className="ml-2 block text-sm text-text">
             In Stock
           </label>
         </div>
       </div>
 
       <div>
-        <label className="block text-sm font-medium text-gray-700 mb-1">
+        <label className="label block mb-1">
           Product Images
         </label>
         {formData.images.map((image, index) => (
@@ -389,13 +376,13 @@ const ProductForm: React.FC<ProductFormProps> = ({ product, onSubmit }) => {
               value={image}
               onChange={(e) => handleImageChange(index, e.target.value)}
               placeholder="Image URL"
-              className="flex-grow p-2 border border-gray-300 rounded-md"
+              className="input flex-grow"
             />
             <button
               type="button"
               onClick={() => removeImageField(index)}
               disabled={formData.images.length <= 1}
-              className="ml-2 text-red-600 hover:text-red-800 disabled:text-gray-400"
+              className="ml-2 text-red-600 hover:text-red-800 disabled:text-muted"
             >
               Remove
             </button>
@@ -407,7 +394,7 @@ const ProductForm: React.FC<ProductFormProps> = ({ product, onSubmit }) => {
         <button
           type="button"
           onClick={addImageField}
-          className="text-pink-600 hover:text-pink-800 text-sm font-medium"
+          className="text-brand hover:text-brand-strong text-sm font-medium"
         >
           + Add Another Image
         </button>
@@ -417,14 +404,14 @@ const ProductForm: React.FC<ProductFormProps> = ({ product, onSubmit }) => {
         <button
           type="button"
           onClick={() => window.history.back()}
-          className="px-4 py-2 border border-gray-300 rounded-md text-gray-700 hover:bg-gray-50 transition-colors"
+          className="btn btn-secondary"
         >
           Cancel
         </button>
         <button
           type="submit"
           disabled={loading}
-          className="px-4 py-2 bg-pink-600 text-white rounded-md hover:bg-pink-700 transition-colors disabled:bg-pink-300"
+          className="btn btn-primary disabled:opacity-60"
         >
           {loading ? "Saving..." : product ? "Update Product" : "Add Product"}
         </button>

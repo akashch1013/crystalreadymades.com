@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { API_BASE } from '../../config';
 
 interface Slide {
   id: number;
@@ -22,7 +23,7 @@ const Hero: React.FC = () => {
   useEffect(() => {
     const fetchSlides = async () => {
       try {
-        const apiUrl = import.meta.env.VITE_API_URL || '';
+        const apiUrl = API_BASE;
         const response = await fetch(`${apiUrl}/api/hero-slides`);
         const data = await response.json();
         setSlides(data);

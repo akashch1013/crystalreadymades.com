@@ -3,39 +3,24 @@ import { Link } from 'react-router-dom';
 import { ShoppingBag } from 'lucide-react';
 import { useOrders } from '../contexts/OrderContext';
 import { Order } from '../types';
+import { formatPrice, statusBadgeClass } from '../config';
 
 const OrdersPage: React.FC = () => {
-  const { getOrdersByUser } = useOrders();
+  const { getOrdersByUser, orders: contextOrders, loading: ordersLoading } = useOrders();
   const [orders, setOrders] = useState<Order[]>([]);
   const [loading, setLoading] = useState(true);
   
   useEffect(() => {
     document.title = 'My Orders | CrystalReadymade';
-    
-    // Simulate loading
-    setTimeout(() => {
-      const userOrders = getOrdersByUser();
-      setOrders(userOrders);
-      setLoading(false);
-    }, 800);
-  }, [getOrdersByUser]);
+  }, []);
+
+  useEffect(() => {
+    if (ordersLoading) return;
+    setOrders(getOrdersByUser());
+    setLoading(false);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [ordersLoading, contextOrders]);
   
-  const getStatusBadgeClass = (status: Order['status']) => {
-    switch (status) {
-      case 'pending':
-        return 'bg-yellow-100 text-yellow-800';
-      case 'processing':
-        return 'bg-brand/10 text-brand-strong';
-      case 'shipped':
-        return 'bg-purple-100 text-purple-800';
-      case 'delivered':
-        return 'bg-green-100 text-green-800';
-      case 'cancelled':
-        return 'bg-red-50 text-red-700';
-      default:
-        return 'bg-surface-muted text-muted';
-    }
-  };
   
   const formatDate = (dateString: string) => {
     const date = new Date(dateString);
@@ -91,7 +76,7 @@ const OrdersPage: React.FC = () => {
                     </p>
                   </div>
                   <div className="mt-2 sm:mt-0">
-                    <span className={`inline-flex px-3 py-1 rounded-full text-xs font-medium ${getStatusBadgeClass(order.status)}`}>
+                    <span className={statusBadgeClass(order.status)}>
                       {order.status.charAt(0).toUpperCase() + order.status.slice(1)}
                     </span>
                   </div>
@@ -100,7 +85,7 @@ const OrdersPage: React.FC = () => {
                 <div className="divider py-4 my-4">
                   <div className="flex items-center justify-between text-sm text-muted mb-2">
                     <span>{order.items.length} {order.items.length === 1 ? 'item' : 'items'}</span>
-                    <span>Total: ₹{order.total.toFixed(2)}</span>
+                    <span>Total: {formatPrice(order.total)}</span>
                   </div>
                   
                   <div className="flex overflow-x-auto py-2 space-x-4">

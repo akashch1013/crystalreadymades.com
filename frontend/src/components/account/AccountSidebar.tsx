@@ -29,7 +29,7 @@ const AccountSidebar: React.FC = () => {
   return (
     <div className="card overflow-hidden w-full">
       {/* ── Profile header ── */}
-      <div className="relative p-6" style={{ background: 'var(--brand)' }}>
+      <div className="relative p-6" style={{ background: 'rgb(var(--brand))' }}>
         {/* Decorative blob */}
         <div
           className="pointer-events-none absolute top-0 right-0 w-32 h-32 rounded-full opacity-10"

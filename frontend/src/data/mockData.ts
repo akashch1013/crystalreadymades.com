@@ -6,9 +6,10 @@ import {
   Order, 
   Notification 
 } from '../types';
+import { API_BASE } from '../config';
 
 // Detect environment to select the correct URL
-const BASE_URL = import.meta.env.VITE_API_URL || '';
+const BASE_URL = API_BASE;
 
 // --- API Helper ---
 const fetchJson = async <T>(endpoint: string): Promise<T[]> => {

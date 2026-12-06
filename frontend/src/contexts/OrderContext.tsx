@@ -5,8 +5,10 @@ import { getOrders } from '../data/mockData';
 import { useAuth } from './AuthContext';
 import { useCart } from './CartContext';
 import { useNotifications } from './NotificationContext';
+import { API_BASE } from '../config';
 
 interface OrderContextValue {
+  loading: boolean;
   orders: Order[];
   createOrder: (
     paymentMethod: string,
@@ -26,6 +28,7 @@ interface OrderContextValue {
 }
 
 const OrderContext = createContext<OrderContextValue>({
+  loading: false,
   orders: [],
   createOrder: async () => ({ success: false }),
   cancelOrder: async () => false,
@@ -44,12 +47,12 @@ const normalizeOrder = (order: any): Order => ({
     quantity: Number(item.quantity ?? 1)
   })),
   status: order.status ?? 'pending',
-  shippingAddress: order.shipping_address_snapshot ?? order.shippingAddress ?? null,
+  shippingAddress: order.shippingAddressSnapshot ?? order.shipping_address_snapshot ?? order.shippingAddress ?? null,
   paymentMethod: order.payment_method ?? order.paymentMethod ?? 'cod',
   paymentStatus: order.payment_status ?? order.paymentStatus ?? 'pending',
   subtotal: Number(order.subtotal ?? 0),
   tax: Number(order.tax ?? 0),
-  shipping: Number(order.shipping_cost ?? order.shipping ?? 0),
+  shipping: Number(order.shippingCost ?? order.shipping_cost ?? order.shipping ?? 0),
   discount: Number(order.discount ?? 0),
   total: Number(order.total ?? 0),
   trackingNumber: order.tracking_number ?? order.trackingNumber,
@@ -62,7 +65,7 @@ export const useOrders = () => useContext(OrderContext);
 export const OrderProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [allOrders, setAllOrders] = useState<Order[]>([]);
   const [loading, setLoading] = useState(true);
-  const { user, isAdmin } = useAuth();
+  const { user, isAdmin, loading: authLoading } = useAuth();
   const { items, subtotal, tax, shipping, discount, total, clearCart } = useCart();
   const { addNotification } = useNotifications();
 
@@ -72,7 +75,8 @@ export const OrderProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       // If user isn't logged in, clear orders
       if (!user) {
         setAllOrders([]);
-        setLoading(false);
+        // Stay "loading" until auth has finished restoring the session.
+        setLoading(authLoading);
         return;
       }
       try {
@@ -87,7 +91,7 @@ export const OrderProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       }
     };
     loadOrders();
-  }, [user?.id]);
+  }, [user?.id, authLoading]);
 
   const createOrder = async (
     paymentMethod: string,
@@ -104,7 +108,7 @@ export const OrderProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     }
 
     try {
-      const apiUrl = import.meta.env.VITE_API_URL || 'http://localhost:8000';
+      const apiUrl = API_BASE;
       const token = localStorage.getItem('token');
       const response = await axios.post(
         `${apiUrl}/api/orders`,
@@ -229,7 +233,7 @@ export const OrderProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     }
 
     try {
-      const apiUrl = import.meta.env.VITE_API_URL || 'http://localhost:8000';
+      const apiUrl = API_BASE;
       const token = localStorage.getItem('token');
       
       const response = await axios.patch(
@@ -313,6 +317,7 @@ export const OrderProvider: React.FC<{ children: React.ReactNode }> = ({ childre
 
   return (
     <OrderContext.Provider value={{
+      loading,
       orders: allOrders,
       createOrder,
       cancelOrder,

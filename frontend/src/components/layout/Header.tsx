@@ -4,6 +4,7 @@ import { Search, ShoppingCart, ShoppingBag, Heart, User, Menu, X, LogOut, Shield
 import { useAuth } from '../../contexts/AuthContext';
 import { useCart } from '../../contexts/CartContext';
 import { useProducts } from '../../contexts/ProductContext';
+import { formatPrice } from '../../config';
 
 const Header: React.FC = () => {
   const { isAuthenticated, user, logout } = useAuth();
@@ -112,7 +113,7 @@ const Header: React.FC = () => {
                       <div>
                         <div className="font-medium text-text">{product.name}</div>
                         <div className="text-sm text-muted">
-                          ₹{product.salePrice || product.price}
+                          {formatPrice(product.salePrice || product.price)}
                         </div>
                       </div>
                     </div>
@@ -323,7 +324,7 @@ const Header: React.FC = () => {
                     <div>
                       <div className="font-medium text-text">{product.name}</div>
                       <div className="text-sm text-muted">
-                        ₹{product.salePrice || product.price}
+                        {formatPrice(product.salePrice || product.price)}
                       </div>
                     </div>
                   </div>

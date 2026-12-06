@@ -136,3 +136,30 @@ Date: 2026-12-06 · Scope: the whole repo (Django backend `myproject/`, React fr
 3. C3 server-side coupons and consistent totals, C5 product create.
 4. H1 email-change lockout, H2 password reset, H3 real cancel endpoint, H4 field-name mapping.
 5. Make `tsc` and lint pass, add backend tests for orders and payments, stop committing `dist/`.
+
+## Update: fixed on this branch since the report
+
+These were found or fixed while building out the catalog and UI. The security items in the Critical and High sections above are **not** fixed yet.
+
+- **Fake password change.** Account → Settings showed "Password updated successfully!" without changing anything. It now calls a new `POST /api/user/change-password` endpoint, which checks the current password and requires at least 8 characters.
+- **Order pages raced the data.**
+  - Opening `/orders/<id>` directly could bounce to `/orders`, because the page looked up the order before auth and orders had loaded.
+  - The account page's recent orders could show empty for the same reason.
+  - Fixed by exposing real `loading` states from the order and product contexts and dropping the fixed 600–900 ms timers.
+- **Opacity colours never rendered.** Colour tokens were plain `var(--x)`, so Tailwind silently dropped every opacity class (`bg-brand/10`, `from-bg/95`, `bg-surface/90`, about 30 uses). Tokens are now RGB channels with `<alpha-value>`.
+- **Fake admin stats.** The dashboard's "+12.5% increase" figures were hard-coded. Order tables showed customer IDs; they now show the shipping name.
+- **Inconsistent UI.**
+  - Prices are formatted in one place (`formatPrice`, Indian rupee format).
+  - Order status badges use one shared colour map.
+  - The admin product form, list cards, category tiles and address form use the shared design classes.
+- **Wrong store details.**
+  - Support email typo `crystalreadymade.com` → `crystalreadymades.com`.
+  - Placeholder phone number replaced.
+  - Maps links point to the real store.
+  - Page title and PWA manifest no longer say "Luxury Crystal Products".
+- **Hard-coded API URLs.** All calls go through `API_BASE` from `src/config.ts`. Leave `VITE_API_URL` unset to call `/api` on the same origin. Dev and preview servers proxy `/api` to Django.
+
+Still open, for the owner to decide:
+- **Tax and shipping.** 8% "tax" is added on top of prices plus a flat ₹9.99 shipping fee, in both `CartContext.tsx` and `OrderListCreateView`. Indian MRPs normally include GST already.
+- **Unverified "Our Story" figures.** "Since 1998", "26+ years", "50K+ families", "98%", and the unused About page's "Since 2008".
+- **Placeholder links.** Social media links in the footer, and the developer's GitHub, LinkedIn and WhatsApp links.

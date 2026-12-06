@@ -39,7 +39,7 @@ const FeaturedProducts: React.FC = () => {
         <div className="flex flex-wrap items-center justify-between mb-8">
           <div>
             <h2 className="h2 mb-2">Featured Products</h2>
-            <p className="text-muted">Our most popular products based on sales</p>
+            <p className="text-muted">Fresh picks from our latest collection</p>
           </div>
           <Link
             to="/products"

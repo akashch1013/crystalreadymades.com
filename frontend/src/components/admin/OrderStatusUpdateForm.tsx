@@ -50,21 +50,13 @@ const OrderStatusUpdateForm: React.FC<OrderStatusUpdateFormProps> = ({
   return (
     <form onSubmit={handleSubmit} className="space-y-4">
       {message.text && (
-        <div
-          className={`p-3 rounded ${
-            message.type === 'success'
-              ? 'bg-green-50 text-green-700'
-              : message.type === 'error'
-              ? 'bg-pink-50 text-red-700'
-              : 'bg-pink-50 text-pink-700'
-          }`}
-        >
+        <div className={`alert ${message.type === 'success' ? 'alert-success' : 'alert-error'}`}>
           {message.text}
         </div>
       )}
       
       <div>
-        <label htmlFor="status" className="block text-sm font-medium text-gray-700 mb-1">
+        <label htmlFor="status" className="label block mb-1">
           Order Status
         </label>
         <select
@@ -72,7 +64,7 @@ const OrderStatusUpdateForm: React.FC<OrderStatusUpdateFormProps> = ({
           name="status"
           value={status}
           onChange={handleStatusChange}
-          className="block w-full p-2 border border-gray-300 rounded-md shadow-sm focus:ring-pink-500 focus:border-pink-500"
+          className="select"
         >
           <option value="pending">Pending</option>
           <option value="processing">Processing</option>
@@ -85,7 +77,7 @@ const OrderStatusUpdateForm: React.FC<OrderStatusUpdateFormProps> = ({
       <button
         type="submit"
         disabled={updating || status === currentStatus}
-        className="px-4 py-2 bg-pink-600 text-white rounded-md hover:bg-pink-700 transition-colors disabled:bg-pink-300 disabled:cursor-not-allowed"
+        className="btn btn-primary disabled:opacity-60 disabled:cursor-not-allowed"
       >
         {updating ? 'Updating...' : 'Update Status'}
       </button>

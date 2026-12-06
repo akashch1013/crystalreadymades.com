@@ -162,7 +162,7 @@ export const AboutUs = () => {
 
               {/* fix this thing  */}
               <a
-                href="https://maps.app.goo.gl/Ah2a5u4x49SEpT5v6"
+                href="https://maps.app.goo.gl/udjoPGbFH8BR2yR89"
                 target="_blank"
                 rel="noreferrer"
                 className="btn btn-secondary w-full border-2 border-brand"
@@ -185,7 +185,7 @@ export const AboutUs = () => {
                   <div className="p-2 bg-surface/10 rounded-lg"><Mail size={20} /></div>
                   <div className="text-sm">
                     <p className="uppercase tracking-widest text-white/70 font-bold text-[10px]">Email Support</p>
-                    <p className="font-semibold">support@crystalreadymade.com</p>
+                    <p className="font-semibold">support@crystalreadymades.com</p>
                   </div>
                 </div>
                 <div className="flex items-center gap-4">

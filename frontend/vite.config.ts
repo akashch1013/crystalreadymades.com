@@ -4,6 +4,14 @@ import { VitePWA } from 'vite-plugin-pwa';
 
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), '');
+  // Where `/api` requests go when the app calls the API on its own origin (VITE_API_URL unset).
+  const apiProxy = {
+    '/api': {
+      target: env.VITE_PROXY_TARGET || env.VITE_API_URL || 'http://127.0.0.1:8000',
+      changeOrigin: true,
+      secure: false,
+    },
+  };
 
   return {
     plugins: [
@@ -13,10 +21,10 @@ export default defineConfig(({ mode }) => {
         injectRegister: 'auto',
         includeAssets: ['Logo/Hero_Logo.png'],
         manifest: {
-          name: 'CrystalReadymade',
-          short_name: 'CrystalApp',
-          description: 'Luxury crystal products store',
-          theme_color: '#ffffff',
+          name: 'Crystal Readymade Garments',
+          short_name: 'Crystal Readymade',
+          description: 'Everyday clothing and school uniforms from Gulmandi, Chhatrapati Sambhajinagar',
+          theme_color: '#e05b7a',
           background_color: '#ffffff',
           display: 'standalone',
           start_url: '/',
@@ -39,20 +47,17 @@ export default defineConfig(({ mode }) => {
       exclude: ['lucide-react'],
     },
     server: {
-      proxy: {
-        '/api': {
-          target: env.VITE_API_URL,
-          changeOrigin: true,
-          secure: false,
-        },
-      },
+      proxy: apiProxy,
     },
     preview: {
       port: Number(process.env.PORT) || 4173,
       host: '0.0.0.0',
+      proxy: apiProxy,
       allowedHosts: [
         'www.crystalreadymades.com',
         'crystalreadymades.com',
+        '.ngrok-free.dev',
+        '.ngrok-free.app',
       ],
     },
   };

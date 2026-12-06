@@ -23,7 +23,7 @@ const FeaturedCategories: React.FC = () => {
       <div className="w-full px-4 md:px-12 mx-auto">
         <h2 className="h2 text-center mb-2">Shop by Category</h2>
         <p className="text-muted text-center mb-8 text-base sm:text-lg leading-7">
-          Explore our range of crystal-enhanced products
+          Clothing for every day and every school term
         </p>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6 w-full">
@@ -34,7 +34,7 @@ const FeaturedCategories: React.FC = () => {
               to={`/category/${encodeURIComponent(category.slug)}`}
               className="group relative block h-[220px] sm:h-[260px] lg:h-[300px] rounded-2xl overflow-hidden card card-hover w-full"
             >
-              <div className="absolute inset-0 z-10 transition-all duration-300" />
+              <div className="absolute inset-0 z-10 bg-gradient-to-t from-bg/95 via-bg/40 to-transparent" />
               
               {/* Mobile Image */}
               <img
@@ -57,7 +57,7 @@ const FeaturedCategories: React.FC = () => {
                 <p className="max-w-[18ch] text-muted text-sm md:text-base font-medium leading-6 mb-4 line-clamp-3 hidden md:block">
                   {category.description}
                 </p>
-                <span className="btn btn-primary text-white font-medium w-fit text-xs md:text-sm px-4 py-2 md:px-6 md:py-3 shadow-lg">
+                <span className="btn btn-primary w-fit text-xs md:text-sm px-4 py-2 md:px-6 md:py-3">
                   Shop Now
                 </span>
               </div>

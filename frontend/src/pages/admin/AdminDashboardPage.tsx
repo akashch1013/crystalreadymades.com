@@ -10,6 +10,7 @@ import ProductForm from "../../components/admin/ProductForm";
 import { useOrders } from "../../contexts/OrderContext";
 import { useProducts } from "../../contexts/ProductContext";
 import { Order, OrderStatus } from "../../types";
+import { formatPrice, API_BASE, orderCustomerName, statusBadgeClass } from '../../config';
 
 type AdminReview = {
   id: string | number;
@@ -48,11 +49,8 @@ type StoreSettingsData = {
 };
 
 const adminFetch = async <T,>(path: string, options: RequestInit = {}): Promise<T> => {
-  const apiUrl = import.meta.env.VITE_API_URL;
+  const apiUrl = API_BASE;
   const token = localStorage.getItem("token");
-  if (!apiUrl) {
-    throw new Error("VITE_API_URL is not configured for the frontend.");
-  }
   if (!token) {
     throw new Error("Admin login token is missing. Please log in again.");
   }
@@ -68,7 +66,7 @@ const adminFetch = async <T,>(path: string, options: RequestInit = {}): Promise<
       },
     });
   } catch {
-    throw new Error(`Cannot reach backend at ${apiUrl}. Start or restart the Django server.`);
+    throw new Error(`Cannot reach the backend${apiUrl ? ` at ${apiUrl}` : ""}. Start or restart the Django server.`);
   }
 
   const rawText = await response.text();
@@ -126,37 +124,9 @@ const EmptyRow: React.FC<{ colSpan: number; message: string }> = ({ colSpan, mes
 const tableHeadClass = "px-5 py-3 text-left text-xs font-semibold uppercase tracking-widest text-muted";
 const tableCellClass = "whitespace-nowrap px-5 py-4 text-sm";
 
-const getStatusBadgeClass = (status: string) => {
-  switch (status) {
-    case "pending":
-      return "border-yellow-200 bg-yellow-50 text-yellow-700";
-    case "processing":
-      return "border-blue-200 bg-blue-50 text-blue-700";
-    case "shipped":
-      return "border-purple-200 bg-purple-50 text-purple-700";
-    case "out_for_delivery":
-      return "border-orange-200 bg-orange-50 text-orange-700";
-    case "delivered":
-      return "border-green-200 bg-green-50 text-green-700";
-    case "cancelled":
-      return "border-red-200 bg-red-50 text-red-700";
-    case "returned":
-      return "border-line bg-surface-muted text-muted";
-    case "open":
-      return "border-yellow-200 bg-yellow-50 text-yellow-700";
-    case "in_progress":
-      return "border-blue-200 bg-blue-50 text-blue-700";
-    case "resolved":
-      return "border-green-200 bg-green-50 text-green-700";
-    case "closed":
-      return "border-line bg-surface-muted text-muted";
-    default:
-      return "border-line bg-surface-muted text-muted";
-  }
-};
 
 const StatusBadge: React.FC<{ status: string }> = ({ status }) => (
-  <span className={`badge border ${getStatusBadgeClass(status)}`}>
+  <span className={statusBadgeClass(status)}>
     {status.replace(/_/g, " ").replace(/\b\w/g, l => l.toUpperCase())}
   </span>
 );
@@ -208,7 +178,7 @@ const DashboardOverview: React.FC = () => {
                   <p className="truncate text-sm font-semibold text-text">{product.name}</p>
                   <p className="truncate text-sm text-muted">{product.category}</p>
                 </div>
-                <div className="text-sm font-semibold text-text">Rs. {product.salePrice || product.price}</div>
+                <div className="text-sm font-semibold text-text">{formatPrice(product.salePrice || product.price)}</div>
               </li>
             ))}
             {topProducts.length === 0 && (
@@ -230,7 +200,7 @@ const DashboardOverview: React.FC = () => {
                 <span className="mt-2 h-2 w-2 flex-shrink-0 rounded-full bg-brand" />
                 <div>
                   <p className="text-sm text-text">
-                    New order <span className="font-semibold">#{String(order.id).slice(-8)}</span> placed by {order.userId}
+                    New order <span className="font-semibold">#{String(order.id).slice(-8)}</span> placed by {orderCustomerName(order)}
                   </p>
                   <p className="mt-1 text-xs text-muted">{new Date(order.createdAt).toLocaleString()}</p>
                 </div>
@@ -325,8 +295,8 @@ const ProductsManagement: React.FC = () => {
                         </div>
                       </td>
                       <td className={tableCellClass}>
-                        <div className="font-semibold text-text">Rs. {product.salePrice || product.price}</div>
-                        {product.salePrice && <div className="text-muted line-through">Rs. {product.price}</div>}
+                        <div className="font-semibold text-text">{formatPrice(product.salePrice || product.price)}</div>
+                        {product.salePrice && <div className="text-muted line-through">{formatPrice(product.price)}</div>}
                       </td>
                       <td className={`${tableCellClass} text-muted`}>{product.category}</td>
                       <td className={tableCellClass}>
@@ -481,7 +451,7 @@ const OrdersManagement: React.FC = () => {
                   {orders.map((order: Order) => (
                     <tr
                       key={order.id}
-                      className={`transition-colors hover:bg-surface-muted/60 ${selectedOrders.has(order.id) ? "bg-pink-50" : ""}`}
+                      className={`transition-colors hover:bg-surface-muted/60 ${selectedOrders.has(order.id) ? "bg-surface-muted" : ""}`}
                     >
                       <td className={tableCellClass}>
                         <input
@@ -492,7 +462,7 @@ const OrdersManagement: React.FC = () => {
                         />
                       </td>
                       <td className={`${tableCellClass} font-semibold text-text`}>#{String(order.id).slice(-8)}</td>
-                      <td className={`${tableCellClass} text-muted`}>{order.userId}</td>
+                      <td className={`${tableCellClass} text-muted`}>{orderCustomerName(order)}</td>
                       <td className={`${tableCellClass} text-muted`}>{new Date(order.createdAt).toLocaleDateString()}</td>
                       <td className={tableCellClass}>
                         <div className="flex items-center gap-2">
@@ -510,7 +480,7 @@ const OrdersManagement: React.FC = () => {
                           )}
                         </div>
                       </td>
-                      <td className={`${tableCellClass} font-semibold text-text`}>Rs. {order.total.toFixed(2)}</td>
+                      <td className={`${tableCellClass} font-semibold text-text`}>{formatPrice(order.total)}</td>
                       <td className={tableCellClass}>
                         <Link to={`/admin/orders/${order.id}`} className="btn btn-secondary px-3 py-2" title="View order">
                           <Eye size={16} />
@@ -599,7 +569,7 @@ const ReturnOrdersManagement: React.FC = () => {
           </thead>
           <tbody className="divide-y divide-line bg-surface">
             {returnOrders.map((order: Order) => (
-              <tr key={order.id} className={`transition-colors hover:bg-surface-muted/60 ${selectedOrders.has(order.id) ? "bg-pink-50" : ""}`}>
+              <tr key={order.id} className={`transition-colors hover:bg-surface-muted/60 ${selectedOrders.has(order.id) ? "bg-surface-muted" : ""}`}>
                 <td className={tableCellClass}>
                   <input
                     type="checkbox"
@@ -609,12 +579,12 @@ const ReturnOrdersManagement: React.FC = () => {
                   />
                 </td>
                 <td className={`${tableCellClass} font-semibold text-text`}>#{String(order.id).slice(-8)}</td>
-                <td className={`${tableCellClass} text-muted`}>{order.userId}</td>
+                <td className={`${tableCellClass} text-muted`}>{orderCustomerName(order)}</td>
                 <td className={`${tableCellClass} text-muted`}>{new Date(order.createdAt).toLocaleDateString()}</td>
                 <td className={tableCellClass}>
                   <StatusBadge status="returned" />
                 </td>
-                <td className={`${tableCellClass} font-semibold text-text`}>Rs. {order.total.toFixed(2)}</td>
+                <td className={`${tableCellClass} font-semibold text-text`}>{formatPrice(order.total)}</td>
                 <td className={tableCellClass}>
                   <Link to={`/admin/orders/${order.id}`} className="btn btn-secondary px-3 py-2" title="View order">
                     <Eye size={16} />
@@ -640,7 +610,7 @@ const CustomersManagement: React.FC = () => {
     const fetchUsers = async () => {
       try {
         const token = localStorage.getItem("token");
-        const apiUrl = import.meta.env.VITE_API_URL || "http://localhost:8000";
+        const apiUrl = API_BASE;
         const response = await fetch(`${apiUrl}/api/users`, {
           headers: { Authorization: `Bearer ${token}` },
         });
@@ -681,7 +651,7 @@ const CustomersManagement: React.FC = () => {
                   <td className={`${tableCellClass} text-muted`}>{user.email || "N/A"}</td>
                   <td className={`${tableCellClass} text-muted`}>{user.phone || "N/A"}</td>
                   <td className={tableCellClass}>
-                    <span className={`badge border ${user.role === "admin" ? "border-purple-200 bg-purple-50 text-purple-700" : "border-green-200 bg-green-50 text-green-700"}`}>
+                    <span className={`badge border ${user.role === "admin" ? "border-brand/30 bg-brand/10 text-brand-strong" : "border-green-200 bg-green-50 text-green-700"}`}>
                       {user.role}
                     </span>
                   </td>
@@ -1062,11 +1032,11 @@ const Analytics: React.FC = () => {
       <div className="mb-5 grid grid-cols-1 gap-4 md:grid-cols-3">
         <div className="card p-5">
           <p className="text-sm font-medium text-muted">Total Revenue</p>
-          <p className="mt-2 text-3xl font-semibold tracking-tight text-green-600">Rs. {totalRevenue.toFixed(2)}</p>
+          <p className="mt-2 text-3xl font-semibold tracking-tight text-green-600">{formatPrice(totalRevenue)}</p>
         </div>
         <div className="card p-5">
           <p className="text-sm font-medium text-muted">Completed Orders</p>
-          <p className="mt-2 text-3xl font-semibold tracking-tight text-blue-600">{completedOrders}</p>
+          <p className="mt-2 text-3xl font-semibold tracking-tight text-green-700">{completedOrders}</p>
         </div>
         <div className="card p-5">
           <p className="text-sm font-medium text-muted">Pending Orders</p>

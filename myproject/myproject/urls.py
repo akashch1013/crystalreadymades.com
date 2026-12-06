@@ -17,6 +17,7 @@ urlpatterns = [
     path('api/auth/resend-otp', views.ResendOTPView.as_view()),
     path('api/user/me', views.UserMeView.as_view()),
     path('api/user/update', views.UserUpdateView.as_view()),
+    path('api/user/change-password', views.ChangePasswordView.as_view()),
     path('api/admin/reviews', views.AdminReviewListView.as_view()),
     path('api/admin/support-tickets', views.SupportTicketListCreateView.as_view()),
     path('api/admin/support-tickets/<int:id>', views.SupportTicketDetailView.as_view()),

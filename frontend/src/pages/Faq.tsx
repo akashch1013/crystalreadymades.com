@@ -26,7 +26,7 @@ export const FAQ = () => {
       title: "Shipping & Delivery",
       questions: [
         { q: "How long does delivery take in Chhatrapati Sambhajinagar?", a: "For local orders, we typically deliver within 24-48 hours. Professional uniforms may take longer depending on tailoring requirements." },
-        { q: "Do you ship across India?", a: "Yes, we ship our luxury readymade collections pan-India via our trusted courier partners." }
+        { q: "Do you ship across India?", a: "Yes, we ship our readymade collections pan-India via our trusted courier partners." }
       ]
     },
     {
@@ -119,7 +119,7 @@ export const FAQ = () => {
               <Link to="/aboutus#contact" className="btn btn-primary text-center">
                 Contact Support
               </Link>
-              <a href="mailto:support@crystalreadymade.com" className="btn btn-secondary text-center">
+              <a href="mailto:support@crystalreadymades.com" className="btn btn-secondary text-center">
                 Send Email
               </a>
             </div>

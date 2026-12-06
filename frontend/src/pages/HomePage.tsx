@@ -20,7 +20,7 @@ const SectionDivider: React.FC = () => (
 
 const HomePage: React.FC = () => {
   React.useEffect(() => {
-    document.title = 'CrystalReadymade - Luxury Crystal Products';
+    document.title = 'Crystal Readymade Garments | Clothing & School Uniforms';
   }, []);
 
   return (

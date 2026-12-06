@@ -1,6 +1,7 @@
   import React, { createContext, useState, useContext, useEffect } from 'react';
   import axios from 'axios';
   import { User } from '../types';
+import { API_BASE } from '../config';
 
   interface AuthContextType {
     user: User | null;
@@ -67,7 +68,7 @@
     const login = async (phone: string, password: string): Promise<boolean> => {
       try {
         setLoading(true);
-        const apiUrl = import.meta.env.VITE_API_URL;
+        const apiUrl = API_BASE;
         const response = await axios.post(`${apiUrl}/api/auth/login`, { phone, password });
         const { user: loggedInUser, token } = response.data;
         // crystal-readymade-production.up.railway.app
@@ -96,7 +97,7 @@
     const register = async (name: string, phone: string, password: string, email?: string): Promise<boolean> => {
       try {
         setLoading(true);
-        const apiUrl = import.meta.env.VITE_API_URL;
+        const apiUrl = API_BASE;
         await axios.post(`${apiUrl}/api/auth/register`, { name, phone, password, email });
         
         // Backend now only sends OTP. Login happens after verification!
@@ -117,7 +118,7 @@
     const verifyOtp = async (email: string, otp: string): Promise<boolean> => {
       try {
         setLoading(true);
-        const apiUrl = import.meta.env.VITE_API_URL;
+        const apiUrl = API_BASE;
         const response = await axios.post(`${apiUrl}/api/auth/verify-email`, { email, otp });
         const { user: newUser, token } = response.data;
 
@@ -148,7 +149,7 @@
 
     const refreshUser = async (): Promise<void> => {
       try {
-        const apiUrl = import.meta.env.VITE_API_URL;
+        const apiUrl = API_BASE;
         const res = await axios.get(`${apiUrl}/api/user/me`);
         const updatedUser: User = res.data.user || res.data;
     

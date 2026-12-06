@@ -3,6 +3,7 @@ import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
 import { useToast } from '../contexts/ToastContext';
 import axios from 'axios';
+import { API_BASE } from '../config';
 
 const RegisterPage: React.FC = () => {
   const { register, isAuthenticated, verifyOtp } = useAuth();
@@ -149,7 +150,7 @@ const RegisterPage: React.FC = () => {
 
   const handleResendOtp = async () => {
     try {
-      const apiUrl = import.meta.env.VITE_API_URL;
+      const apiUrl = API_BASE;
       await axios.post(`${apiUrl}/api/auth/resend-otp`, { email: formData.email });
       info('A new OTP has been sent to your email');
     } catch (error: any) {

@@ -13,10 +13,10 @@ const ProductsPage: React.FC = () => {
     brands,
     filterOptions,
     setFilterOptions,
-    clearFilters
+    clearFilters,
+    loading
   } = useProducts();
 
-  const [loading, setLoading] = useState(true);
   const [showMobileSidebar, setShowMobileSidebar] = useState(false);
 
   // --- Parse URL params ---
@@ -46,9 +46,6 @@ const ProductsPage: React.FC = () => {
 
     setFilterOptions(newFilters);
 
-    setLoading(true);
-    const timer = setTimeout(() => setLoading(false), 600);
-    return () => clearTimeout(timer);
   }, [location.search, setFilterOptions]);
 
   // --- Dynamic heading & description ---

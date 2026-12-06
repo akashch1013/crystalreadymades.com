@@ -3,23 +3,7 @@ import { Link } from 'react-router-dom';
 import { ArrowUpRight } from 'lucide-react';
 import { useOrders } from '../../contexts/OrderContext';
 import { Order } from '../../types';
-
-const getStatusColor = (status: Order['status']) => {
-  switch (status) {
-    case 'pending':
-      return 'bg-yellow-50 text-yellow-700 border-yellow-200';
-    case 'processing':
-      return 'bg-pink-50 text-pink-700 border-pink-200';
-    case 'shipped':
-      return 'bg-purple-50 text-purple-700 border-purple-200';
-    case 'delivered':
-      return 'bg-green-50 text-green-700 border-green-200';
-    case 'cancelled':
-      return 'bg-red-50 text-red-700 border-red-200';
-    default:
-      return 'bg-surface-muted text-muted border-line';
-  }
-};
+import { formatPrice, orderCustomerName, statusBadgeClass } from '../../config';
 
 const formatDate = (dateString: string) => {
   const date = new Date(dateString);
@@ -70,17 +54,17 @@ const RecentOrders: React.FC = () => {
                 <td className="whitespace-nowrap px-5 py-4 text-sm font-semibold text-text">
                   #{String(order.id).slice(-8)}
                 </td>
-                <td className="whitespace-nowrap px-5 py-4 text-sm text-muted">{order.userId}</td>
+                <td className="whitespace-nowrap px-5 py-4 text-sm text-muted">{orderCustomerName(order)}</td>
                 <td className="whitespace-nowrap px-5 py-4 text-sm text-muted">
                   {formatDate(order.createdAt)}
                 </td>
                 <td className="whitespace-nowrap px-5 py-4">
-                  <span className={`badge border ${getStatusColor(order.status)}`}>
+                  <span className={statusBadgeClass(order.status)}>
                     {order.status.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase())}
                   </span>
                 </td>
                 <td className="whitespace-nowrap px-5 py-4 text-sm font-medium text-text">
-                  Rs. {order.total.toFixed(2)}
+                  {formatPrice(order.total)}
                 </td>
                 <td className="whitespace-nowrap px-5 py-4 text-sm">
                   <Link to={`/admin/orders/${order.id}`} className="font-medium text-brand hover:text-brand-strong">

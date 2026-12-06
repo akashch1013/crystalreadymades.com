@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useAuth } from '../../contexts/AuthContext';
 import { MapPin, Navigation } from 'lucide-react';
+import { API_BASE } from '../../config';
 
 interface AddressFormProps {
   address?: {
@@ -97,7 +98,7 @@ const AddressForm: React.FC<AddressFormProps> = ({ address: addressProp, onSubmi
         throw new Error('You must be logged in to save addresses. Please login and try again.');
       }
 
-      const apiUrl = import.meta.env.VITE_API_URL;
+      const apiUrl = API_BASE;
 
       const endpoint = address ? `/api/addresses/${address.id}` : '/api/addresses';
       
@@ -253,7 +254,7 @@ const AddressForm: React.FC<AddressFormProps> = ({ address: addressProp, onSubmi
           type="button" 
           onClick={handleCurrentLocation}
           disabled={locationLoading}
-          className="btn bg-blue-50 text-blue-600 border border-blue-200 hover:bg-blue-100 flex items-center justify-center gap-2 py-2 transition-all disabled:opacity-70 disabled:cursor-wait w-full sm:w-auto px-6"
+          className="btn btn-secondary gap-2 disabled:opacity-70 disabled:cursor-wait w-full sm:w-auto"
         >
           <Navigation size={18} className={locationLoading ? "animate-pulse" : ""} /> 
           {locationLoading ? "Locating..." : "Use my current location"}

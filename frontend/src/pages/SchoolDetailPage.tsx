@@ -103,7 +103,7 @@ const SchoolDetailPage: React.FC = () => {
             {school ? (
               <SchoolCrest school={school} className="h-16 w-16 sm:h-24 sm:w-24" />
             ) : (
-              <div className="h-16 w-16 shrink-0 rounded-full bg-surface-muted animate-pulse sm:h-24 sm:w-24" />
+              <div className="h-16 w-16 shrink-0 rounded-2xl bg-surface-muted animate-pulse sm:h-24 sm:w-24" />
             )}
             <div className="min-w-0">
               <p className="caption text-brand mb-1">School uniforms</p>

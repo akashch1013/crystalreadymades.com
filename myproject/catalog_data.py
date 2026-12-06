@@ -354,12 +354,27 @@ HERO_SLIDES = [
 ]
 
 # ---------------- Schools (school-specific uniforms) ------------------------
-# Real schools in and around Chhatrapati Sambhajinagar; only the name, locality and board are
-# taken from public school listings. Crest images are simple generated monograms
-# (frontend/public/images/schools/<slug>.svg), not the schools' own logos. The uniform items
-# are starting listings for the shop owner to edit.
+# Real schools in and around Chhatrapati Sambhajinagar; the name, locality and board are taken
+# from public school listings. The uniform items are starting listings for the shop owner to edit.
+#
+# Logos (frontend/public/images/schools/), downloaded Dec 2026 from each school's own or parent body's
+# official site and resized to <= 256 px:
+#   kendriya-vidyalaya-aurangabad-cantt.svg  KVS emblem (shared by all KVs), white lettering recoloured
+#       navy for a light tile: https://aurangabadcantt.kvs.ac.in/ ->
+#       https://cdnbbsr.s3waas.gov.in/s3kv04614dab36dfe637dee1136bb41d72/uploads/2023/04/2023042118.svg
+#   nath-valley-school.webp          https://nathvalleyschool.com/NVS_Website/images/NVS-Logo.png
+#   stepping-stones-high-school.webp https://www.steppingstoneshighschool.org/assets/frontend/assets/images/stepping-stone-logo.png
+#   deogiri-global-academy.webp      https://dga.edu.in/wp-content/uploads/2023/06/DGA-NEW-PNG-LOGO.png
+#   riverdale-high-school.webp       https://www.riverdale.ac.in/ (site logo)
+#       https://static.wixstatic.com/media/0eaac7_00fddd3d955e4618a58ce98356dc5471~mv2.png
+#   podar-international-school.webp  Podar Education Network emblem, from the Shahnoorwadi school page
+#       https://www.podareducation.org/school/chhatrapati-sambhaji-nagar-shahnoorwadi-cbse ->
+#       https://www.podareducation.org/images/logo.png
+# No official logo could be confirmed for Saraswati Bhuvan Prashala, Holy Cross English High School,
+# MGM Clover Dale School or The Jain International School (Beed Bypass): they keep a generated
+# monogram crest (<slug>.svg), not their own logo.
 SCHOOLS = [
-    # slug, name, area, board, primary colour (crest)
+    # slug, name, area, board, primary colour (card accent / crest), logo file
     {"slug": "saraswati-bhuvan-prashala", "name": "Saraswati Bhuvan Prashala", "area": "Aurangpura",
      "board": "State Board", "primary_color": "#7B1E2B"},
     {"slug": "holy-cross-english-high-school", "name": "Holy Cross English High School", "area": "Cantonment",
@@ -381,9 +396,18 @@ SCHOOLS = [
     {"slug": "podar-international-school", "name": "Podar International School", "area": "Shahnoorwadi",
      "board": "CBSE & ICSE", "primary_color": "#A11D33"},
 ]
+# Schools whose real logo is installed, and its file extension; the rest use <slug>.svg crests.
+SCHOOL_LOGO_EXT = {
+    "kendriya-vidyalaya-aurangabad-cantt": "svg",
+    "nath-valley-school": "webp",
+    "stepping-stones-high-school": "webp",
+    "deogiri-global-academy": "webp",
+    "riverdale-high-school": "webp",
+    "podar-international-school": "webp",
+}
 for _i, _s in enumerate(SCHOOLS):
     _s["display_order"] = _i + 1
-    _s["logo"] = f"/images/schools/{_s['slug']}.svg"
+    _s["logo"] = f"/images/schools/{_s['slug']}.{SCHOOL_LOGO_EXT.get(_s['slug'], 'svg')}"
 
 # key: (category, item name, base price, existing product image, specifications, tags)
 SCHOOL_ITEMS = {

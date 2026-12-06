@@ -1,8 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 116" role="img" aria-label="Riverdale High School crest">
-<path d="M50 3 92 15v40c0 29-18 48-42 58C26 103 8 84 8 55V15Z" fill="#334155"/>
-<path d="M50 11 85 21v34c0 24-15 40-35 49C30 95 15 79 15 55V21Z" fill="none" stroke="#93C5FD" stroke-width="3"/>
-<path d="M27 32h46" stroke="#93C5FD" stroke-width="2" stroke-linecap="round"/>
-<path d="M50 20l3 6h6l-5 4 2 6-6-4-6 4 2-6-5-4h6z" fill="#93C5FD"/>
-<text x="50" y="70" text-anchor="middle" font-family="Georgia,'Times New Roman',serif" font-weight="700" font-size="30" letter-spacing="1" fill="#93C5FD">RD</text>
-<path d="M30 82q20 10 40 0" fill="none" stroke="#93C5FD" stroke-width="2" stroke-linecap="round"/>
-</svg>

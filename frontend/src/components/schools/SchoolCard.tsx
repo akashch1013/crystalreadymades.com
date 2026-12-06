@@ -3,27 +3,35 @@ import { Link } from 'react-router-dom';
 import { ChevronRight, GraduationCap } from 'lucide-react';
 import { School } from '../../types';
 
-/** The school's crest image, or its initials on its colour when there is no image. */
+/**
+ * The school's logo on a white rounded tile (logos come in all shapes and colours, so the tile keeps
+ * cards uniform), or a cap badge on the school's colour when there is no image or it fails to load.
+ */
 export const SchoolCrest: React.FC<{ school: Pick<School, 'name' | 'logo' | 'primaryColor'>; className?: string }> = ({
   school,
-  className = 'h-14 w-14 sm:h-16 sm:w-16',
+  className = 'h-16 w-16 sm:h-20 sm:w-20',
 }) => {
   const [failed, setFailed] = React.useState(false);
   if (school.logo && !failed) {
     return (
-      <img
-        src={school.logo}
-        alt={`${school.name} crest`}
-        loading="lazy"
-        onError={() => setFailed(true)}
-        className={`${className} shrink-0 object-contain`}
-      />
+      <span
+        className={`${className} shrink-0 inline-flex items-center justify-center overflow-hidden rounded-2xl border border-line bg-white p-1.5 sm:p-2`}
+      >
+        <img
+          src={school.logo}
+          alt={`${school.name} logo`}
+          loading="lazy"
+          decoding="async"
+          onError={() => setFailed(true)}
+          className="h-full w-full object-contain"
+        />
+      </span>
     );
   }
   return (
     <span
       aria-hidden="true"
-      className={`${className} shrink-0 inline-flex items-center justify-center rounded-full text-white`}
+      className={`${className} shrink-0 inline-flex items-center justify-center rounded-2xl text-white`}
       style={{ backgroundColor: school.primaryColor || 'rgb(var(--brand))' }}
     >
       <GraduationCap className="h-1/2 w-1/2" />
@@ -63,7 +71,7 @@ export const SchoolCardSkeleton: React.FC = () => (
   <div className="card overflow-hidden" aria-hidden="true">
     <div className="h-1.5 w-full bg-surface-muted" />
     <div className="flex flex-col items-center px-3 pb-3 pt-4 sm:px-5 sm:pb-5 sm:pt-6 animate-pulse">
-      <div className="h-14 w-14 rounded-full bg-surface-muted sm:h-16 sm:w-16" />
+      <div className="h-16 w-16 rounded-2xl bg-surface-muted sm:h-20 sm:w-20" />
       <div className="mt-3 h-4 w-4/5 rounded bg-surface-muted" />
       <div className="mt-2 h-3 w-3/5 rounded bg-surface-muted" />
       <div className="mt-4 h-3 w-full rounded bg-surface-muted" />

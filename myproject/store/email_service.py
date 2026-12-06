@@ -1,10 +1,13 @@
 """
-Crystal Readymade — Unified Email Service (Zoho SMTP)
+Crystal Readymade — Unified Email Service (Brevo HTTPS API or Zoho SMTP)
 Handles all transactional emails: verification OTP, welcome, order events.
 """
+import json
+import logging
 import secrets
-import string
-from django.core.mail import send_mail, EmailMultiAlternatives
+import urllib.error
+import urllib.request
+from django.core.mail import EmailMultiAlternatives, get_connection
 from django.conf import settings
 from django.utils import timezone
 
@@ -18,29 +21,97 @@ def generate_otp(length=6):
 
 
 # ─────────────────────────────────────────────
-# Shared Email Sender (handles missing email gracefully)
+# Delivery: Brevo HTTPS API, or Django's email backend (Zoho SMTP)
 # ─────────────────────────────────────────────
 
-def _send(to_email: str, subject: str, text_body: str, html_body: str):
-    """
-    Core send helper. Silently skips if no email is configured.
-    Never raises — email should never break the main request.
-    """
+logger = logging.getLogger('email_service')
+
+BREVO_URL = 'https://api.brevo.com/v3/smtp/email'
+SENDER_NAME = 'Crystal Readymade'
+SEND_TIMEOUT = 10  # seconds
+
+
+def email_provider():
+    """Which way email goes out: 'brevo', 'smtp' or None (not configured).
+
+    Render's free plan blocks outbound SMTP ports, so production needs Brevo
+    (HTTPS). The test runner's in-memory backend counts as 'smtp' so tests
+    exercise the Django-backend path without real network calls."""
+    if getattr(settings, 'EMAIL_BACKEND', '').endswith('locmem.EmailBackend'):
+        return 'smtp'
+    if getattr(settings, 'BREVO_API_KEY', ''):
+        return 'brevo'
+    if getattr(settings, 'EMAIL_HOST_USER', None) and getattr(settings, 'EMAIL_HOST_PASSWORD', None):
+        return 'smtp'
+    return None
+
+
+def email_configured() -> bool:
+    return email_provider() is not None
+
+
+def _send_brevo(to_email: str, subject: str, text_body: str, html_body: str):
+    payload = {
+        "sender": {"name": SENDER_NAME, "email": settings.DEFAULT_FROM_EMAIL},
+        "to": [{"email": to_email}],
+        "subject": subject,
+        "htmlContent": html_body,
+        "textContent": text_body,
+    }
+    req = urllib.request.Request(
+        BREVO_URL,
+        data=json.dumps(payload).encode('utf-8'),
+        headers={
+            'api-key': settings.BREVO_API_KEY,
+            'accept': 'application/json',
+            'content-type': 'application/json',
+        },
+        method='POST',
+    )
+    with urllib.request.urlopen(req, timeout=SEND_TIMEOUT) as resp:
+        if not 200 <= resp.status < 300:
+            raise RuntimeError(f"Brevo answered HTTP {resp.status}")
+
+
+def _send_django(to_email: str, subject: str, text_body: str, html_body: str):
+    connection = get_connection(timeout=getattr(settings, 'EMAIL_TIMEOUT', None) or SEND_TIMEOUT)
+    msg = EmailMultiAlternatives(
+        subject=subject,
+        body=text_body,
+        from_email=settings.DEFAULT_FROM_EMAIL,
+        to=[to_email],
+        connection=connection,
+    )
+    msg.attach_alternative(html_body, "text/html")
+    msg.send(fail_silently=False)
+
+
+def _send(to_email: str, subject: str, text_body: str, html_body: str) -> bool:
+    """Send one email. Returns True if it was handed to the provider.
+
+    Returns False (never raises, never hangs past the timeout) when email isn't
+    configured, the address is blank, or delivery fails."""
     if not to_email or not to_email.strip():
-        return
+        return False
+    provider = email_provider()
+    if provider is None:
+        logger.warning("Email to %s not sent: no email service configured", to_email)
+        return False
     try:
-        msg = EmailMultiAlternatives(
-            subject=subject,
-            body=text_body,
-            from_email=settings.DEFAULT_FROM_EMAIL,
-            to=[to_email],
-        )
-        msg.attach_alternative(html_body, "text/html")
-        msg.send(fail_silently=False)
+        if provider == 'brevo':
+            _send_brevo(to_email, subject, text_body, html_body)
+        else:
+            _send_django(to_email, subject, text_body, html_body)
+        return True
     except Exception as e:
-        # Log but never crash the request
-        import logging
-        logging.getLogger('email_service').error(f"Email to {to_email} failed: {e}")
+        detail = e
+        if isinstance(e, urllib.error.HTTPError):
+            try:
+                detail = f"{e} {e.read()[:500]!r}"
+            except Exception:
+                pass
+        logger.error("Email to %s via %s failed: %s", to_email, provider, detail)
+        return False
 
 
 # ─────────────────────────────────────────────
@@ -139,7 +210,7 @@ def send_verification_otp(user_name: str, to_email: str, otp: str):
         </p>
       </div>
     """)
-    _send(to_email, subject, text, html)
+    return _send(to_email, subject, text, html)
 
 
 # ─────────────────────────────────────────────
@@ -180,7 +251,7 @@ def send_welcome_email(user_name: str, to_email: str):
         Start Shopping →
       </a>
     """)
-    _send(to_email, subject, text, html)
+    return _send(to_email, subject, text, html)
 
 
 # ─────────────────────────────────────────────
@@ -254,7 +325,7 @@ def send_order_placed(user_name: str, to_email: str, order):
         We'll send you another email when your order ships.
       </p>
     """)
-    _send(to_email, subject, text, html)
+    return _send(to_email, subject, text, html)
 
 
 # ─────────────────────────────────────────────
@@ -343,7 +414,7 @@ def send_order_status_update(user_name: str, to_email: str, order):
         </a>
       </div>
     """)
-    _send(to_email, subject, text, html)
+    return _send(to_email, subject, text, html)
 
 
 # ─────────────────────────────────────────────
@@ -380,4 +451,4 @@ def send_password_reset_otp(user_name: str, to_email: str, otp: str):
         If you didn't request a password reset, you can safely ignore this email.
       </p>
     """)
-    _send(to_email, subject, text, html)
+    return _send(to_email, subject, text, html)

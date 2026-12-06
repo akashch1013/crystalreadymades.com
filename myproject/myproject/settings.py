@@ -232,5 +232,8 @@ EMAIL_PORT = 587
 EMAIL_USE_TLS = True
 EMAIL_HOST_USER = os.environ.get('ZOHO_EMAIL')        # e.g. support@crystalreadymades.com
 EMAIL_HOST_PASSWORD = os.environ.get('ZOHO_PASSWORD') # Zoho App-specific password
-DEFAULT_FROM_EMAIL = os.environ.get('ZOHO_EMAIL', 'support@crystalreadymades.com')
+EMAIL_TIMEOUT = 10  # seconds; never let a blocked SMTP port hang a request
+DEFAULT_FROM_EMAIL = os.environ.get('EMAIL_FROM') or os.environ.get('ZOHO_EMAIL') or 'support@crystalreadymades.com'
+# Brevo HTTPS API (used instead of SMTP when set; Render's free plan blocks SMTP ports)
+BREVO_API_KEY = os.environ.get('BREVO_API_KEY', '')
 SITE_URL = os.environ.get('SITE_URL', 'https://crystalreadymades.com')

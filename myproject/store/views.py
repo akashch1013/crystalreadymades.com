@@ -68,6 +68,9 @@ class LoginView(APIView):
         })
 
 
+EMAIL_SEND_FAILED = "We couldn't send the verification email right now. Please try again in a few minutes."
+
+
 class RegisterView(APIView):
     """POST /api/auth/register — Store pending registration and send OTP.
     The actual User account is ONLY created after OTP verification."""
@@ -85,12 +88,37 @@ class RegisterView(APIView):
             return Response({"detail": "Phone is required"}, status=status.HTTP_400_BAD_REQUEST)
         if not user_password:
             return Response({"detail": "Password is required"}, status=status.HTTP_400_BAD_REQUEST)
+        if len(user_password) < 8:
+            return Response({"detail": "Password must be at least 8 characters."}, status=status.HTTP_400_BAD_REQUEST)
 
         # Block if email/phone already belongs to an existing user
         if User.objects.filter(email=user_email).exists():
             return Response({"detail": "Email is already registered"}, status=status.HTTP_400_BAD_REQUEST)
         if User.objects.filter(phone=user_phone).exists():
             return Response({"detail": "Phone number already registered"}, status=status.HTTP_400_BAD_REQUEST)
+
+        if not email_service.email_configured():
+            # No email service is configured, so a code could never arrive.
+            # Skip verification and create the account straight away (the JWT
+            # auth and LoginView reject unverified users, so mark it verified).
+            user = User(
+                username=user_phone,
+                phone=user_phone,
+                name=user_name,
+                email=user_email,
+                role='user',
+                is_email_verified=True,
+            )
+            user.set_password(user_password)
+            user.save()
+            PendingRegistration.objects.filter(email=user_email).delete()
+            PendingRegistration.objects.filter(phone=user_phone).delete()
+            return Response({
+                "detail": "Account created.",
+                "email_verification_required": False,
+                "user": UserSerializer(user).data,
+                "token": create_access_token(user.id),
+            }, status=status.HTTP_201_CREATED)
 
         # Remove any stale pending registrations for this email/phone
         PendingRegistration.objects.filter(email=user_email).delete()
@@ -101,7 +129,7 @@ class RegisterView(APIView):
         import hashlib
         otp_hash = hashlib.sha256(otp_code.encode()).hexdigest()
 
-        PendingRegistration.objects.create(
+        pending = PendingRegistration.objects.create(
             name=user_name,
             phone=user_phone,
             email=user_email,
@@ -109,11 +137,14 @@ class RegisterView(APIView):
             otp_hash=otp_hash,
         )
 
-        email_service.send_verification_otp(
+        sent = email_service.send_verification_otp(
             user_name=user_name,
             to_email=user_email,
             otp=otp_code,
         )
+        if not sent:
+            pending.delete()
+            return Response({"detail": EMAIL_SEND_FAILED}, status=status.HTTP_503_SERVICE_UNAVAILABLE)
 
         return Response({
             "message": "OTP sent successfully",
@@ -193,6 +224,10 @@ class ResendOTPView(APIView):
         if not email_addr:
             return Response({"detail": "Email is required"}, status=status.HTTP_400_BAD_REQUEST)
 
+        if not email_service.email_configured():
+            return Response({"detail": "Email verification isn't available right now."},
+                            status=status.HTTP_503_SERVICE_UNAVAILABLE)
+
         pending = PendingRegistration.objects.filter(email=email_addr).order_by('-created_at').first()
         if not pending:
             return Response({"detail": "No pending registration found. Please register again."},
@@ -206,11 +241,13 @@ class ResendOTPView(APIView):
         pending.created_at = timezone.now()
         pending.save(update_fields=['otp_hash', 'created_at'])
 
-        email_service.send_verification_otp(
+        sent = email_service.send_verification_otp(
             user_name=pending.name,
             to_email=pending.email,
             otp=otp_code,
         )
+        if not sent:
+            return Response({"detail": EMAIL_SEND_FAILED}, status=status.HTTP_503_SERVICE_UNAVAILABLE)
         return Response({"detail": "A new OTP has been sent to your email."})
 
 
@@ -263,6 +300,10 @@ class ForgotPasswordView(APIView):
         phone = str(request.data.get('phone') or '').strip()
         if not phone:
             return Response({"detail": "Please enter your phone number."}, status=status.HTTP_400_BAD_REQUEST)
+        if not email_service.email_configured():
+            return Response({"detail": "Password reset by email isn't available yet. "
+                                       "Please contact the store to reset your password."},
+                            status=status.HTTP_503_SERVICE_UNAVAILABLE)
 
         user = User.objects.filter(phone=phone, is_active=True).first()
         if user and user.email:
@@ -340,8 +381,11 @@ class UserUpdateView(APIView):
                 if User.objects.filter(email=new_email).exclude(id=user.id).exists():
                     return Response({"detail": "Email address already in use"}, status=status.HTTP_400_BAD_REQUEST)
                 user.email = new_email
-                user.is_email_verified = False
-                email_changed = True
+                if email_service.email_configured():
+                    user.is_email_verified = False
+                    email_changed = True
+                # Without an email service no code could arrive, so keep the
+                # new address and leave verification as it was (no lockout).
 
         user.save()
 

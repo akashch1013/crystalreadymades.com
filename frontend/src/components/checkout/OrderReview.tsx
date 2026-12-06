@@ -5,7 +5,12 @@ import { formatPrice } from '../../config';
 const formatCurrency = (value: number) => `${formatPrice(value)}`;
 
 const OrderReview: React.FC = () => {
-  const { items, subtotal, tax, shipping, discount, total } = useCart();
+  const {
+    items, subtotal, tax, shipping, discount, total,
+    couponCode, quote, quoteStatus, quoteError, refreshQuote, removeDiscount,
+  } = useCart();
+  // Before the first server quote these numbers are only an estimate.
+  const estimated = !quote;
 
   return (
     <div className="space-y-5">
@@ -58,7 +63,25 @@ const OrderReview: React.FC = () => {
       </div>
 
       <div className="rounded-xl border border-line bg-surface-muted/60 p-4">
-        <div className="space-y-3 text-sm">
+        {quoteStatus === 'loading' && (
+          <p className="mb-3 text-xs text-muted" aria-live="polite">Updating totals...</p>
+        )}
+        {quoteStatus === 'error' && (
+          <div className="mb-3 text-sm text-red-600" role="alert">
+            <p>{quoteError}</p>
+            <div className="mt-1 flex gap-3">
+              <button type="button" onClick={refreshQuote} className="font-medium underline">
+                Try again
+              </button>
+              {couponCode && (
+                <button type="button" onClick={removeDiscount} className="font-medium underline">
+                  Remove code {couponCode}
+                </button>
+              )}
+            </div>
+          </div>
+        )}
+        <div className={`space-y-3 text-sm transition-opacity ${quoteStatus === 'loading' || estimated ? 'opacity-70' : ''}`}>
           <div className="flex justify-between gap-4 text-muted">
             <span>Subtotal</span>
             <span className="font-medium text-text">{formatCurrency(subtotal)}</span>
@@ -73,12 +96,12 @@ const OrderReview: React.FC = () => {
           </div>
           {discount > 0 && (
             <div className="flex justify-between gap-4 text-green-600">
-              <span>Discount</span>
+              <span>Discount{couponCode ? ` (${couponCode})` : ''}</span>
               <span>-{formatCurrency(discount)}</span>
             </div>
           )}
           <div className="divider flex justify-between gap-4 pt-3 text-base font-semibold text-text">
-            <span>Total</span>
+            <span>Total{estimated ? ' (estimate)' : ''}</span>
             <span>{formatCurrency(total)}</span>
           </div>
         </div>

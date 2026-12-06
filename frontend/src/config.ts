@@ -51,10 +51,62 @@ const STATUS_BADGE: Record<string, string> = {
   shipped: 'border-violet-200 bg-violet-50 text-violet-800',
   out_for_delivery: 'border-orange-200 bg-orange-50 text-orange-800',
   delivered: 'border-green-200 bg-green-50 text-green-800',
+  on_hold: 'border-orange-200 bg-orange-50 text-orange-800',
   resolved: 'border-green-200 bg-green-50 text-green-800',
   cancelled: 'border-red-200 bg-red-50 text-red-700',
 };
 
 export function statusBadgeClass(status: string | null | undefined): string {
   return `badge border ${STATUS_BADGE[status ?? ''] ?? 'border-line bg-surface-muted text-muted'}`;
+}
+
+type OrderLike = { status?: string | null; paymentStatus?: string | null; paymentMethod?: string | null };
+
+/** An online order that was created but never paid (the server expires these automatically). */
+export function isAwaitingPayment(order: OrderLike): boolean {
+  return order.status === 'pending' && order.paymentStatus === 'pending' && order.paymentMethod === 'online';
+}
+
+const STATUS_LABEL: Record<string, string> = {
+  pending: 'Pending',
+  processing: 'Processing',
+  shipped: 'Shipped',
+  out_for_delivery: 'Out for delivery',
+  delivered: 'Delivered',
+  cancelled: 'Cancelled',
+  returned: 'Returned',
+  on_hold: 'On hold',
+};
+
+/** Human label for an order's status; unpaid online orders read "Awaiting payment". */
+export function orderStatusLabel(order: OrderLike): string {
+  if (isAwaitingPayment(order)) return 'Awaiting payment';
+  const status = order.status ?? '';
+  return STATUS_LABEL[status] ?? (status.charAt(0).toUpperCase() + status.slice(1).replace(/_/g, ' '));
+}
+
+/**
+ * Message to show for a failed API call: the server's `detail` (or first field error) when it
+ * sent one, otherwise `fallback`.
+ */
+export function apiErrorMessage(err: unknown, fallback: string): string {
+  const response = (err as { response?: { status?: number; data?: unknown } } | null)?.response;
+  // Only client errors carry a message meant for the user; 404s and 5xx pages do not.
+  if (!response || !response.status || response.status < 400 || response.status >= 500 || response.status === 404) {
+    return fallback;
+  }
+  const data = response.data;
+  if (typeof data === 'string') {
+    const text = data.trim();
+    return text && !text.startsWith('<') && text.length < 300 ? text : fallback;
+  }
+  if (data && typeof data === 'object') {
+    const detail = (data as { detail?: unknown }).detail;
+    if (typeof detail === 'string' && detail) return detail;
+    for (const value of Object.values(data as Record<string, unknown>)) {
+      if (typeof value === 'string' && value) return value;
+      if (Array.isArray(value) && typeof value[0] === 'string') return value[0];
+    }
+  }
+  return fallback;
 }

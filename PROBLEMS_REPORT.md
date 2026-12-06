@@ -19,34 +19,34 @@ Date: 2026-12-06 · Scope: the whole repo (Django backend `myproject/`, React fr
 
 ## 🔴 Critical
 
-### C1. One payment signature can mark any order as paid ✅ verified
+### C1. One payment signature can mark any order as paid ✅ verified — **FIXED**
 `myproject/store/views.py` `PaymentVerifyView` (lines 626–697) checks that the Razorpay signature is valid for `razorpay_order_id|payment_id`. It never checks that this Razorpay order belongs to the DB order in `order_id`, and the Razorpay order id is never saved on `Order`.
 **Exploit:** pay ₹1 for a cheap order, then send that valid signature with the id of an expensive order. The probe did this: the order totalling **₹108,008.91** became `payment_status = paid`.
 **Fix:** save `razorpay_order_id` on `Order` in `PaymentCreateOrderView`. In verify, require that it matches. Ideally also fetch the payment from the Razorpay API and check the amount and status, or use Razorpay webhooks. Use `hmac.compare_digest` for the signature comparison (line 649).
 
-### C2. Stock check can be bypassed, so stock oversells ✅ verified
+### C2. Stock check can be bypassed, so stock oversells ✅ verified — **FIXED**
 `OrderListCreateView.post` (lines 443–468) checks each line item against stock on its own. Sending the same product twice (qty 5 + qty 5 with stock 5) passes the check. The probe placed an order for 10 units of a product with 5 in stock, and stock was clamped to 0.
 **Fix:** merge items by product id first, or keep a running total per product.
 
-### C3. The customer is shown one total and charged another
+### C3. The customer is shown one total and charged another — **FIXED**
 - Discount codes (`CRYSTAL10`, `CRYSTAL20`, `WELCOME15`) exist only in the frontend (`frontend/src/contexts/CartContext.tsx:161`). The backend ignores the discount and always sets `discount=0`.
 - The "Pay ₹X" button (`CheckoutForm.tsx`) shows the **client** total with the discount. Razorpay charges the **server** total without it.
 - The frontend also sends `subtotal`, `tax`, `total` and `payment_status: 'paid'` (`OrderContext.tsx:121–129`). The server ignores them. That is correct for security, but it means the two sides disagree.
 
 **Fix:** move coupons to the server (a model plus validation) and show only totals the server returns.
 
-### C4. Abandoned online orders look like orders to ship ✅ verified
+### C4. Abandoned online orders look like orders to ship ✅ verified — **FIXED**
 `Order.status` defaults to `"processing"` (`models.py:114`). Checkout creates the DB order **before** payment. If the customer closes the Razorpay popup or the payment fails, the order stays `status=processing`, `payment_status=pending`, and nothing ever cleans it up. Admins can see these as normal orders and ship them unpaid. The frontend also shows an "Order Placed" notification before payment.
 **Fix:** default to `pending` (or `awaiting_payment`), move to `processing` only after payment is verified or a COD order is placed, and expire unpaid orders.
 
-### C5. Admin can't create products ✅ verified
+### C5. Admin can't create products ✅ verified — **FIXED**
 - `ProductSerializer` (`serializers.py:47`) makes `category` and `brand` read-only, and `category_id` / `brand_id` are read-only too. `POST /api/products` always fails with **500 IntegrityError: NOT NULL constraint failed: store_product.brand_id**. The admin "Add product" form can never work.
 - Updates (`PUT /api/products/<id>`) silently ignore category and brand changes.
 - The frontend catches the error and only logs it to the console (`ProductForm.tsx`), so the admin sees nothing.
 
 **Fix:** use writable `PrimaryKeyRelatedField`s for `category_id` and `brand_id`, and show API errors in the form.
 
-### C6. Public product API exposes customers' email addresses ✅ verified
+### C6. Public product API exposes customers' email addresses ✅ verified — **FIXED**
 `ReviewSerializer` includes `user_email` (`serializers.py:38`) and is nested inside `ProductSerializer`. So `GET /api/products` and `/api/products/<slug>` return **the email of every reviewer** to anyone. The probe saw `'userEmail': 'alice@example.com'` from an anonymous request.
 **Fix:** use a separate public review serializer without email or user id. Keep `user_email` only for admin endpoints.
 
@@ -139,7 +139,7 @@ Date: 2026-12-06 · Scope: the whole repo (Django backend `myproject/`, React fr
 
 ## Update: fixed on this branch since the report
 
-These were found or fixed while building out the catalog and UI. The security items in the Critical and High sections above are **not** fixed yet.
+These were found or fixed while building out the catalog and UI. The Critical items C1–C6 are now fixed (see below). The High and Medium items are **not** fixed yet.
 
 - **Fake password change.** Account → Settings showed "Password updated successfully!" without changing anything. It now calls a new `POST /api/user/change-password` endpoint, which checks the current password and requires at least 8 characters.
 - **Order pages raced the data.**
@@ -163,3 +163,20 @@ Still open, for the owner to decide:
 - **Tax and shipping.** 8% "tax" is added on top of prices plus a flat ₹9.99 shipping fee, in both `CartContext.tsx` and `OrderListCreateView`. Indian MRPs normally include GST already.
 - **Unverified "Our Story" figures.** "Since 1998", "26+ years", "50K+ families", "98%", and the unused About page's "Since 2008".
 - **Placeholder links.** Social media links in the footer, and the developer's GitHub, LinkedIn and WhatsApp links.
+
+## Update: critical issues C1–C6 fixed
+
+All verified with 59 automated tests (`store/tests_orders.py`, `store/tests_products.py`) and by re-running the original probes against a live server.
+
+- **C1, payment binding.** The Razorpay order id is saved on the order when payment starts. Verification requires the same id, compares signatures with `hmac.compare_digest`, and is idempotent. A signature from one order can no longer mark another as paid. If stock ran out before payment was confirmed, the order goes to `on_hold` instead of overselling.
+- **C2, stock.** Lines for the same product are merged before checking stock. Bad quantities and unknown payment methods return 400 instead of 500.
+- **C3, coupons.** Coupons now live on the server: a `Coupon` model, editable in Django admin, seeded with CRYSTAL10, CRYSTAL20 and WELCOME15. A new `POST /api/orders/quote` endpoint prices the cart. The cart, checkout and pay button show only server totals, and the order is charged exactly the quoted amount.
+- **C4, unpaid orders.**
+  - Online orders start `pending` and become `processing` only after verified payment. COD orders start `processing`.
+  - "Order placed" and clearing the cart happen only after COD placement or verified payment.
+  - Admins can't ship an unpaid online order.
+  - `python manage.py expire_unpaid_orders` cancels unpaid online orders older than 30 minutes. **Run it from cron**, for example every 10 minutes.
+- **C5, product create.** Product create and update accept `categoryId` and `brandId`. Slugs are generated and made unique. `role=admin` and staff users are treated the same. The admin form shows API errors.
+- **C6, reviewer emails.** Public product APIs show reviewers as "First L." only. Email and user id appear only on the admin review endpoint.
+
+Still not done: re-fetching the payment from Razorpay's API (or webhooks) to confirm capture. Today a payment whose verify call never reaches the server is caught only by the expire command.

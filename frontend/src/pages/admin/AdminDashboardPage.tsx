@@ -1,5 +1,5 @@
 import React from "react";
-import { Link, Navigate, Route, Routes, useParams } from "react-router-dom";
+import { Link, Navigate, Route, Routes, useNavigate, useParams } from "react-router-dom";
 import { ArrowRight, Edit3, Eye, Plus, Trash2 } from "lucide-react";
 import { useAuth } from "../../contexts/AuthContext";
 import AdminSidebar from "../../components/admin/AdminSidebar";
@@ -9,6 +9,7 @@ import OrderStatusUpdateForm from "../../components/admin/OrderStatusUpdateForm"
 import ProductForm from "../../components/admin/ProductForm";
 import { useOrders } from "../../contexts/OrderContext";
 import { useProducts } from "../../contexts/ProductContext";
+import { useToast } from "../../contexts/ToastContext";
 import { Order, OrderStatus } from "../../types";
 import { formatPrice, API_BASE, orderCustomerName, statusBadgeClass } from '../../config';
 
@@ -218,7 +219,7 @@ const DashboardOverview: React.FC = () => {
   );
 };
 
-const EditProductWrapper: React.FC<{ onSubmit: (product: any) => void }> = ({ onSubmit }) => {
+const EditProductWrapper: React.FC<{ onSubmit: (product: any) => void | Promise<void> }> = ({ onSubmit }) => {
   const { productId } = useParams();
   const { products } = useProducts();
   const productToEdit = products.find(p => String(p.id) === String(productId));
@@ -236,15 +237,19 @@ const EditProductWrapper: React.FC<{ onSubmit: (product: any) => void }> = ({ on
 };
 
 const ProductsManagement: React.FC = () => {
-  const { products, deleteProduct } = useProducts();
+  const { products, deleteProduct, refreshProducts } = useProducts();
+  const { success } = useToast();
+  const navigate = useNavigate();
 
   React.useEffect(() => {
     document.title = "Products Management | CrystalReadymade";
   }, []);
 
-  const handleProductSubmit = (product: any) => {
-    console.log("Product saved successfully:", product);
-    window.location.href = "/admin/products";
+  const handleProductSubmit = async (product: any) => {
+    const isUpdate = products.some(p => String(p.id) === String(product?.id));
+    success(isUpdate ? `"${product?.name}" updated` : `"${product?.name}" added`);
+    await refreshProducts();
+    navigate("/admin/products");
   };
 
   return (

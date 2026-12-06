@@ -4,7 +4,7 @@ import { ArrowLeft, ShoppingBag, Truck, Check, X } from 'lucide-react';
 import { useOrders } from '../contexts/OrderContext';
 import { useToast } from '../contexts/ToastContext';
 import { Order, OrderStatus } from '../types';
-import { formatPrice } from '../config';
+import { formatPrice, isAwaitingPayment } from '../config';
 
 const OrderDetailPage: React.FC = () => {
   const { orderId } = useParams<{ orderId: string }>();
@@ -107,6 +107,8 @@ const OrderDetailPage: React.FC = () => {
     return null;
   }
   
+  // Unpaid online orders have not started; the tracker is replaced by an "awaiting payment" note.
+  const awaitingPayment = isAwaitingPayment(order);
   const orderStep = getOrderStatusStep(order.status);
   const canCancel = ['pending', 'processing'].includes(order.status);
   const shippingCost = order.shipping ?? (order as any).shipping_cost ?? 0;
@@ -146,7 +148,16 @@ const OrderDetailPage: React.FC = () => {
               </p>
               
               {/* Order Status */}
-              {order.status !== 'cancelled' ? (
+              {awaitingPayment ? (
+                <div className="mt-8 p-4 bg-amber-50 border border-amber-200 rounded-2xl">
+                  <h3 className="font-medium text-amber-800 mb-2">Awaiting payment</h3>
+                  <p className="text-amber-700">
+                    We haven't received the payment for this order, so it hasn't been placed yet.
+                    Unpaid orders are cancelled automatically. To buy these items, place the order again
+                    from your cart.
+                  </p>
+                </div>
+              ) : order.status !== 'cancelled' ? (
                 <div className="mt-8">
                   <h2 className="h3 mb-4">Order Status</h2>
                   <div className="relative pl-2 sm:pl-0">

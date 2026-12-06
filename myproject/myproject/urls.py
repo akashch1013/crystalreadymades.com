@@ -44,6 +44,7 @@ urlpatterns = [
 
     # Orders
     path('api/orders', views.OrderListCreateView.as_view()),
+    path('api/orders/quote', views.OrderQuoteView.as_view()),
     path('api/orders/user/<int:user_id>', views.UserOrderListView.as_view()),
     path('api/orders/<int:order_id>/status', views.OrderStatusUpdateView.as_view()),
 

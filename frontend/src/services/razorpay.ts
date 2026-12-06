@@ -1,5 +1,5 @@
 import axios from 'axios';
-import { API_BASE } from '../config';
+import { API_BASE, apiErrorMessage } from '../config';
 
 const API_BASE_URL = API_BASE;
 
@@ -40,8 +40,9 @@ interface RazorpayOptions {
 
 /**
  * Creates a Razorpay order on the backend.
- * Backend now derives the amount from the DB Order — we pass our order_id.
- * Returns { razorpayOrderId, amount } so the checkout knows what to pass to Razorpay SDK.
+ * The backend derives the amount from the DB order's server-computed total; we only pass our order_id.
+ * Returns { razorpayOrderId, amount } (amount in paise) to pass to the Razorpay SDK unchanged.
+ * Throws an Error whose message is safe to show the customer.
  */
 export const createRazorpayOrder = async (
   dbOrderId: string
@@ -64,7 +65,7 @@ export const createRazorpayOrder = async (
     return { razorpayOrderId, amount };
   } catch (error) {
     console.error('Failed to create Razorpay order:', error);
-    throw new Error('Could not create Razorpay order');
+    throw new Error(apiErrorMessage(error, 'Could not start the payment. Please try again.'));
   }
 };
 
@@ -77,9 +78,9 @@ export const verifyPayment = async (
   razorpay_order_id: string,
   razorpay_signature: string,
   dbOrderId: string
-): Promise<boolean> => {
+): Promise<{ success: boolean; onHold?: boolean; detail?: string }> => {
   try {
-    const response = await axios.post<{ success: boolean }>(
+    const response = await axios.post<{ success: boolean; onHold?: boolean; detail?: string }>(
       `${API_BASE_URL}/api/payment/verify-payment`,
       {
         razorpay_payment_id,
@@ -90,10 +91,10 @@ export const verifyPayment = async (
       { headers: getAuthHeaders() }
     );
 
-    return response.data.success;
+    return { success: !!response.data.success, onHold: !!response.data.onHold, detail: response.data.detail };
   } catch (error) {
     console.error('Failed to verify Razorpay payment:', error);
-    return false;
+    return { success: false };
   }
 };
 

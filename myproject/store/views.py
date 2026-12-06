@@ -18,11 +18,13 @@ from datetime import datetime, timedelta
 from decimal import Decimal
 import jwt
 from django.conf import settings
+from django.utils import timezone
 
 from .models import *
 from .serializers import *
 from . import email_service
 from .authentication import JWTAuthenticationAllowUnverified
+from .pricing import PricingError, price_order
 
 # --- Auth Views (Matching Schema) ---
 
@@ -372,7 +374,7 @@ class ProductListView(generics.ListCreateAPIView):
     
     def get_permissions(self):
         if self.request.method == 'POST':
-            return [IsAdminUser()]
+            return [IsStoreAdmin()]
         return [AllowAny()]
 
 class ProductDetailView(generics.RetrieveAPIView):
@@ -388,7 +390,7 @@ class ProductAdminDetailView(generics.RetrieveUpdateDestroyAPIView):
     
     def get_permissions(self):
         if self.request.method in ['PUT', 'PATCH', 'DELETE']:
-            return [IsAdminUser()]
+            return [IsStoreAdmin()]
         return [AllowAny()]
 
 class ProductReviewCreateView(APIView):
@@ -426,10 +428,67 @@ class ProductReviewCreateView(APIView):
         )
         product.save(update_fields=['rating_average'])
 
-        return Response(ReviewSerializer(review).data, status=status.HTTP_201_CREATED)
+        return Response(PublicReviewSerializer(review).data, status=status.HTTP_201_CREATED)
 
 
 # --- Order Views ---
+
+ONLINE = 'online'
+COD = 'cod'
+ALLOWED_PAYMENT_METHODS = (ONLINE, COD)
+# Statuses that mean "goods have left / reached the customer".
+FULFILMENT_STATUSES = ('shipped', 'out_for_delivery', 'delivered')
+
+
+def _request_dict(request):
+    """request.data as a dict ({} for a JSON array or other junk body)."""
+    return request.data if isinstance(request.data, dict) else {}
+
+
+def _pick(data, snake, camel):
+    """These views use the plain JSONParser, so keys arrive exactly as the
+    client sent them. Accept both snake_case and camelCase."""
+    value = data.get(snake)
+    return data.get(camel) if value is None else value
+
+
+def _address_snapshot(address):
+    return {
+        'name': address.name,
+        'email': address.email,
+        'contact_no': address.contact_no,
+        'alt_contact_no': address.alt_contact_no,
+        'line1': address.line1,
+        'line2': address.line2,
+        'locality': address.locality,
+        'city': address.city,
+        'state': address.state,
+        'postal_code': address.postal_code,
+        'country': address.country,
+        'address_type': address.address_type,
+        'is_default': address.is_default,
+    }
+
+
+class OrderQuoteView(APIView):
+    """POST /api/orders/quote: price a cart (and optional coupon) on the server.
+
+    Body: {"items": [{"product_id": 1, "quantity": 2}], "coupon_code": "CRYSTAL10"}
+    Uses the same pricing helper as order creation, so the quoted total is
+    exactly what the order will be created with (and what Razorpay charges).
+    Read-only, so anonymous callers are allowed.
+    """
+    permission_classes = [AllowAny]
+    parser_classes = [JSONParser]
+
+    def post(self, request):
+        data = _request_dict(request)
+        try:
+            quote = price_order(data.get('items'), _pick(data, 'coupon_code', 'couponCode'))
+        except PricingError as err:
+            return Response({"detail": str(err)}, status=status.HTTP_400_BAD_REQUEST)
+        return Response(quote.as_dict())
+
 
 class OrderListCreateView(APIView):
     permission_classes = [IsAuthenticated]
@@ -445,93 +504,69 @@ class OrderListCreateView(APIView):
         return Response(serializer.data)
 
     def post(self, request):
-        address = get_object_or_404(Address, id=request.data.get('address_id'), user=request.user)
-        items_input = request.data.get('items', [])
-        if not isinstance(items_input, list) or len(items_input) == 0:
-            return Response({"detail": "Order items are required"}, status=status.HTTP_400_BAD_REQUEST)
+        data = _request_dict(request)
 
-        payment_method = request.data.get('payment_method', 'online')
+        try:
+            address_id = int(_pick(data, 'address_id', 'addressId'))
+        except (TypeError, ValueError):
+            return Response({"detail": "A valid address_id is required"}, status=status.HTTP_400_BAD_REQUEST)
+        address = get_object_or_404(Address, id=address_id, user=request.user)
 
-        # --- Server-side total computation ---
-        TAX_RATE = 0.08
-        SHIPPING_COST = Decimal('9.99')
-        computed_subtotal = Decimal('0')
-        order_line_items = []  # (product, ordered_qty, unit_price)
-        should_decrement_stock_now = payment_method == 'cod'
-
-        with transaction.atomic():
-            for item in items_input:
-                if not isinstance(item, dict):
-                    continue
-
-                product_id = item.get('productId') or item.get('product_id')
-                ordered_qty = int(item.get('quantity', 1))
-                if ordered_qty < 1:
-                    return Response({"detail": "Quantity must be at least 1"}, status=status.HTTP_400_BAD_REQUEST)
-
-                # Lock row to prevent race conditions
-                try:
-                    product = Product.objects.select_for_update().get(id=product_id)
-                except Product.DoesNotExist:
-                    return Response({"detail": f"Product {product_id} not found"}, status=status.HTTP_400_BAD_REQUEST)
-
-                if ordered_qty > product.quantity:
-                    return Response(
-                        {"detail": f"Insufficient stock for '{product.name}' (available: {product.quantity})"},
-                        status=status.HTTP_400_BAD_REQUEST,
-                    )
-
-                # Use server price — never trust the client
-                unit_price = Decimal(str(product.sale_price if product.sale_price else product.price))
-                computed_subtotal += unit_price * ordered_qty
-                order_line_items.append((product, ordered_qty, unit_price))
-
-            computed_tax = (computed_subtotal * Decimal(str(TAX_RATE))).quantize(Decimal('0.01'))
-            computed_total = computed_subtotal + computed_tax + SHIPPING_COST
-
-            # payment_status is always 'pending' unless payment verification confirms it
-            order = Order.objects.create(
-                user=request.user,
-                payment_method=payment_method,
-                payment_status='pending',
-                subtotal=computed_subtotal,
-                tax=computed_tax,
-                shipping_cost=SHIPPING_COST,
-                discount=Decimal('0'),
-                total=computed_total,
-                shipping_address_snapshot={
-                    'name': address.name,
-                    'email': address.email,
-                    'contact_no': address.contact_no,
-                    'alt_contact_no': address.alt_contact_no,
-                    'line1': address.line1,
-                    'line2': address.line2,
-                    'locality': address.locality,
-                    'city': address.city,
-                    'state': address.state,
-                    'postal_code': address.postal_code,
-                    'country': address.country,
-                    'address_type': address.address_type,
-                    'is_default': address.is_default,
-                }
+        payment_method = _pick(data, 'payment_method', 'paymentMethod') or ONLINE
+        if payment_method not in ALLOWED_PAYMENT_METHODS:
+            return Response(
+                {"detail": "payment_method must be 'online' or 'cod'"},
+                status=status.HTTP_400_BAD_REQUEST,
             )
+        is_cod = payment_method == COD
+        coupon_code = _pick(data, 'coupon_code', 'couponCode')
 
-            for product, ordered_qty, unit_price in order_line_items:
-                OrderItem.objects.create(
-                    order=order,
-                    product=product,
-                    name=product.name,
-                    price=unit_price,
-                    quantity=ordered_qty,
-                    image=product.images[0] if product.images else '',
+        # Totals, discount and stock all come from the server. Anything the
+        # client sends for subtotal/tax/total/discount/payment_status is ignored.
+        try:
+            with transaction.atomic():
+                # Locks the product rows; lines are merged by product id so a
+                # product listed twice is stock-checked on its combined quantity.
+                quote = price_order(data.get('items'), coupon_code, lock=True)
+
+                order = Order.objects.create(
+                    user=request.user,
+                    payment_method=payment_method,
+                    # Online orders stay 'pending' until PaymentVerifyView sees a
+                    # valid payment. COD is paid on delivery, so the order can be
+                    # processed now while payment_status stays 'pending'.
+                    status='processing' if is_cod else 'pending',
+                    payment_status='pending',
+                    subtotal=quote.subtotal,
+                    tax=quote.tax,
+                    shipping_cost=quote.shipping,
+                    discount=quote.discount,
+                    coupon_code=quote.coupon_code,
+                    total=quote.total,
+                    shipping_address_snapshot=_address_snapshot(address),
                 )
-                if should_decrement_stock_now:
-                    product.quantity = max(0, product.quantity - ordered_qty)
-                    product.in_stock = product.quantity > 0
-                    product.save(update_fields=['quantity', 'in_stock'])
+
+                for product, ordered_qty, unit_price in quote.lines:
+                    OrderItem.objects.create(
+                        order=order,
+                        product=product,
+                        name=product.name,
+                        price=unit_price,
+                        quantity=ordered_qty,
+                        image=product.images[0] if product.images else '',
+                    )
+                    # COD takes stock now. Online orders take stock only when the
+                    # payment is verified (see PaymentVerifyView), so an abandoned
+                    # online order never holds stock.
+                    if is_cod:
+                        product.quantity -= ordered_qty  # checked under lock above
+                        product.in_stock = product.quantity > 0
+                        product.save(update_fields=['quantity', 'in_stock'])
+        except PricingError as err:
+            return Response({"detail": str(err)}, status=status.HTTP_400_BAD_REQUEST)
 
         user = request.user
-        if should_decrement_stock_now and user.email:
+        if is_cod and user.email:
             email_service.send_order_placed(
                 user_name=user.name,
                 to_email=user.email,
@@ -562,11 +597,24 @@ class OrderStatusUpdateView(APIView):
         new_status = request.data.get('status')
         tracking_number = request.data.get('tracking_number')
 
-        valid_statuses = ['pending', 'processing', 'shipped', 'out_for_delivery', 'delivered', 'cancelled', 'returned']
+        valid_statuses = ['pending', 'processing', 'on_hold', 'shipped', 'out_for_delivery', 'delivered', 'cancelled', 'returned']
         if new_status not in valid_statuses:
             return Response(
                 {"detail": f"Invalid status. Must be one of: {', '.join(valid_statuses)}"},
                 status=status.HTTP_400_BAD_REQUEST
+            )
+
+        # Prepaid orders must not leave the warehouse unpaid. COD is the only
+        # method that is legitimately unpaid until delivery.
+        if (
+            new_status in FULFILMENT_STATUSES
+            and order.payment_method != COD
+            and order.payment_status != 'paid'
+        ):
+            return Response(
+                {"detail": f"Order #{order.id} has not been paid yet, so it can't be marked "
+                           f"'{new_status}'. Only paid online orders (or COD orders) can be shipped."},
+                status=status.HTTP_400_BAD_REQUEST,
             )
 
         order.status = new_status
@@ -589,24 +637,41 @@ class OrderStatusUpdateView(APIView):
 # --- Payment Views ---
 
 class PaymentCreateOrderView(APIView):
-    """Creates a Razorpay order. Requires auth; derives amount from the server-side Order."""
+    """Creates a Razorpay order for one of the caller's unpaid online orders.
+
+    The amount is always derived from the server-side Order.total, and the
+    Razorpay order id is stored on the Order so PaymentVerifyView can check
+    that a payment belongs to this order (C1).
+    """
     permission_classes = [IsAuthenticated]
     parser_classes = [JSONParser]
 
     def post(self, request):
-        """Expects { order_id } — looks up our Order and derives the Razorpay amount server-side."""
-        order_id = request.data.get('order_id')
-        if not order_id:
+        """Expects { order_id }."""
+        data = _request_dict(request)
+        try:
+            order_id = int(_pick(data, 'order_id', 'orderId'))
+        except (TypeError, ValueError):
             return Response({"detail": "order_id is required"}, status=status.HTTP_400_BAD_REQUEST)
 
         # Only allow the order owner
         order = get_object_or_404(Order, id=order_id, user=request.user)
 
-        # Convert to paise (Razorpay uses smallest currency unit)
-        amount_paise = int(order.total * 100)
+        if order.payment_method != ONLINE:
+            return Response({"detail": "This order is not an online-payment order"}, status=status.HTTP_400_BAD_REQUEST)
+        if order.payment_status == 'paid':
+            return Response({"detail": "This order has already been paid"}, status=status.HTTP_400_BAD_REQUEST)
+        if order.status != 'pending':
+            return Response(
+                {"detail": f"This order can no longer be paid (status: {order.status})"},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
 
         if not settings.RAZORPAY_KEY_ID or not settings.RAZORPAY_KEY_SECRET:
             return Response({"detail": "Razorpay keys are not configured"}, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
+
+        # Convert to paise (Razorpay uses smallest currency unit)
+        amount_paise = int((order.total * 100).quantize(Decimal('1')))
 
         payload = json.dumps({
             'amount': amount_paise,
@@ -631,30 +696,63 @@ class PaymentCreateOrderView(APIView):
         try:
             with urllib.request.urlopen(req, timeout=10) as response:
                 response_data = json.loads(response.read().decode('utf-8'))
-            return Response({'order': response_data}, status=status.HTTP_201_CREATED)
         except urllib.error.HTTPError as err:
-            error_body = err.read().decode('utf-8')
+            # Don't pass Razorpay's status through: a 401 from Razorpay (bad
+            # keys) would look like "your session expired" to the frontend.
+            error_body = err.read().decode('utf-8', errors='replace')
             try:
                 error_data = json.loads(error_body)
             except Exception:
                 error_data = {'detail': error_body}
-            return Response(error_data, status=err.code)
-        except Exception as err:
-            return Response({'detail': str(err)}, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
+            return Response(
+                {'detail': 'Payment provider rejected the request', 'provider_error': error_data},
+                status=status.HTTP_502_BAD_GATEWAY,
+            )
+        except Exception:
+            return Response({'detail': 'Could not reach the payment provider'}, status=status.HTTP_502_BAD_GATEWAY)
+
+        razorpay_order_id = response_data.get('id') if isinstance(response_data, dict) else None
+        if not razorpay_order_id or response_data.get('amount') != amount_paise:
+            return Response({'detail': 'Unexpected response from the payment provider'}, status=status.HTTP_502_BAD_GATEWAY)
+
+        # Bind the Razorpay order to our order. A retry (customer closed the
+        # popup and tried again) replaces the previous Razorpay order id.
+        updated = Order.objects.filter(
+            pk=order.pk, payment_status='pending', status='pending',
+        ).update(razorpay_order_id=razorpay_order_id, updated_at=timezone.now())
+        if not updated:
+            return Response({'detail': 'This order can no longer be paid'}, status=status.HTTP_409_CONFLICT)
+
+        return Response({'order': response_data}, status=status.HTTP_201_CREATED)
+
 
 class PaymentVerifyView(APIView):
-    """Verifies Razorpay payment signature and marks the Order as paid."""
+    """Verifies a Razorpay payment for one of the caller's orders and marks it paid.
+
+    Checks, in order:
+      1. the Razorpay signature over "<razorpay_order_id>|<payment_id>";
+      2. that razorpay_order_id is the Razorpay order PaymentCreateOrderView
+         created for THIS order (otherwise a cheap order's signature could pay
+         for an expensive one, C1);
+      3. idempotency: an already-paid order returns 200 without touching stock.
+    """
     permission_classes = [IsAuthenticated]
     parser_classes = [JSONParser]
 
     def post(self, request):
-        payment_id = request.data.get('razorpay_payment_id')
-        razorpay_order_id = request.data.get('razorpay_order_id')
-        signature = request.data.get('razorpay_signature')
-        our_order_id = request.data.get('order_id')  # our DB order id
+        data = _request_dict(request)
+        payment_id = data.get('razorpay_payment_id')
+        razorpay_order_id = data.get('razorpay_order_id')
+        signature = data.get('razorpay_signature')
+        our_order_id = data.get('order_id')  # our DB order id
 
-        if not payment_id or not razorpay_order_id or not signature:
-            return Response({"detail": "Missing payment verification fields"}, status=status.HTTP_400_BAD_REQUEST)
+        fields = (payment_id, razorpay_order_id, signature)
+        if not all(isinstance(v, str) and v for v in fields) or our_order_id in (None, ''):
+            return Response({"success": False, "detail": "Missing payment verification fields"}, status=status.HTTP_400_BAD_REQUEST)
+        try:
+            our_order_id = int(our_order_id)
+        except (TypeError, ValueError):
+            return Response({"success": False, "detail": "Invalid order_id"}, status=status.HTTP_400_BAD_REQUEST)
 
         if not settings.RAZORPAY_KEY_SECRET:
             return Response({"detail": "Razorpay key secret is not configured"}, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
@@ -664,56 +762,86 @@ class PaymentVerifyView(APIView):
             f"{razorpay_order_id}|{payment_id}".encode('utf-8'),
             hashlib.sha256
         ).hexdigest()
+        if not hmac.compare_digest(expected_signature.encode('utf-8'), signature.encode('utf-8')):
+            return Response({'success': False, 'detail': 'Invalid payment signature'}, status=status.HTTP_400_BAD_REQUEST)
 
-        is_valid = expected_signature == signature
-
-        # Only mark as paid and decrement stock after server-side signature verification.
-        if is_valid and our_order_id:
+        hold_detail = None
+        with transaction.atomic():
             try:
-                with transaction.atomic():
-                    order = Order.objects.select_for_update().get(id=our_order_id, user=request.user)
-
-                    if order.payment_status == 'paid':
-                        return Response({'success': True})
-
-                    order_items = list(OrderItem.objects.select_related('product').filter(order=order))
-                    locked_products = {}
-
-                    for item in order_items:
-                        if not item.product_id:
-                            continue
-                        product = Product.objects.select_for_update().get(id=item.product_id)
-                        locked_products[item.product_id] = product
-                        if item.quantity > product.quantity:
-                            return Response(
-                                {
-                                    'success': False,
-                                    'detail': f"Insufficient stock for '{product.name}' (available: {product.quantity})",
-                                },
-                                status=status.HTTP_400_BAD_REQUEST,
-                            )
-
-                    for item in order_items:
-                        product = locked_products.get(item.product_id)
-                        if not product:
-                            continue
-                        product.quantity = max(0, product.quantity - item.quantity)
-                        product.in_stock = product.quantity > 0
-                        product.save(update_fields=['quantity', 'in_stock'])
-
-                    order.payment_status = 'paid'
-                    order.save(update_fields=['payment_status'])
-
-                if order.user.email:
-                    email_service.send_order_placed(
-                        user_name=order.user.name,
-                        to_email=order.user.email,
-                        order=order,
-                    )
+                order = Order.objects.select_for_update().get(id=our_order_id, user=request.user)
             except Order.DoesNotExist:
                 return Response({'success': False, 'detail': 'Order not found'}, status=status.HTTP_404_NOT_FOUND)
 
-        return Response({'success': is_valid})
+            if not order.razorpay_order_id or not hmac.compare_digest(
+                order.razorpay_order_id.encode('utf-8'), razorpay_order_id.encode('utf-8')
+            ):
+                return Response(
+                    {'success': False, 'detail': 'This payment does not belong to this order'},
+                    status=status.HTTP_400_BAD_REQUEST,
+                )
+
+            if order.payment_status == 'paid':
+                # Already verified (double submit / retry): nothing to do.
+                return Response({'success': True, 'order': OrderSerializer(order).data})
+
+            # Stock for online orders is taken here, not at order creation.
+            needed = {}
+            for item in order.items.all():
+                if item.product_id:
+                    needed[item.product_id] = needed.get(item.product_id, 0) + item.quantity
+            products = {
+                p.id: p
+                for p in Product.objects.select_for_update().filter(id__in=needed).order_by('id')
+            }
+            short = [
+                products[pid].name for pid, qty in needed.items()
+                if pid in products and qty > products[pid].quantity
+            ]
+
+            # The money has been taken, so the payment is always recorded as
+            # paid. If the order can't be fulfilled as-is, we never drive stock
+            # negative; instead the order goes to 'on_hold' WITHOUT taking any
+            # stock, and an admin must restock (then move it to 'processing')
+            # or refund it. That happens when:
+            #   - stock ran out between checkout and payment, or
+            #   - the order was already cancelled (e.g. expired by
+            #     expire_unpaid_orders) when the payment arrived.
+            order.payment_status = 'paid'
+            order.razorpay_payment_id = payment_id
+            if order.status == 'cancelled':
+                order.status = 'on_hold'
+                hold_detail = ("Payment received, but this order had already been cancelled. "
+                               "Our team will contact you to fulfil or refund it.")
+            elif short:
+                order.status = 'on_hold'
+                hold_detail = ("Payment received, but these items are now out of stock: "
+                               + ", ".join(short) + ". Our team will contact you to fulfil or refund it.")
+            else:
+                for pid, qty in needed.items():
+                    product = products.get(pid)
+                    if product is None:
+                        continue
+                    product.quantity -= qty
+                    product.in_stock = product.quantity > 0
+                    product.save(update_fields=['quantity', 'in_stock'])
+                order.status = 'processing'
+            order.save(update_fields=['payment_status', 'razorpay_payment_id', 'status', 'updated_at'])
+
+        if hold_detail:
+            return Response({
+                'success': True,
+                'on_hold': True,
+                'detail': hold_detail,
+                'order': OrderSerializer(order).data,
+            })
+
+        if order.user.email:
+            email_service.send_order_placed(
+                user_name=order.user.name,
+                to_email=order.user.email,
+                order=order,
+            )
+        return Response({'success': True, 'order': OrderSerializer(order).data})
 
 
 # --- User & List Views ---
@@ -754,7 +882,7 @@ class UserDetailView(generics.RetrieveAPIView):
 # --- Admin Sources ---
 
 class AdminReviewListView(generics.ListAPIView):
-    serializer_class = ReviewSerializer
+    serializer_class = AdminReviewSerializer
     permission_classes = [IsStoreAdmin]
     pagination_class = None
 

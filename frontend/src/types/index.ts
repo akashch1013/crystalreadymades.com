@@ -111,6 +111,7 @@ export type OrderStatus =
   | 'out_for_delivery'
   | 'delivered'
   | 'cancelled'
+  | 'on_hold'
   | 'returned';
 
 export type PaymentMethod =

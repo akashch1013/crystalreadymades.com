@@ -21,7 +21,28 @@ interface ProductContextValue {
   searchProducts: (query: string) => Product[];
   clearFilters: () => void;
   deleteProduct: (id: string) => Promise<void>;
+  refreshProducts: () => Promise<void>;
 }
+
+const normalizeProduct = (p: any): Product => ({
+  ...p,
+  id: p.id || p._id,
+  category: p.category || p.category_name || p.category?.name || '',
+  categorySlug: p.categorySlug || p.category_slug || p.category?.slug || '',
+  brand: p.brand || p.brand_name || p.brand?.name || '',
+  brandSlug: p.brandSlug || p.brand_slug || p.brand?.slug || '',
+  price: Number(p.price || 0),
+  salePrice: p.salePrice ? Number(p.salePrice) : undefined,
+  stock: p.stock ?? p.in_stock ?? p.inStock ?? (Number(p.quantity) > 0),
+  quantity: Number(p.quantity || 0),
+  ratings: Number(p.ratingAverage ?? p.ratings ?? 0),
+  ratingAverage: Number(p.ratingAverage ?? p.ratings ?? 0),
+  reviewCount: p.reviewCount ?? p.reviews?.length ?? 0,
+  reviews: (p.reviews || []).map((r: any) => ({
+    ...r,
+    rating: Number(r.rating || 0)
+  })),
+});
 
 const ProductContext = createContext<ProductContextValue>({
   loading: false,
@@ -38,6 +59,7 @@ const ProductContext = createContext<ProductContextValue>({
   searchProducts: () => [],
   clearFilters: () => {},
   deleteProduct: async () => {},
+  refreshProducts: async () => {},
 });
 
 export const useProducts = () => useContext(ProductContext);
@@ -83,25 +105,7 @@ export const ProductProvider: React.FC<{ children: React.ReactNode }> = ({
           brandRes.json()
         ]);
 
-        setProducts(productData.map((p: any) => ({
-          ...p,
-          id: p.id || p._id,
-          category: p.category || p.category_name || p.category?.name || '',
-          categorySlug: p.categorySlug || p.category_slug || p.category?.slug || '',
-          brand: p.brand || p.brand_name || p.brand?.name || '',
-          brandSlug: p.brandSlug || p.brand_slug || p.brand?.slug || '',
-          price: Number(p.price || 0),
-          salePrice: p.salePrice ? Number(p.salePrice) : undefined,
-          stock: p.stock ?? p.in_stock ?? p.inStock ?? (Number(p.quantity) > 0),
-          quantity: Number(p.quantity || 0),
-          ratings: Number(p.ratingAverage ?? p.ratings ?? 0),
-          ratingAverage: Number(p.ratingAverage ?? p.ratings ?? 0),
-          reviewCount: p.reviewCount ?? p.reviews?.length ?? 0,
-          reviews: (p.reviews || []).map((r: any) => ({
-            ...r,
-            rating: Number(r.rating || 0)
-          })),
-        })));
+        setProducts(productData.map(normalizeProduct));
         setCategories(categoryData.map((c: any) => {
           // API may return 'parentId' (camelCase) or 'parent_id' (snake_case)
           const rawParentId = c.parentId ?? c.parent_id ?? null;
@@ -225,7 +229,7 @@ export const ProductProvider: React.FC<{ children: React.ReactNode }> = ({
   }, [filterOptions, products]);
 
   const getProductById = (id: string) => 
-    products.find(p => p.id === id || p._id === id);
+    products.find(p => String(p.id) === String(id) || (p as Product & { _id?: string })._id === id);
 
   const getProductBySlug = (slug: string) => 
     products.find(p => p.slug === slug);
@@ -246,6 +250,18 @@ export const ProductProvider: React.FC<{ children: React.ReactNode }> = ({
   };
 
   const clearFilters = () => setFilterOptions({});
+
+  // Re-fetch the product list, e.g. after an admin creates or edits a product.
+  const refreshProducts = async () => {
+    try {
+      const response = await fetch(`${API_BASE}/api/products`);
+      if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
+      const productData = await response.json();
+      setProducts(productData.map(normalizeProduct));
+    } catch (error) {
+      console.error("Failed to refresh products:", error);
+    }
+  };
 
   const deleteProduct = async (productId: string) => {
     try {
@@ -279,6 +295,7 @@ export const ProductProvider: React.FC<{ children: React.ReactNode }> = ({
         searchProducts,
         clearFilters,
         deleteProduct,
+        refreshProducts,
       }}
     >
       {children}

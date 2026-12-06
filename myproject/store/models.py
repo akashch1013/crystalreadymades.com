@@ -1,5 +1,6 @@
 from django.db import models
 from django.contrib.auth.models import AbstractUser
+from django.core.validators import MaxValueValidator, MinValueValidator
 # from django.contrib.postgres.fields import ArrayField
 
 class User(AbstractUser):
@@ -111,10 +112,19 @@ class Review(models.Model):
 
 class Order(models.Model):
     user = models.ForeignKey(User, on_delete=models.CASCADE, related_name='orders')
-    status = models.CharField(max_length=50, default="processing")
+    # Lifecycle: online orders start 'pending' and only move to 'processing'
+    # once the Razorpay payment is verified; COD orders start 'processing'.
+    # 'on_hold' = paid, but stock ran out (or the order had been cancelled)
+    # before the payment was verified; an admin must restock or refund.
+    status = models.CharField(max_length=50, default="pending")
     payment_method = models.CharField(max_length=50)
     payment_status = models.CharField(max_length=50, default="pending")
     tracking_number = models.CharField(max_length=100, null=True, blank=True)
+    # Razorpay order created for this Order; a payment is only accepted for
+    # this exact Razorpay order id.
+    razorpay_order_id = models.CharField(max_length=100, null=True, blank=True, db_index=True)
+    razorpay_payment_id = models.CharField(max_length=100, null=True, blank=True, db_index=True)
+    coupon_code = models.CharField(max_length=50, null=True, blank=True)
     subtotal = models.DecimalField(max_digits=10, decimal_places=2, default=0)
     tax = models.DecimalField(max_digits=10, decimal_places=2, default=0)
     shipping_cost = models.DecimalField(max_digits=10, decimal_places=2, default=0)
@@ -245,3 +255,32 @@ class PendingRegistration(models.Model):
 
     def __str__(self):
         return f"Pending: {self.phone} ({self.email})"
+
+
+class Coupon(models.Model):
+    """Server-side discount code. Codes are stored upper-case and matched
+    case-insensitively by upper-casing the input (see store.pricing)."""
+    code = models.CharField(max_length=50, unique=True)
+    percent_off = models.PositiveSmallIntegerField(
+        validators=[MinValueValidator(1), MaxValueValidator(90)],
+    )
+    active = models.BooleanField(default=True)
+    min_subtotal = models.DecimalField(max_digits=10, decimal_places=2, default=0)
+    expires_at = models.DateTimeField(null=True, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ['code']
+
+    def save(self, *args, **kwargs):
+        self.code = (self.code or '').strip().upper()
+        super().save(*args, **kwargs)
+
+    def is_expired(self, now=None):
+        from django.utils import timezone
+        if self.expires_at is None:
+            return False
+        return (now or timezone.now()) >= self.expires_at
+
+    def __str__(self):
+        return f"{self.code} ({self.percent_off}% off)"

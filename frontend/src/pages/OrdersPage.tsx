@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { ShoppingBag } from 'lucide-react';
 import { useOrders } from '../contexts/OrderContext';
 import { Order } from '../types';
-import { formatPrice, statusBadgeClass } from '../config';
+import { formatPrice, statusBadgeClass, orderStatusLabel } from '../config';
 
 const OrdersPage: React.FC = () => {
   const { getOrdersByUser, orders: contextOrders, loading: ordersLoading } = useOrders();
@@ -77,7 +77,7 @@ const OrdersPage: React.FC = () => {
                   </div>
                   <div className="mt-2 sm:mt-0">
                     <span className={statusBadgeClass(order.status)}>
-                      {order.status.charAt(0).toUpperCase() + order.status.slice(1)}
+                      {orderStatusLabel(order)}
                     </span>
                   </div>
                 </div>

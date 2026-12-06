@@ -5,21 +5,28 @@ import { getOrders } from '../data/mockData';
 import { useAuth } from './AuthContext';
 import { useCart } from './CartContext';
 import { useNotifications } from './NotificationContext';
-import { API_BASE } from '../config';
+import { API_BASE, apiErrorMessage } from '../config';
+
+export interface CreateOrderResult {
+  success: boolean;
+  orderId?: string;
+  /** The order as the server saved it, with the server's totals. */
+  order?: Order;
+  /** Message from the server when the order was rejected. */
+  error?: string;
+}
 
 interface OrderContextValue {
   loading: boolean;
   orders: Order[];
-  createOrder: (
-    paymentMethod: string,
-    addressId: string,
-    paymentDetails?: {
-      paymentStatus?: string;
-      razorpayOrderId?: string;
-      razorpayPaymentId?: string;
-      razorpaySignature?: string;
-    }
-  ) => Promise<{ success: boolean; orderId?: string }>;
+  /**
+   * Creates the order on the server, which computes all totals itself.
+   * Online orders come back status 'pending' / paymentStatus 'pending' until payment is verified.
+   */
+  createOrder: (paymentMethod: string, addressId: string) => Promise<CreateOrderResult>;
+  /** Call after the server verified an online payment: updates the order and notifies the customer. */
+  markOrderPaid: (orderId: string) => void;
+  refreshOrders: () => Promise<void>;
   cancelOrder: (orderId: string) => Promise<boolean>;
   getOrderById: (orderId: string) => Order | undefined;
   getOrdersByUser: () => Order[];
@@ -31,6 +38,8 @@ const OrderContext = createContext<OrderContextValue>({
   loading: false,
   orders: [],
   createOrder: async () => ({ success: false }),
+  markOrderPaid: () => {},
+  refreshOrders: async () => {},
   cancelOrder: async () => false,
   getOrderById: () => undefined,
   getOrdersByUser: () => [],
@@ -66,7 +75,7 @@ export const OrderProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   const [allOrders, setAllOrders] = useState<Order[]>([]);
   const [loading, setLoading] = useState(true);
   const { user, isAdmin, loading: authLoading } = useAuth();
-  const { items, subtotal, tax, shipping, discount, total, clearCart } = useCart();
+  const { items, couponCode } = useCart();
   const { addNotification } = useNotifications();
 
   // Load orders from API when user authentication changes
@@ -93,64 +102,79 @@ export const OrderProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     loadOrders();
   }, [user?.id, authLoading]);
 
-  const createOrder = async (
-    paymentMethod: string,
-    addressId: string,
-    paymentDetails?: {
-      paymentStatus?: string;
-      razorpayOrderId?: string;
-      razorpayPaymentId?: string;
-      razorpaySignature?: string;
+  const notifyOrderPlaced = (orderId: string) => {
+    addNotification({
+      userId: String(user?.id ?? ''),
+      title: 'Order Placed',
+      message: `Your order #${orderId} has been placed and is being processed.`,
+      type: 'order',
+      read: false,
+    });
+  };
+
+  const refreshOrders = async () => {
+    if (!user) return;
+    try {
+      const fetchedOrders = await getOrders();
+      setAllOrders(fetchedOrders.map(normalizeOrder));
+    } catch (error) {
+      console.error('Failed to refresh orders:', error);
     }
-  ): Promise<{ success: boolean; orderId?: string }> => {
+  };
+
+  const createOrder = async (paymentMethod: string, addressId: string): Promise<CreateOrderResult> => {
     if (!user || items.length === 0) {
       return { success: false };
     }
 
     try {
-      const apiUrl = API_BASE;
       const token = localStorage.getItem('token');
-      const response = await axios.post(
-        `${apiUrl}/api/orders`,
-        {
-          payment_method: paymentMethod,
-          address_id: addressId,
-          items: items.map(item => ({
-            productId: item.productId,
-            name: item.name,
-            price: item.salePrice || item.price,
-            quantity: item.quantity,
-            image: item.image,
-          })),
-          subtotal,
-          tax,
-          shipping_cost: shipping,
-          discount,
-          total,
-          payment_status: paymentDetails?.paymentStatus || (paymentMethod === 'cod' ? 'pending' : 'paid'),
-          razorpay_order_id: paymentDetails?.razorpayOrderId,
-          razorpay_payment_id: paymentDetails?.razorpayPaymentId,
-          razorpay_signature: paymentDetails?.razorpaySignature,
-        },
-        {
-          headers: token ? { Authorization: `Bearer ${token}` } : {},
-        }
-      );
+      // Only what the customer chose is sent: the server prices the items, applies the coupon
+      // and computes tax, shipping and the total itself.
+      const body: Record<string, unknown> = {
+        payment_method: paymentMethod,
+        address_id: addressId,
+        items: items.map(item => {
+          const id = Number(item.productId);
+          return { product_id: Number.isFinite(id) ? id : item.productId, quantity: item.quantity };
+        }),
+      };
+      if (couponCode) body.coupon_code = couponCode;
 
-      const createdOrder: Order = normalizeOrder(response.data);
-      setAllOrders(prev => [createdOrder, ...prev]);
-      addNotification({
-        title: 'Order Placed',
-        message: `Your order #${createdOrder.id} has been placed and is being processed.`,
-        type: 'order',
-        read: false,
+      const response = await axios.post(`${API_BASE}/api/orders`, body, {
+        headers: token ? { Authorization: `Bearer ${token}` } : {},
       });
 
-      return { success: true, orderId: createdOrder.id };
+      const createdOrder: Order = normalizeOrder(response.data);
+      setAllOrders(prev => [createdOrder, ...prev.filter(o => o.id !== createdOrder.id)]);
+      // Online orders are not "placed" until the payment is verified (see markOrderPaid).
+      if (paymentMethod === 'cod') {
+        notifyOrderPlaced(createdOrder.id);
+      }
+
+      return { success: true, orderId: createdOrder.id, order: createdOrder };
     } catch (error) {
       console.error('Error creating order:', error);
-      return { success: false };
+      return { success: false, error: apiErrorMessage(error, 'Failed to create order. Please try again.') };
     }
+  };
+
+  const markOrderPaid = (orderId: string) => {
+    setAllOrders(prev =>
+      prev.map(order =>
+        order.id === orderId
+          ? {
+              ...order,
+              paymentStatus: 'paid',
+              status: order.status === 'pending' ? 'processing' : order.status,
+              updatedAt: new Date().toISOString(),
+            }
+          : order
+      )
+    );
+    notifyOrderPlaced(orderId);
+    // Pick up the server's view of the order (status, payment status) in the background.
+    void refreshOrders();
   };
 
   // Simulates cancelling an order
@@ -189,6 +213,7 @@ export const OrderProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       
       // Add a notification
       addNotification({
+        userId: String(user?.id ?? ''),
         title: 'Order Cancelled',
         message: `Your order #${orderId} has been cancelled.`,
         type: 'order',
@@ -263,7 +288,7 @@ export const OrderProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       
       if (updatedOrder) {
         // Add a notification for the user
-        const statusMessages = {
+        const statusMessages: Partial<Record<OrderStatus, string>> = {
           processing: 'is now being processed',
           shipped: 'has been shipped',
           delivered: 'has been delivered',
@@ -320,6 +345,8 @@ export const OrderProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       loading,
       orders: allOrders,
       createOrder,
+      markOrderPaid,
+      refreshOrders,
       cancelOrder,
       getOrderById,
       getOrdersByUser,

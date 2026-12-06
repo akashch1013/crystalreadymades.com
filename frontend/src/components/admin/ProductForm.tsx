@@ -1,56 +1,94 @@
-import React, { useState, useEffect } from "react";
-import { Product, Category, Brand } from "../../types";
-import { getCategories, getBrands } from "../../data/mockData";
+import React, { useState, useMemo } from "react";
+import { Product, Category } from "../../types";
 import { API_BASE } from '../../config';
+import { useProducts } from "../../contexts/ProductContext";
+
+// The API also returns the category/brand ids; ProductContext keeps them on
+// the product object even though the shared Product type does not list them.
+type ProductWithIds = Product & {
+  categoryId?: number | string;
+  brandId?: number | string;
+};
 
 interface ProductFormProps {
-  product?: Product;
-  onSubmit: (product: any) => void;
+  product?: ProductWithIds;
+  onSubmit: (product: any) => void | Promise<void>;
 }
 
+// API field names (camelCase) -> form field names used for inline errors.
+const API_FIELD_TO_FORM: Record<string, string> = {
+  categoryId: "categoryId",
+  brandId: "brandId",
+  salePrice: "salePrice",
+  price: "price",
+  name: "name",
+  description: "description",
+  quantity: "quantity",
+  images: "images",
+};
+
+const FIELD_LABELS: Record<string, string> = {
+  categoryId: "Category",
+  brandId: "Brand",
+  salePrice: "Sale price",
+  price: "Price",
+  name: "Name",
+  description: "Description",
+  quantity: "Quantity",
+  images: "Images",
+  slug: "Slug",
+  tags: "Tags",
+  specifications: "Specifications",
+};
+
+const firstMessage = (value: unknown): string => {
+  if (Array.isArray(value)) return value.map(firstMessage).filter(Boolean).join(" ");
+  if (value && typeof value === "object") return Object.values(value).map(firstMessage).filter(Boolean).join(" ");
+  return value == null ? "" : String(value);
+};
+
 const ProductForm: React.FC<ProductFormProps> = ({ product, onSubmit }) => {
+  const { categories, brands } = useProducts();
   const [formData, setFormData] = useState({
     name: product?.name || "",
     description: product?.description || "",
     price: product?.price || 0,
     salePrice: product?.salePrice || 0,
-    category: product?.category || "",
-    brand: product?.brand || "",
-    stock: product?.stock ?? true,
+    categoryId: product?.categoryId != null ? String(product.categoryId) : "",
+    brandId: product?.brandId != null ? String(product.brandId) : "",
     quantity: product?.quantity || 0,
     images: product?.images || [],
   });
 
-  const [categories, setCategories] = useState<Category[]>([]);
-  const [brands, setBrands] = useState<Brand[]>([]);
   const [errors, setErrors] = useState<Record<string, string>>({});
+  const [submitError, setSubmitError] = useState<string[]>([]);
   const [loading, setLoading] = useState(false);
 
-  useEffect(() => {
-    const loadCategoriesAndBrands = async () => {
-      const [categoriesData, brandsData] = await Promise.all([
-        getCategories(),
-        getBrands(),
-      ]);
-      setCategories(categoriesData);
-      setBrands(brandsData);
+  // Products belong to leaf categories (ones with no subcategories).
+  const leafCategories = useMemo(() => {
+    const byId = new Map(categories.map((c: Category) => [String(c.id), c]));
+    const parentIds = new Set(
+      categories.filter((c: Category) => c.parentId).map((c: Category) => String(c.parentId))
+    );
+    const label = (c: Category): string => {
+      const parent = c.parentId ? byId.get(String(c.parentId)) : undefined;
+      return parent ? `${label(parent)} › ${c.name}` : c.name;
     };
-    loadCategoriesAndBrands();
-  }, []);
+    return categories
+      .filter((c: Category) => !parentIds.has(String(c.id)))
+      .map((c: Category) => ({ id: String(c.id), label: label(c) }))
+      .sort((a, b) => a.label.localeCompare(b.label));
+  }, [categories]);
 
   const handleChange = (
     e: React.ChangeEvent<
       HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement
     >
   ) => {
-    const { name, value, type , checked } = e.target;
+    const { name, value, type } = e.target;
 
-    let parsedValue = value;
-    if (type === "number") {
-      parsedValue = value === "" ? 0 : parseFloat(value);
-    } else if (type === "checkbox") {
-      parsedValue = checked; // checkbox returns true/false
-    }
+    const parsedValue: string | number =
+      type === "number" ? (value === "" ? 0 : parseFloat(value)) : value;
 
     setFormData((prev) => ({
       ...prev,
@@ -107,12 +145,12 @@ const ProductForm: React.FC<ProductFormProps> = ({ product, onSubmit }) => {
       newErrors.salePrice = "Sale price must be less than regular price";
     }
 
-    if (!formData.category) {
-      newErrors.category = "Category is required";
+    if (!formData.categoryId) {
+      newErrors.categoryId = "Category is required";
     }
 
-    if (!formData.brand) {
-      newErrors.brand = "Brand is required";
+    if (!formData.brandId) {
+      newErrors.brandId = "Brand is required";
     }
 
     if (formData.quantity < 0) {
@@ -130,6 +168,7 @@ const ProductForm: React.FC<ProductFormProps> = ({ product, onSubmit }) => {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
+    setSubmitError([]);
     const formErrors = validateForm();
     if (Object.keys(formErrors).length > 0) {
       setErrors(formErrors);
@@ -138,21 +177,19 @@ const ProductForm: React.FC<ProductFormProps> = ({ product, onSubmit }) => {
 
     try {
       setLoading(true);
-      const categoryObj = categories.find(c => c.name === formData.category);
-      const brandObj = brands.find(b => b.name === formData.brand);
 
-      const slug = formData.name
-        .toLowerCase()
-        .replace(/\s+/g, "-")
-        .replace(/[^\w-]+/g, "");
-
+      // camelCase keys: the API's camel-case parser maps them to snake_case.
+      // The slug is generated (and kept unique) by the server; stock status
+      // follows the quantity.
       const productData = {
-        ...formData,
-        slug,
-        category_id: categoryObj ? categoryObj.id : undefined,
-        brand_id: brandObj ? brandObj.id : undefined,
-        sale_price: formData.salePrice,
-        in_stock: formData.stock,
+        name: formData.name.trim(),
+        description: formData.description.trim(),
+        price: formData.price,
+        salePrice: formData.salePrice > 0 ? formData.salePrice : null,
+        categoryId: Number(formData.categoryId),
+        brandId: Number(formData.brandId),
+        quantity: formData.quantity,
+        images: formData.images.map((img) => img.trim()),
       };
 
       const token = localStorage.getItem("token");
@@ -173,14 +210,40 @@ const ProductForm: React.FC<ProductFormProps> = ({ product, onSubmit }) => {
         body: JSON.stringify(productData),
       });
 
-      const result = await response.json();
+      const result = await response.json().catch(() => null);
       if (!response.ok) {
-        throw new Error(result.message || `Failed to ${product ? "update" : "create"} product`);
+        const action = product ? "update" : "create";
+        if (response.status === 401 || response.status === 403) {
+          setSubmitError([
+            firstMessage(result?.detail) || `You are not allowed to ${action} products. Please log in as an admin.`,
+          ]);
+          return;
+        }
+        if (result && typeof result === "object" && !Array.isArray(result)) {
+          const fieldErrors: Record<string, string> = {};
+          const messages: string[] = [];
+          Object.entries(result).forEach(([key, value]) => {
+            const message = firstMessage(value);
+            if (!message) return;
+            const formField = API_FIELD_TO_FORM[key];
+            if (formField) fieldErrors[formField] = message;
+            const fieldLabel = FIELD_LABELS[key];
+            messages.push(fieldLabel ? `${fieldLabel}: ${message}` : message);
+          });
+          setErrors(fieldErrors);
+          setSubmitError(messages.length ? messages : [`Failed to ${action} product (HTTP ${response.status}).`]);
+        } else {
+          setSubmitError([`Failed to ${action} product (HTTP ${response.status}).`]);
+        }
+        return;
       }
 
-      onSubmit(result);
+      await onSubmit(result);
     } catch (error) {
       console.error("Error saving product:", error);
+      setSubmitError([
+        `Could not save the product: ${error instanceof Error ? error.message : "network error"}. Please try again.`,
+      ]);
     } finally {
       setLoading(false);
     }
@@ -188,6 +251,19 @@ const ProductForm: React.FC<ProductFormProps> = ({ product, onSubmit }) => {
 
   return (
     <form onSubmit={handleSubmit} className="space-y-6">
+      {submitError.length > 0 && (
+        <div className="alert alert-error" role="alert">
+          <p className="font-medium">
+            {product ? "The product could not be updated." : "The product could not be created."}
+          </p>
+          <ul className="mt-1 list-disc pl-5">
+            {submitError.map((message, index) => (
+              <li key={index}>{message}</li>
+            ))}
+          </ul>
+        </div>
+      )}
+
       <div>
         <label
           htmlFor="name"
@@ -277,53 +353,53 @@ const ProductForm: React.FC<ProductFormProps> = ({ product, onSubmit }) => {
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         <div>
           <label
-            htmlFor="category"
+            htmlFor="categoryId"
             className="label block mb-1"
           >
             Category
           </label>
           <select
-            id="category"
-            name="category"
-            value={formData.category}
+            id="categoryId"
+            name="categoryId"
+            value={formData.categoryId}
             onChange={handleChange}
-            className={`select${errors.category ? " border-red-500" : ""}`}
+            className={`select${errors.categoryId ? " border-red-500" : ""}`}
           >
             <option value="">Select Category</option>
-            {categories.map((category: Category) => (
-              <option key={category.id} value={category.name}>
-                {category.name}
+            {leafCategories.map((category) => (
+              <option key={category.id} value={category.id}>
+                {category.label}
               </option>
             ))}
           </select>
-          {errors.category && (
-            <p className="mt-1 text-sm text-red-600">{errors.category}</p>
+          {errors.categoryId && (
+            <p className="mt-1 text-sm text-red-600">{errors.categoryId}</p>
           )}
         </div>
 
         <div>
           <label
-            htmlFor="brand"
+            htmlFor="brandId"
             className="label block mb-1"
           >
             Brand
           </label>
           <select
-            id="brand"
-            name="brand"
-            value={formData.brand}
+            id="brandId"
+            name="brandId"
+            value={formData.brandId}
             onChange={handleChange}
-            className={`select${errors.brand ? " border-red-500" : ""}`}
+            className={`select${errors.brandId ? " border-red-500" : ""}`}
           >
             <option value="">Select Brand</option>
-            {brands.map((brand: Brand) => (
-              <option key={brand.id} value={brand.name}>
+            {brands.map((brand) => (
+              <option key={brand.id} value={String(brand.id)}>
                 {brand.name}
               </option>
             ))}
           </select>
-          {errors.brand && (
-            <p className="mt-1 text-sm text-red-600">{errors.brand}</p>
+          {errors.brandId && (
+            <p className="mt-1 text-sm text-red-600">{errors.brandId}</p>
           )}
         </div>
       </div>
@@ -351,17 +427,11 @@ const ProductForm: React.FC<ProductFormProps> = ({ product, onSubmit }) => {
         </div>
 
         <div className="flex items-center">
-          <input
-            type="checkbox"
-            id="stock"
-            name="stock"
-            checked={formData.stock}
-            onChange={handleChange}
-            className="h-4 w-4 rounded border-line text-brand focus:ring-brand"
-          />
-          <label htmlFor="inStock" className="ml-2 block text-sm text-text">
-            In Stock
-          </label>
+          <p className="text-sm text-muted">
+            {formData.quantity > 0
+              ? "Shown as in stock."
+              : "Shown as out of stock while the quantity is 0."}
+          </p>
         </div>
       </div>
 

@@ -2,7 +2,8 @@ from django.contrib import admin
 from django.contrib.auth.admin import UserAdmin
 from .models import (
     User, Address, Category, Brand, Product, 
-    Review, Order, OrderItem, Notification, SupportTicket, HeroSlide, Terms
+    Review, Order, OrderItem, Notification, SupportTicket, HeroSlide, Terms,
+    Coupon,
 )
 
 # 1. Custom User Admin
@@ -60,9 +61,9 @@ class OrderItemInline(admin.TabularInline):
 
 @admin.register(Order)
 class OrderAdmin(admin.ModelAdmin):
-    list_display = ('id', 'user', 'status', 'total', 'created_at')
-    list_filter = ('status', 'payment_status', 'created_at')
-    search_fields = ('user__email', 'tracking_number')
+    list_display = ('id', 'user', 'status', 'payment_method', 'payment_status', 'total', 'coupon_code', 'created_at')
+    list_filter = ('status', 'payment_status', 'payment_method', 'created_at')
+    search_fields = ('user__email', 'tracking_number', 'razorpay_order_id', 'razorpay_payment_id')
     inlines = [OrderItemInline] 
 
 
@@ -101,3 +102,9 @@ class TermsAdmin(admin.ModelAdmin):
 class HeroSlideAdmin(admin.ModelAdmin):
     list_display = ('id', 'title', 'subtitle')
     fields = ('id', 'title', 'subtitle', 'description', 'buttonText', 'buttonLink', 'image', 'mobile_image')
+
+@admin.register(Coupon)
+class CouponAdmin(admin.ModelAdmin):
+    list_display = ('code', 'percent_off', 'active', 'min_subtotal', 'expires_at', 'created_at')
+    list_filter = ('active',)
+    search_fields = ('code',)

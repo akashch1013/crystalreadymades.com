@@ -1,10 +1,11 @@
 import React, { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { ArrowLeft } from 'lucide-react';
-import CheckoutForm from '../components/checkout/CheckoutForm';
+import CheckoutForm, { PlacedOrderInfo } from '../components/checkout/CheckoutForm';
 import OrderReview from '../components/checkout/OrderReview';
 import { useAuth } from '../contexts/AuthContext';
 import { useCart } from '../contexts/CartContext';
+import { formatPrice } from '../config';
 
 const CheckoutPage: React.FC = () => {
   const { isAuthenticated } = useAuth();
@@ -13,6 +14,7 @@ const CheckoutPage: React.FC = () => {
   
   const [orderCompleted, setOrderCompleted] = useState(false);
   const [orderId, setOrderId] = useState<string | null>(null);
+  const [orderInfo, setOrderInfo] = useState<PlacedOrderInfo | null>(null);
   
   useEffect(() => {
     document.title = 'Checkout | CrystalReadymade';
@@ -29,8 +31,9 @@ const CheckoutPage: React.FC = () => {
     }
   }, [isAuthenticated, items, navigate, orderCompleted]);
   
-  const handleOrderSuccess = (completedOrderId: string) => {
+  const handleOrderSuccess = (completedOrderId: string, info?: PlacedOrderInfo) => {
     setOrderId(completedOrderId);
+    setOrderInfo(info ?? null);
     setOrderCompleted(true);
   };
   
@@ -49,9 +52,16 @@ const CheckoutPage: React.FC = () => {
               <p className="text-muted mb-4 sm:mb-6 text-sm sm:text-base">
                 Thank you for your purchase. Your order has been confirmed.
               </p>
-              <p className="text-muted mb-8 text-sm sm:text-base">
+              <p className="text-muted mb-2 text-sm sm:text-base">
                 Order ID: <span className="font-semibold text-text">{orderId}</span>
               </p>
+              {orderInfo && (
+                <p className="text-muted text-sm sm:text-base">
+                  {orderInfo.paymentMethod === 'cod' ? 'Amount to pay on delivery' : 'Amount paid'}:{' '}
+                  <span className="font-semibold text-text">{formatPrice(orderInfo.total)}</span>
+                </p>
+              )}
+              <div className="mb-8" />
               <div className="flex flex-col sm:flex-row justify-center gap-3 sm:gap-4 w-full sm:w-auto">
                 <Link
                   to={`/orders/${orderId}`}

@@ -20,6 +20,7 @@ export default defineConfig(({ mode }) => {
         registerType: 'autoUpdate',
         injectRegister: false, // registered in src/main.tsx so updates apply right away
         includeAssets: ['Logo/Hero_Logo.png'],
+        workbox: { skipWaiting: true, clientsClaim: true, cleanupOutdatedCaches: true },
         manifest: {
           name: 'Crystal Readymade Garments',
           short_name: 'Crystal Readymade',

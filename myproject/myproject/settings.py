@@ -103,6 +103,25 @@ DATABASES = {
     }
 }
 
+# DATABASE_URL (postgres://user:password@host:port/dbname?sslmode=require) switches to Postgres.
+# Use it on hosts whose disk is wiped on restart (e.g. Render's free plan), or every restart
+# would lose customers and orders.
+if os.environ.get("DATABASE_URL"):
+    from urllib.parse import parse_qsl, unquote, urlparse
+
+    _db = urlparse(os.environ["DATABASE_URL"])
+    DATABASES["default"] = {
+        "ENGINE": "django.db.backends.postgresql",
+        "NAME": unquote(_db.path.lstrip("/")),
+        "USER": unquote(_db.username or ""),
+        "PASSWORD": unquote(_db.password or ""),
+        "HOST": _db.hostname or "",
+        "PORT": str(_db.port or 5432),
+        "CONN_MAX_AGE": 60,
+        "CONN_HEALTH_CHECKS": True,
+        "OPTIONS": dict(parse_qsl(_db.query)) or {"sslmode": "require"},
+    }
+
 
 # DATABASES = {
 #     "default": {

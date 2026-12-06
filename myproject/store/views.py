@@ -25,6 +25,7 @@ from .serializers import *
 from . import email_service
 from .authentication import JWTAuthenticationAllowUnverified
 from .pricing import PricingError, price_order
+from .maintenance import expire_unpaid_orders
 
 # --- Auth Views (Matching Schema) ---
 
@@ -495,6 +496,7 @@ class OrderListCreateView(APIView):
     parser_classes = [JSONParser]
 
     def get(self, request):
+        expire_unpaid_orders()
         # Return only the authenticated user's orders (all for admin)
         if request.user.role == 'admin':
             orders = Order.objects.all().order_by('-created_at')
@@ -582,6 +584,7 @@ class AdminOrderListView(generics.ListAPIView):
     pagination_class = None
 
     def get_queryset(self):
+        expire_unpaid_orders()
         return Order.objects.all().order_by('-created_at')
 
 
@@ -853,6 +856,7 @@ class UserOrderListView(generics.ListAPIView):
     pagination_class = None
 
     def get_queryset(self):
+        expire_unpaid_orders()
         if self.request.user.role == 'admin':
             return Order.objects.filter(user_id=self.kwargs['user_id']).order_by('-created_at')
         return Order.objects.filter(user=self.request.user).order_by('-created_at')

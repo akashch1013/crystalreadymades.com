@@ -2,7 +2,8 @@
 Run on every start by the Render start command (`python seed_db.py || true`).
 
 Loads the store catalog (catalog_data.py) only when the database has no products yet,
-e.g. a brand-new Postgres database. It never creates users or demo accounts and never
+e.g. a brand-new Postgres database. A catalog without any schools gets the schools and their
+uniform items added once (seed_catalog.run_schools). It never creates users or demo accounts and never
 overwrites products an admin has edited. To reload the catalog on purpose, run
 `python seed_catalog.py`.
 
@@ -18,7 +19,7 @@ import django
 os.environ.setdefault("DJANGO_SETTINGS_MODULE", "myproject.settings")
 django.setup()
 
-from store.models import Product, User  # noqa: E402
+from store.models import Product, School, User  # noqa: E402
 
 
 def ensure_admin():
@@ -48,6 +49,11 @@ if __name__ == "__main__":
     ensure_admin()
     if Product.objects.exists():
         print(f"Catalog present ({Product.objects.count()} products); nothing to seed.")
+        if not School.objects.exists():
+            # Catalogs loaded before schools existed: add the schools and their uniform items once.
+            import seed_catalog
+
+            seed_catalog.run_schools()
     else:
         import seed_catalog
 

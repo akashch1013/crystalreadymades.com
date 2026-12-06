@@ -342,7 +342,7 @@ HERO_SLIDES = [
         "subtitle": "School uniforms & essentials",
         "description": "Shirts, trousers, skirts, sportswear and accessories in every size, all in one place.",
         "buttonText": "Shop Uniforms",
-        "buttonLink": "/category/uniforms",
+        "buttonLink": "/school-uniforms",
         "image": "/images/hero/hero-school.webp",
         "mobile_image": "/images/hero/hero-school-mobile.webp",
         "prompt": "Wide product photograph of neatly folded school uniforms: white shirts, grey trousers, a navy pleated skirt, a navy tie, "
@@ -352,3 +352,97 @@ HERO_SLIDES = [
                          "of the frame; the lower half is calm plain warm cream background, empty for text.",
     },
 ]
+
+# ---------------- Schools (school-specific uniforms) ------------------------
+# Real schools in and around Chhatrapati Sambhajinagar; only the name, locality and board are
+# taken from public school listings. Crest images are simple generated monograms
+# (frontend/public/images/schools/<slug>.svg), not the schools' own logos. The uniform items
+# are starting listings for the shop owner to edit.
+SCHOOLS = [
+    # slug, name, area, board, primary colour (crest)
+    {"slug": "saraswati-bhuvan-prashala", "name": "Saraswati Bhuvan Prashala", "area": "Aurangpura",
+     "board": "State Board", "primary_color": "#7B1E2B"},
+    {"slug": "holy-cross-english-high-school", "name": "Holy Cross English High School", "area": "Cantonment",
+     "board": "State Board", "primary_color": "#1F3A68"},
+    {"slug": "kendriya-vidyalaya-aurangabad-cantt", "name": "Kendriya Vidyalaya, Aurangabad Cantt",
+     "area": "Padegaon", "board": "CBSE", "primary_color": "#1E5AA8"},
+    {"slug": "nath-valley-school", "name": "Nath Valley School", "area": "Paithan Road",
+     "board": "CBSE", "primary_color": "#1F6B4A"},
+    {"slug": "mgm-clover-dale-school", "name": "MGM Clover Dale School", "area": "CIDCO N-6",
+     "board": "CBSE", "primary_color": "#0F6E74"},
+    {"slug": "stepping-stones-high-school", "name": "Stepping Stones High School", "area": "Jalgaon Road",
+     "board": "CBSE", "primary_color": "#B4532A"},
+    {"slug": "deogiri-global-academy", "name": "Deogiri Global Academy", "area": "Padampura",
+     "board": "CBSE", "primary_color": "#5B2C83"},
+    {"slug": "jain-international-school", "name": "The Jain International School", "area": "Beed Bypass",
+     "board": "CBSE", "primary_color": "#C2410C"},
+    {"slug": "riverdale-high-school", "name": "Riverdale High School", "area": "Satara, Beed Bypass",
+     "board": "CBSE", "primary_color": "#334155"},
+    {"slug": "podar-international-school", "name": "Podar International School", "area": "Shahnoorwadi",
+     "board": "CBSE & ICSE", "primary_color": "#A11D33"},
+]
+for _i, _s in enumerate(SCHOOLS):
+    _s["display_order"] = _i + 1
+    _s["logo"] = f"/images/schools/{_s['slug']}.svg"
+
+# key: (category, item name, base price, existing product image, specifications, tags)
+SCHOOL_ITEMS = {
+    "shirt-half": ("school-shirts", "Half Sleeve Shirt", 399, "school-shirt-white-half-sleeve",
+                   {"Fabric": "Poly-cotton, easy iron", "Sizes": SCHOOL_SIZES}, ["shirt"]),
+    "shirt-full": ("school-shirts", "Full Sleeve Shirt", 459, "school-shirt-white-full-sleeve",
+                   {"Fabric": "Poly-cotton, easy iron", "Sizes": SCHOOL_SIZES}, ["shirt"]),
+    "trousers": ("school-bottoms", "Trousers", 529, "school-trousers-grey",
+                 {"Fabric": "Poly-viscose", "Waist": "Adjustable", "Sizes": SCHOOL_SIZES}, ["trousers"]),
+    "skirt": ("school-bottoms", "Pleated Skirt", 489, "school-skirt-navy-pleated",
+              {"Fabric": "Poly-viscose", "Waist": "Adjustable", "Sizes": SCHOOL_SIZES}, ["skirt"]),
+    "pinafore": ("school-bottoms", "Pinafore", 579, "school-pinafore-navy",
+                 {"Fabric": "Poly-viscose", "Sizes": SCHOOL_SIZES}, ["pinafore"]),
+    "tie": ("school-accessories", "Tie", 149, "school-tie-belt-set",
+            {"Tie": "Elastic ready-knot", "Sizes": "Junior, Senior"}, ["tie", "accessories"]),
+    "belt": ("school-accessories", "Belt", 179, "school-tie-belt-set",
+             {"Buckle": "Metal", "Sizes": "Small, Medium, Large"}, ["belt", "accessories"]),
+    "sports-tshirt": ("school-sportswear", "Sports T-Shirt", 349, "school-sports-tshirt",
+                      {"Fabric": "Quick-dry polyester", "Sizes": SCHOOL_SIZES}, ["sports", "pe"]),
+    "track-pants": ("school-sportswear", "Track Pants", 529, "school-track-pants-navy",
+                    {"Fabric": "Polyester knit", "Waist": "Elastic with drawcord", "Sizes": SCHOOL_SIZES},
+                    ["sports", "track pants"]),
+    "sweater": ("school-accessories", "V-Neck Sweater", 799, "school-v-neck-sweater-navy",
+                {"Fabric": "Acrylic wool blend", "Sizes": SCHOOL_SIZES}, ["winter", "sweater"]),
+}
+
+# Which items each school's page lists, and a small price step per school.
+_SCHOOL_KITS = {
+    "saraswati-bhuvan-prashala": (0, ["shirt-half", "trousers", "skirt", "tie", "belt"]),
+    "holy-cross-english-high-school": (20, ["shirt-half", "trousers", "pinafore", "tie", "belt", "sweater"]),
+    "kendriya-vidyalaya-aurangabad-cantt": (-20, ["shirt-half", "trousers", "skirt", "tie", "belt", "sports-tshirt"]),
+    "nath-valley-school": (60, ["shirt-full", "trousers", "skirt", "tie", "sweater", "track-pants"]),
+    "mgm-clover-dale-school": (40, ["shirt-half", "trousers", "skirt", "sports-tshirt", "track-pants"]),
+    "stepping-stones-high-school": (30, ["shirt-half", "trousers", "pinafore", "tie", "sports-tshirt"]),
+    "deogiri-global-academy": (10, ["shirt-half", "trousers", "skirt", "tie", "belt"]),
+    "jain-international-school": (50, ["shirt-half", "trousers", "skirt", "sports-tshirt"]),
+    "riverdale-high-school": (40, ["shirt-half", "trousers", "pinafore", "belt", "track-pants"]),
+    "podar-international-school": (60, ["shirt-half", "trousers", "skirt", "tie", "sports-tshirt", "sweater"]),
+}
+
+
+def _school_products():
+    names = {s["slug"]: s["name"] for s in SCHOOLS}
+    items = []
+    for n, (school, (step, kit)) in enumerate(_SCHOOL_KITS.items()):
+        for k, key in enumerate(kit):
+            category, item, base, image, specs, tags = SCHOOL_ITEMS[key]
+            small = category == "school-accessories" and base < 300
+            price = base + (step // 20 * 10 if small else step)
+            name = names[school]
+            items.append({
+                "slug": f"{school}-{key}", "school": school, "category": category,
+                "name": f"{name} – {item}", "price": price, "sale_price": None,
+                "description": f"{item} for {name} students, in all sizes. Made to the school's "
+                               f"uniform pattern; ask us at the Gulmandi store if the uniform has changed this year.",
+                "specifications": dict(specs), "tags": ["uniform", "school", school] + tags,
+                "quantity": 20 + (n * 7 + k * 11) % 41, "image": f"/images/products/{image}.webp",
+            })
+    return items
+
+
+SCHOOL_PRODUCTS = _school_products()

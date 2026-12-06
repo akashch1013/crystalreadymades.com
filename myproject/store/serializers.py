@@ -96,6 +96,7 @@ class ProductSerializer(serializers.ModelSerializer):
     category_slug = serializers.CharField(source='category.slug', read_only=True)
     brand = serializers.CharField(source='brand.name', read_only=True)
     brand_slug = serializers.CharField(source='brand.slug', read_only=True)
+    school = serializers.SerializerMethodField()
     # Writable foreign keys. Clients send camelCase categoryId / brandId, which
     # the camel-case parser turns into category_id / brand_id. Reads still return
     # the plain ids under the same names.
@@ -126,7 +127,7 @@ class ProductSerializer(serializers.ModelSerializer):
             'id', 'name', 'slug', 'description', 'price', 'sale_price',
             'images', 'category_id', 'brand_id', 'category', 'category_slug', 'brand', 'brand_slug', 'tags', 'in_stock',
             'quantity', 'rating_average', 'specifications', 'created_at',
-            'updated_at', 'reviews'
+            'updated_at', 'reviews', 'school'
         ]
         # in_stock is derived from quantity on every save.
         read_only_fields = ['in_stock', 'rating_average', 'created_at', 'updated_at']
@@ -135,6 +136,18 @@ class ProductSerializer(serializers.ModelSerializer):
             'sale_price': {'required': False, 'allow_null': True},
             'quantity': {'min_value': 0},
         }
+
+    def get_school(self, obj):
+        """{id, name, slug} of the school this uniform item belongs to, or None.
+
+        Schools are few, so they are loaded once per response instead of once per product."""
+        if not obj.school_id:
+            return None
+        cache = getattr(self.root, '_school_cache', None)
+        if cache is None:
+            cache = {s['id']: s for s in School.objects.values('id', 'name', 'slug')}
+            self.root._school_cache = cache
+        return cache.get(obj.school_id)
 
     def validate_category_id(self, category):
         changed = self.instance is None or self.instance.category_id != category.pk
@@ -241,3 +254,12 @@ class HeroSlideSerializer(serializers.ModelSerializer):
     class Meta:
         model = HeroSlide
         fields = ['id', 'title', 'subtitle', 'description', 'buttonText', 'buttonLink', 'image', 'mobile_image']
+
+
+class SchoolSerializer(serializers.ModelSerializer):
+    product_count = serializers.IntegerField(read_only=True)
+
+    class Meta:
+        model = School
+        fields = ['id', 'name', 'slug', 'area', 'board', 'logo', 'primary_color', 'description',
+                  'display_order', 'product_count']

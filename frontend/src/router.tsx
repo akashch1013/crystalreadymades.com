@@ -16,6 +16,8 @@ import AccountPage from './pages/AccountPage';
 import NotificationsPage from './pages/NotificationsPage';
 import AdminDashboardPage from './pages/admin/AdminDashboardPage';
 import CategoryPage from './pages/CategoryPage';
+import SchoolsPage from './pages/SchoolsPage';
+import SchoolDetailPage from './pages/SchoolDetailPage';
 import { useAuth } from './contexts/AuthContext';
 import { OurStory } from './pages/OurStory';
 import { TermsAndPolicies } from './pages/Terms';
@@ -64,6 +66,8 @@ const AppRouter: React.FC = () => {
         <Route path="products" element={<ProductsPage />} />
         <Route path="product/:slug" element={<ProductDetailPage />} />
         <Route path="category/:slug" element={<CategoryPage />} />
+        <Route path="school-uniforms" element={<SchoolsPage />} />
+        <Route path="school-uniforms/:slug" element={<SchoolDetailPage />} />
         <Route path="cart" element={<CartPage />} />
         <Route path="login" element={<LoginPage />} />
         <Route path="register" element={<RegisterPage />} />

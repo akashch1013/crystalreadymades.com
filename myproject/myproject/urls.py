@@ -2,6 +2,7 @@ from django.contrib import admin
 from django.urls import path
 from django.http import JsonResponse
 from store import views
+from store import views_schools
 
 urlpatterns = [
     path('admin/', admin.site.urls),
@@ -61,6 +62,10 @@ urlpatterns = [
     path('api/addresses', views.AddressListCreateView.as_view()),
     path('api/addresses/<int:address_id>', views.AddressDetailView.as_view()),
     path('api/addresses/<int:address_id>/set-default', views.AddressSetDefaultView.as_view()),
+
+    # School uniforms
+    path('api/schools', views_schools.SchoolListView.as_view()),
+    path('api/schools/<slug:slug>', views_schools.SchoolDetailView.as_view()),
 
     # Hero Slides
     path('api/hero-slides', views.HeroSlideListView.as_view()),

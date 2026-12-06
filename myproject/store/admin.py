@@ -3,7 +3,7 @@ from django.contrib.auth.admin import UserAdmin
 from .models import (
     User, Address, Category, Brand, Product, 
     Review, Order, OrderItem, Notification, SupportTicket, HeroSlide, Terms,
-    Coupon,
+    Coupon, School,
 )
 
 # 1. Custom User Admin
@@ -46,8 +46,8 @@ class ReviewInline(admin.TabularInline):
 
 @admin.register(Product)
 class ProductAdmin(admin.ModelAdmin):
-    list_display = ('name', 'price', 'in_stock', 'quantity', 'category', 'brand')
-    list_filter = ('in_stock', 'category', 'brand')
+    list_display = ('name', 'price', 'in_stock', 'quantity', 'category', 'brand', 'school')
+    list_filter = ('in_stock', 'category', 'brand', 'school')
     search_fields = ('name', 'description')
     prepopulated_fields = {'slug': ('name',)}
     inlines = [ReviewInline] 
@@ -108,3 +108,11 @@ class CouponAdmin(admin.ModelAdmin):
     list_display = ('code', 'percent_off', 'active', 'min_subtotal', 'expires_at', 'created_at')
     list_filter = ('active',)
     search_fields = ('code',)
+
+
+@admin.register(School)
+class SchoolAdmin(admin.ModelAdmin):
+    list_display = ('name', 'area', 'board', 'display_order')
+    list_editable = ('display_order',)
+    search_fields = ('name', 'area')
+    prepopulated_fields = {'slug': ('name',)}

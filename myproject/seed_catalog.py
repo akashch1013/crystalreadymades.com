@@ -19,7 +19,7 @@ django.setup()
 from django.db import transaction  # noqa: E402
 
 import catalog_data as C  # noqa: E402
-from store.models import Brand, Category, HeroSlide, Product  # noqa: E402
+from store.models import Brand, Category, HeroSlide, Product, School  # noqa: E402
 
 
 @transaction.atomic
@@ -57,6 +57,8 @@ def run():
             },
         )
 
+    run_schools(brand=brand, children=children)
+
     for s in C.HERO_SLIDES:
         HeroSlide.objects.update_or_create(
             id=s["id"],
@@ -66,6 +68,34 @@ def run():
 
     print(f"Catalog loaded: {Category.objects.count()} categories, {Product.objects.count()} products, "
           f"{HeroSlide.objects.count()} hero slides.")
+
+
+@transaction.atomic
+def run_schools(brand=None, children=None):
+    """Schools and their uniform items (catalog_data.SCHOOLS / SCHOOL_PRODUCTS). Matched by slug."""
+    brand = brand or Brand.objects.get(slug=C.BRAND["slug"])
+    if children is None:
+        children = {c.slug: c for c in Category.objects.filter(slug__in={p["category"] for p in C.SCHOOL_PRODUCTS})}
+
+    schools = {}
+    for s in C.SCHOOLS:
+        schools[s["slug"]], _ = School.objects.update_or_create(
+            slug=s["slug"],
+            defaults={k: s[k] for k in ("name", "area", "board", "logo", "primary_color", "display_order")},
+        )
+
+    for p in C.SCHOOL_PRODUCTS:
+        Product.objects.update_or_create(
+            slug=p["slug"],
+            defaults={
+                "category": children[p["category"]], "brand": brand, "school": schools[p["school"]],
+                "name": p["name"], "description": p["description"], "price": p["price"],
+                "sale_price": p["sale_price"], "images": [p["image"]], "tags": p["tags"],
+                "specifications": p["specifications"], "quantity": p["quantity"], "in_stock": p["quantity"] > 0,
+            },
+        )
+    print(f"Schools loaded: {School.objects.count()} schools, "
+          f"{Product.objects.filter(school__isnull=False).count()} school uniform items.")
 
 
 if __name__ == "__main__":

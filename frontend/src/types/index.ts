@@ -49,6 +49,8 @@ export interface Product {
   specifications?: Record<string, string>;
   createdAt: string;
   updatedAt: string;
+  /** Set for school-specific uniform items. */
+  school?: SchoolRef | null;
 }
 
 export interface Review {
@@ -165,4 +167,27 @@ export interface FilterOptions {
   tags?: string[];
   search?: string;
   sortBy?: 'price-asc' | 'price-desc' | 'newest' | 'popular';
+}
+
+/** Short reference to a school, as embedded in a product. */
+export interface SchoolRef {
+  id: number;
+  name: string;
+  slug: string;
+}
+
+/** A school whose uniforms the store stocks (GET /api/schools). */
+export interface School extends SchoolRef {
+  area: string;
+  board: string;
+  logo?: string | null;
+  primaryColor?: string;
+  description?: string | null;
+  displayOrder: number;
+  productCount: number;
+}
+
+/** GET /api/schools/:slug: the school with its uniform items. */
+export interface SchoolDetail extends School {
+  products: Product[];
 }

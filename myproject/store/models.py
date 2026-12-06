@@ -93,6 +93,8 @@ class Product(models.Model):
     in_stock = models.BooleanField(default=True)
     quantity = models.IntegerField(default=0)
     rating_average = models.FloatField(default=0.0)
+    # Set for school-specific uniform items; shown on /school-uniforms/<slug>.
+    school = models.ForeignKey('School', on_delete=models.SET_NULL, null=True, blank=True, related_name='products')
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
@@ -309,3 +311,22 @@ class PasswordResetOTP(models.Model):
 
     def __str__(self):
         return f"Password reset for {self.user.phone} ({'used' if self.used else 'active'})"
+
+
+class School(models.Model):
+    """A school whose uniforms the shop stocks. Shown as a card on /school-uniforms."""
+    name = models.CharField(max_length=255)
+    slug = models.SlugField(unique=True)
+    area = models.CharField(max_length=255, blank=True, default='')
+    board = models.CharField(max_length=50, blank=True, default='')
+    # Path or URL of the school's crest image, like Brand.logo (e.g. /images/schools/<slug>.svg).
+    logo = models.CharField(max_length=500, null=True, blank=True)
+    primary_color = models.CharField(max_length=20, blank=True, default='')
+    description = models.TextField(null=True, blank=True)
+    display_order = models.PositiveIntegerField(default=0)
+
+    class Meta:
+        ordering = ['display_order', 'name']
+
+    def __str__(self):
+        return self.name

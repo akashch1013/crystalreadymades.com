@@ -2,6 +2,9 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import { useProducts } from '../../contexts/ProductContext';
 
+/** The root category whose card opens /school-uniforms (shop by school). */
+const SCHOOL_UNIFORMS_SLUG = 'uniforms';
+
 const FeaturedCategories: React.FC = () => {
   const { categories } = useProducts();
 
@@ -30,8 +33,9 @@ const FeaturedCategories: React.FC = () => {
           {parentCategories.map((category) => (
             <Link
               key={category.id}
-              // Navigate to the sub-category page, not directly to products
-              to={`/category/${encodeURIComponent(category.slug)}`}
+              // Navigate to the sub-category page, not directly to products.
+              // School uniforms open the list of schools instead.
+              to={category.slug === SCHOOL_UNIFORMS_SLUG ? '/school-uniforms' : `/category/${encodeURIComponent(category.slug)}`}
               className="group relative block h-[220px] sm:h-[260px] lg:h-[300px] rounded-2xl overflow-hidden card card-hover w-full"
             >
               <div className="absolute inset-0 z-10 bg-gradient-to-t from-bg/95 via-bg/40 to-transparent" />

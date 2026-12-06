@@ -1,18 +1,16 @@
 import React, { useEffect } from "react";
 import { Link } from "react-router-dom";
-import { Heart, ShoppingBag } from "lucide-react";
+import { Heart } from "lucide-react";
 import { useWishlist } from "../contexts/WishlistContext";
 import { useProducts } from "../contexts/ProductContext";
-import { useCart } from "../contexts/CartContext";
 import { Product } from "../types";
-import { formatPrice } from '../config';
+import ProductCard from '../components/products/ProductCard';
 import { useConfirm } from '../contexts/ConfirmContext';
 
 const WishlistPage: React.FC = () => {
-  const { items, removeItem, clearWishlist } = useWishlist();
+  const { items, clearWishlist } = useWishlist();
   const confirm = useConfirm();
   const { getProductById } = useProducts();
-  const { addItem } = useCart();
 
   useEffect(() => {
     document.title = "My Wishlist | CrystalReadymade";
@@ -21,14 +19,6 @@ const WishlistPage: React.FC = () => {
   const wishlistProducts = items
     .map((item) => getProductById(item.productId))
     .filter((product): product is Product => product !== undefined);
-
-  const handleRemoveFromWishlist = (productId: string) => {
-    removeItem(productId);
-  };
-
-  const handleAddToCart = (product: Product) => {
-    addItem(product, 1);
-  };
 
   const handleClearWishlist = async () => {
     if (await confirm({ title: 'Clear your wishlist?', message: 'All saved items will be removed.', confirmText: 'Clear wishlist', danger: true })) {
@@ -57,82 +47,9 @@ const WishlistPage: React.FC = () => {
             </button>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          <div className="grid grid-cols-2 gap-3 sm:gap-5 md:grid-cols-3 lg:grid-cols-4">
             {wishlistProducts.map((product) => (
-              <div
-                key={product.id}
-                className="card overflow-hidden"
-              >
-                <div className="relative pt-[60%]">
-                  <img
-                    src={product.images?.[0] || "/fallback.jpg"}
-                    alt={product.name || "Product"}
-                    className="absolute inset-0 w-full h-full object-cover"
-                  />
-                </div>
-
-                <div className="p-4">
-                  <Link
-                    to={`/product/${product.slug}`}
-                    className="text-lg font-medium text-text hover:text-brand mb-2 block"
-                  >
-                    {product.name}
-                  </Link>
-
-                  <div className="flex items-center justify-between mb-4">
-                    <div>
-                      {product.salePrice != null ? (
-                        <div className="flex items-center">
-                          <span className="text-lg font-semibold text-text">
-                            {formatPrice(product.salePrice)}
-                          </span>
-                          {product.price != null && (
-                            <span className="ml-2 text-sm text-muted line-through">
-                              {formatPrice(product.price)}
-                            </span>
-                          )}
-                        </div>
-                      ) : product.price != null ? (
-                        <span className="text-lg font-semibold text-text">
-                          {formatPrice(product.price)}
-                        </span>
-                      ) : (
-                        <span className="text-sm text-muted">Price not available</span>
-                      )}
-                    </div>
-
-                    <div className="flex items-center">
-                      <span className="text-yellow-400 mr-1">★</span>
-                      <span className="text-sm text-muted">
-                        {product.ratings != null ? product.ratings.toFixed(1) : "N/A"}
-                      </span>
-                    </div>
-                  </div>
-
-                  <div className="flex space-x-2">
-                    <button
-                      onClick={() => handleAddToCart(product)}
-                      disabled={!product.stock}
-                      className={`flex-1 flex items-center justify-center px-4 py-2 rounded-full ${
-                        product.stock
-                          ? "bg-brand text-white hover:bg-brand-strong"
-                          : "bg-surface-muted text-muted cursor-not-allowed"
-                      } transition-colors`}
-                    >
-                      <ShoppingBag size={16} className="mr-2" />
-                      {product.stock ? "Add to Cart" : "Out of Stock"}
-                    </button>
-
-                    <button
-                      onClick={() => handleRemoveFromWishlist(product.id)}
-                      className="p-2 rounded-full border border-red-500 text-red-500 hover:bg-red-50"
-                      aria-label="Remove from wishlist"
-                    >
-                      <Heart size={16} className="fill-current" />
-                    </button>
-                  </div>
-                </div>
-              </div>
+              <ProductCard key={product.id} product={product} />
             ))}
           </div>
         </>

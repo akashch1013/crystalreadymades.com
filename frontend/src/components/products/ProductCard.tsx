@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { Heart, ShoppingCart, ShoppingBag, Star } from 'lucide-react';
+import { Heart, ShoppingBag, Star } from 'lucide-react';
 import { Product } from '../../types';
 import { useCart } from '../../contexts/CartContext';
 import { useWishlist } from '../../contexts/WishlistContext';
@@ -88,107 +88,71 @@ const ProductCard: React.FC<ProductCardProps> = ({ product, layout = 'grid' }) =
   // GRID LAYOUT (Home page, featured products, minimal vertical card)
   // ============================================================================
   if (layout === 'grid') {
+    // Compact card: two per row on phones, like a typical shopping app.
     return (
       <Link
         to={`/product/${product.slug}`}
         className="group relative card card-hover overflow-hidden flex flex-col h-full"
       >
-        {/* Product Image */}
-        <div className="relative pt-[100%]">
+        {/* Product image: 4:5, the usual shape for clothing photos */}
+        <div className="relative aspect-[4/5] overflow-hidden bg-surface-muted">
           <img
             src={product.images?.[0] || 'https://via.placeholder.com/300'}
             alt={product.name}
+            loading="lazy"
             className="absolute inset-0 w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
           />
 
-          {/* Discount Badge */}
           {discountPct > 0 && (
-            <span className="absolute top-2 left-2 bg-brand text-white text-xs font-semibold px-2 py-1 rounded-full text-center min-w-[36px]">
+            <span className="absolute top-2 left-2 rounded-full bg-brand px-1.5 py-0.5 text-[10px] font-semibold text-white sm:px-2 sm:text-xs">
               -{discountPct}%
             </span>
           )}
 
-          {/* MOBILE ONLY: Top-right actions (Cart + Wishlist) */}
-          <div className="md:hidden absolute top-2 right-2 flex flex-col gap-2 z-10">
-            <button
-              onClick={handleWishlist}
-              className={`p-2 rounded-full shadow-sm transition-colors border border-line ${
-                isWishlisted
-                  ? 'bg-brand text-white border-brand hover:bg-brand-strong'
-                  : 'bg-surface/90 text-text hover:text-brand hover:border-brand'
-              }`}
-              aria-label={isWishlisted ? "Remove from wishlist" : "Add to wishlist"}
-            >
-              <Heart size={18} className={isWishlisted ? 'fill-current' : ''} />
-            </button>
-            <button
-              onClick={handleAddToCart}
-              className="p-2 rounded-full shadow-sm bg-surface/90 text-text hover:text-brand hover:border-brand transition-colors border border-line disabled:opacity-50 disabled:cursor-not-allowed"
-              aria-label="Add to cart"
-              disabled={isOutOfStock}
-            >
-              <ShoppingBag size={18} />
-            </button>
-          </div>
+          <button
+            onClick={handleWishlist}
+            className={`absolute top-2 right-2 z-10 rounded-full p-1.5 shadow-sm transition-colors sm:p-2 ${
+              isWishlisted ? 'bg-brand text-white' : 'bg-surface/90 text-text hover:text-brand'
+            }`}
+            aria-label={isWishlisted ? 'Remove from wishlist' : 'Add to wishlist'}
+          >
+            <Heart size={16} className={isWishlisted ? 'fill-current' : ''} />
+          </button>
 
-          {/* DESKTOP ONLY: Hover actions overlay (Cart + Wishlist) */}
-          <div className="hidden md:flex absolute inset-0 bg-text/0 group-hover:bg-text/10 items-center justify-center transition-all duration-300 opacity-0 group-hover:opacity-100 z-10 pointer-events-none group-hover:pointer-events-auto">
-            <div className="flex gap-2 transform translate-y-8 group-hover:translate-y-0 transition-transform duration-300">
-              <button
-                onClick={handleAddToCart}
-                className="bg-surface text-text p-2 rounded-full shadow-md hover:bg-brand hover:text-white transition-colors border border-line"
-                aria-label="Add to cart"
-                disabled={isOutOfStock}
-              >
-                <ShoppingBag size={20} />
-              </button>
-              <button
-                onClick={handleWishlist}
-                className={`p-2 rounded-full shadow-md transition-colors border border-line ${
-                  isWishlisted
-                    ? 'bg-brand text-white hover:bg-brand-strong'
-                    : 'bg-surface text-text hover:bg-brand hover:text-white'
-                }`}
-                aria-label={isWishlisted ? "Remove from wishlist" : "Add to wishlist"}
-              >
-                <Heart size={20} className={isWishlisted ? 'fill-current' : ''} />
-              </button>
+          {isOutOfStock && (
+            <div className="absolute inset-x-0 bottom-0 bg-text/75 py-1 text-center text-[11px] font-medium text-white sm:text-xs">
+              Out of stock
             </div>
-          </div>
+          )}
         </div>
 
-        {/* Product Info */}
-        <div className="p-4 flex flex-col flex-grow">
-          <p className="text-muted text-xs uppercase tracking-wider mb-1 line-clamp-1">{product.brand}</p>
-          <h3 className="font-semibold text-text mb-2 line-clamp-2 leading-tight group-hover:text-brand transition-colors">
+        {/* Product info */}
+        <div className="flex flex-1 flex-col p-2.5 sm:p-3.5">
+          <h3 className="text-[13px] font-medium leading-snug text-text line-clamp-2 transition-colors group-hover:text-brand sm:text-sm">
             {product.name}
           </h3>
 
-          <div className="mt-auto flex items-end justify-between">
-            <div className="flex flex-col">
-              {product.salePrice ? (
-                <div className="flex items-center gap-1.5 flex-wrap">
-                  <span className="text-lg font-bold text-text">{formatPrice(product.salePrice)}</span>
-                  <span className="text-xs text-muted line-through">{formatPrice(product.price)}</span>
-                </div>
-              ) : (
-                <span className="text-lg font-bold text-text">{formatPrice(product.price)}</span>
-              )}
-            </div>
-
-            {/* Rating */}
+          <div className="mt-1">
             <StarRating rating={rating} count={reviewCount} />
           </div>
-        </div>
 
-        {/* Out of Stock Overlay */}
-        {isOutOfStock && (
-          <div className="absolute inset-0 bg-surface/80 flex items-center justify-center pointer-events-none z-10">
-            <span className="bg-text text-white px-4 py-2 rounded-full text-sm font-medium shadow-md pointer-events-auto">
-              Out of Stock
-            </span>
+          <div className="mt-auto flex items-end justify-between gap-1 pt-2">
+            <div className="flex min-w-0 flex-wrap items-baseline gap-x-1.5">
+              <span className="text-sm font-semibold text-text sm:text-base">{formatPrice(displayPrice)}</span>
+              {product.salePrice && (
+                <span className="text-[11px] text-muted line-through sm:text-xs">{formatPrice(product.price)}</span>
+              )}
+            </div>
+            <button
+              onClick={handleAddToCart}
+              disabled={isOutOfStock}
+              className="shrink-0 rounded-full border border-line bg-surface p-1.5 text-text transition-colors hover:border-brand hover:bg-brand hover:text-white disabled:cursor-not-allowed disabled:opacity-40 sm:p-2"
+              aria-label="Add to cart"
+            >
+              <ShoppingBag size={16} />
+            </button>
           </div>
-        )}
+        </div>
       </Link>
     );
   }

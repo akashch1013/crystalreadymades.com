@@ -87,7 +87,7 @@ const CategoryPage: React.FC = () => {
               </p>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+            <div className="grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-3">
               {childCategories.map((child) => (
                 <Link
                   key={child.id}
@@ -107,16 +107,16 @@ const CategoryPage: React.FC = () => {
                       </div>
                     )}
                   </div>
-                  <div className="flex flex-1 flex-col p-5">
-                    <h3 className="text-text text-lg font-semibold leading-tight mb-1 group-hover:text-brand transition-colors">
+                  <div className="flex flex-1 flex-col p-3 sm:p-5">
+                    <h3 className="text-text text-sm sm:text-lg font-semibold leading-tight mb-1 group-hover:text-brand transition-colors">
                       {child.name}
                     </h3>
                     {child.description && (
-                      <p className="text-muted text-sm leading-5 line-clamp-2 mb-4">
+                      <p className="hidden sm:block text-muted text-sm leading-5 line-clamp-2 mb-4">
                         {child.description}
                       </p>
                     )}
-                    <span className="btn btn-primary mt-auto w-fit gap-1.5 text-xs md:text-sm px-4 py-2">
+                    <span className="btn btn-primary mt-auto hidden sm:inline-flex w-fit gap-1.5 text-xs md:text-sm px-4 py-2">
                       <ShoppingBag size={13} />
                       Shop Now
                     </span>

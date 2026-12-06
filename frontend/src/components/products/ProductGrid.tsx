@@ -17,11 +17,11 @@ const ProductGrid: React.FC<ProductGridProps> = ({
   // Loading skeleton: same shape as the grid card
   if (loading) {
     return (
-      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-6">
+      <div className="grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-3 xl:grid-cols-4">
         {[...Array(6)].map((_, i) => (
           <div key={i} className="card overflow-hidden animate-pulse">
-            <div className="aspect-square bg-surface-muted" />
-            <div className="p-4 space-y-3">
+            <div className="aspect-[4/5] bg-surface-muted" />
+            <div className="p-3 space-y-2.5">
               <div className="h-3 bg-surface-muted rounded w-1/3" />
               <div className="h-4 bg-surface-muted rounded w-3/4" />
               <div className="h-4 bg-surface-muted rounded w-1/4" />
@@ -43,7 +43,7 @@ const ProductGrid: React.FC<ProductGridProps> = ({
   }
 
   return (
-    <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-6">
+    <div className="grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-3 xl:grid-cols-4">
       {products.map((product) => (
         <ProductCard key={product.id} product={product} />
       ))}

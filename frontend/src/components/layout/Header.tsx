@@ -1,13 +1,15 @@
-import React, { useState } from 'react';
+import React, { useCallback, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Search, ShoppingCart, ShoppingBag, Heart, User, Menu, X, LogOut, Shield, ChevronDown, Home } from 'lucide-react';
+import { Search, ShoppingCart, ShoppingBag, Heart, User, Shield, ChevronDown, Home, School } from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext';
 import { useCart } from '../../contexts/CartContext';
 import { useProducts } from '../../contexts/ProductContext';
 import { formatPrice } from '../../config';
+import MobileMenu, { BurgerIcon } from './MobileMenu';
+import { isSchoolUniformCategory } from './navUtils';
 
 const Header: React.FC = () => {
-  const { isAuthenticated, user, logout } = useAuth();
+  const { isAuthenticated, user } = useAuth();
   const { itemCount: cartItemCount } = useCart();
   const { searchProducts, categories } = useProducts();
   const navigate = useNavigate();
@@ -16,8 +18,8 @@ const Header: React.FC = () => {
   const [showMobileMenu, setShowMobileMenu] = useState(false);
   const [showSearchResults, setShowSearchResults] = useState(false);
   const [searchResults, setSearchResults] = useState<any[]>([]);
-  // Track which mobile accordion is open by parent category id
-  const [mobileOpenId, setMobileOpenId] = useState<string | null>(null);
+  const menuButtonRef = useRef<HTMLButtonElement>(null);
+  const closeMobileMenu = useCallback(() => setShowMobileMenu(false), []);
 
   // All root-level categories (no parent) become dropdown headers
   const parentCategories = categories.filter((c) => !c.parentId);
@@ -60,7 +62,7 @@ const Header: React.FC = () => {
   };
 
   const toggleMobileMenu = () => {
-    setShowMobileMenu(!showMobileMenu);
+    setShowMobileMenu((open) => !open);
   };
 
   return (
@@ -136,6 +138,7 @@ const Header: React.FC = () => {
             {/* Dynamic Category Dropdowns */}
             {parentCategories.map((parent) => {
               const children = childrenByParent[parent.id] || [];
+              const isUniforms = isSchoolUniformCategory(parent);
               return (
                 <div key={parent.id} className="relative group py-2 px-3">
                   <button className="flex items-center text-muted hover:text-brand transition-colors">
@@ -145,6 +148,17 @@ const Header: React.FC = () => {
                   <div className="absolute left-0 mt-0 w-64 bg-surface rounded-lg shadow-soft py-2 z-50
                                   opacity-0 invisible group-hover:opacity-100 group-hover:visible
                                   transition-all duration-200 border border-line">
+                    {isUniforms && (
+                      <>
+                        <Link
+                          to="/school-uniforms"
+                          className="flex items-center px-4 py-2.5 text-sm font-medium text-brand hover:bg-surface-muted"
+                        >
+                          <School size={16} className="mr-2" /> Shop by school
+                        </Link>
+                        <hr className="my-1 border-line" />
+                      </>
+                    )}
                     {children.length > 0 ? (
                       children.map((child) => (
                         <Link
@@ -280,10 +294,15 @@ const Header: React.FC = () => {
               )}
             </Link>
             <button
+              ref={menuButtonRef}
+              type="button"
               onClick={toggleMobileMenu}
-              className="text-muted focus:outline-none"
+              className="-mr-2 rounded-full p-2 text-muted transition-colors hover:text-brand focus:outline-none focus-visible:ring-2 focus-visible:ring-brand/60"
+              aria-label={showMobileMenu ? 'Close menu' : 'Open menu'}
+              aria-expanded={showMobileMenu}
+              aria-controls="mobile-menu"
             >
-              {showMobileMenu ? <X size={24} /> : <Menu size={24} />}
+              <BurgerIcon open={showMobileMenu} />
             </button>
           </div>
         </div>
@@ -334,137 +353,8 @@ const Header: React.FC = () => {
         </div>
       </div>
 
-      {/* Mobile Menu */}
-      {showMobileMenu && (
-        <div className="md:hidden bg-surface border-t border-line shadow-soft">
-          <nav className="flex flex-col px-4 py-2">
-            {/* Home */}
-            <Link
-              to="/"
-              className="py-3 text-muted border-b border-line font-medium hover:text-brand transition-colors"
-              onClick={() => setShowMobileMenu(false)}
-            >
-              Home
-            </Link>
-
-            {/* Dynamic Category Accordions */}
-            {parentCategories.map((parent) => {
-              const children = childrenByParent[parent.id] || [];
-              const isOpen = mobileOpenId === parent.id;
-              return (
-                <div key={parent.id} className="border-b border-line">
-                  <button
-                    onClick={() => setMobileOpenId(isOpen ? null : parent.id)}
-                    className="flex items-center justify-between w-full py-3 text-muted"
-                  >
-                    {parent.name}
-                    <ChevronDown size={16} className={`transition-transform ${isOpen ? 'rotate-180' : ''}`} />
-                  </button>
-                  {isOpen && (
-                    <div className="pl-4 pb-2 space-y-1">
-                      {children.length > 0 ? (
-                        children.map((child) => (
-                          <Link
-                            key={child.id}
-                            to={`/products?category=${encodeURIComponent(child.slug)}`}
-                            className="block py-2 text-sm text-muted hover:text-brand"
-                            onClick={() => setShowMobileMenu(false)}
-                          >
-                            {child.name}
-                          </Link>
-                        ))
-                      ) : (
-                        <div className="py-2 text-sm text-muted italic">No sub-categories yet</div>
-                      )}
-                      <Link
-                        to={`/products?category=${encodeURIComponent(parent.slug)}`}
-                        className="block py-2 text-sm font-medium text-brand"
-                        onClick={() => setShowMobileMenu(false)}
-                      >
-                        View All {parent.name}
-                      </Link>
-                    </div>
-                  )}
-                </div>
-              );
-            })}
-            <Link
-              to="/our-story"
-              className="py-3 text-muted border-b border-line"
-              onClick={() => setShowMobileMenu(false)}
-            >
-              Our Story
-            </Link>
-            <Link
-              to="/blog"
-              className="py-3 text-muted border-b border-line"
-              onClick={() => setShowMobileMenu(false)}
-            >
-              Blog
-            </Link>
-
-            {isAuthenticated ? (
-              <>
-                <Link
-                  to="/orders"
-                  className="py-3 text-muted border-b border-line"
-                  onClick={() => setShowMobileMenu(false)}
-                >
-                  My Orders
-                </Link>
-                <Link
-                  to="/wishlist"
-                  className="py-3 text-muted border-b border-line"
-                  onClick={() => setShowMobileMenu(false)}
-                >
-                  Wishlist
-                </Link>
-                {/* Notifications hidden from mobile top menu */}
-                {/* <Link
-                  to="/notifications"
-                  className="py-3 text-muted border-b border-line"
-                  onClick={() => setShowMobileMenu(false)}
-                >
-                  Notifications
-                  {notificationCount > 0 && (
-                    <span className="ml-2 bg-brand text-white text-xs rounded-full px-2 py-1">
-                      {notificationCount}
-                    </span>
-                  )}
-                </Link> */}
-                {user?.role === 'admin' && (
-                  <Link
-                    to="/admin"
-                    className="py-3 text-muted border-b border-line"
-                    onClick={() => setShowMobileMenu(false)}
-                  >
-                    Admin Dashboard
-                  </Link>
-                )}
-                <button
-                  onClick={() => {
-                    logout();
-                    setShowMobileMenu(false);
-                  }}
-                  className="flex items-center py-3 text-muted"
-                >
-                  <LogOut size={18} className="mr-2" />
-                  Logout
-                </button>
-              </>
-            ) : (
-              <Link
-                to="/login"
-                className="py-3 text-muted flex items-center"
-                onClick={() => setShowMobileMenu(false)}
-              >
-                <User size={18} className="mr-2" />
-                Login / Register
-              </Link>
-            )}
-          </nav>
-        </div>
-      )}
+      {/* Mobile Menu: full-screen overlay, portalled to <body> */}
+      <MobileMenu open={showMobileMenu} onClose={closeMobileMenu} triggerRef={menuButtonRef} />
     </header>
   );
 };

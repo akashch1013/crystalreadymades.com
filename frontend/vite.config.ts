@@ -18,7 +18,7 @@ export default defineConfig(({ mode }) => {
       react(),
       VitePWA({
         registerType: 'autoUpdate',
-        injectRegister: 'auto',
+        injectRegister: false, // registered in src/main.tsx so updates apply right away
         includeAssets: ['Logo/Hero_Logo.png'],
         manifest: {
           name: 'Crystal Readymade Garments',

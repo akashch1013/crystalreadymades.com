@@ -146,6 +146,9 @@ class OrderItem(models.Model):
     price = models.DecimalField(max_digits=10, decimal_places=2)
     quantity = models.IntegerField(default=1)
     image = models.CharField(max_length=500, null=True, blank=True)
+    # Size the customer chose (one of the product's "Sizes" specification
+    # values). Empty for products that do not come in sizes.
+    size = models.CharField(max_length=20, blank=True, null=True)
 
     def __str__(self):
         return f"{self.quantity} x {self.name}"

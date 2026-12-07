@@ -297,6 +297,11 @@ const OrderDetailPage: React.FC = () => {
                     </div>
                     <div className="ml-4 flex-1">
                       <h3 className="text-sm font-medium text-text">{item.name}</h3>
+                      {item.size && (
+                        <p className="text-sm text-muted">
+                          Size: <span className="font-medium text-text">{item.size}</span>
+                        </p>
+                      )}
                       <p className="text-sm text-muted">Quantity: {item.quantity}</p>
                     </div>
                     <div className="text-sm font-medium text-text">

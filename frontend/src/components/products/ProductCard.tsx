@@ -1,11 +1,12 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { Check, Heart, ShoppingBag, Star } from 'lucide-react';
+import { Check, ChevronRight, Heart, ShoppingBag, Star } from 'lucide-react';
 import { Product } from '../../types';
 import { useCart } from '../../contexts/CartContext';
 import { useWishlist } from '../../contexts/WishlistContext';
 import { useToast } from '../../contexts/ToastContext';
 import { formatPrice } from '../../config';
+import { productSizes } from '../../utils/sizes';
 
 interface ProductCardProps {
   product: Product;
@@ -55,6 +56,9 @@ const ProductCard: React.FC<ProductCardProps> = ({ product, layout = 'grid' }) =
   const isWishlisted = isInWishlist(product.id);
   const isOutOfStock = product.quantity <= 0;
   const inCart = isInCart(product.id);
+  // A cart line needs a size for these, so the card sends shoppers to the product page to pick one
+  // (the whole card is already a link there) instead of toggling the product in and out of the cart.
+  const needsSize = productSizes(product).length > 0;
 
   const discountPct = product.salePrice
     ? Math.round(((product.price - product.salePrice) / product.price) * 100)
@@ -148,21 +152,36 @@ const ProductCard: React.FC<ProductCardProps> = ({ product, layout = 'grid' }) =
                 <span className="text-[11px] text-muted line-through sm:text-xs">{formatPrice(product.price)}</span>
               )}
             </div>
-            <button
-              type="button"
-              onClick={handleAddToCart}
-              disabled={isOutOfStock && !inCart}
-              className={`shrink-0 rounded-full border p-1.5 transition-colors disabled:cursor-not-allowed disabled:opacity-40 sm:p-2 ${
-                inCart
-                  ? 'border-brand bg-brand text-white hover:border-brand-strong hover:bg-brand-strong'
-                  : 'border-line bg-surface text-text hover:border-brand hover:bg-brand hover:text-white'
-              }`}
-              aria-pressed={inCart}
-              aria-label={inCart ? 'Remove from cart' : 'Add to cart'}
-              title={inCart ? 'In cart (tap to remove)' : 'Add to cart'}
-            >
-              {inCart ? <Check size={16} strokeWidth={2.5} /> : <ShoppingBag size={16} />}
-            </button>
+            {needsSize && !isOutOfStock ? (
+              <span
+                className={`inline-flex shrink-0 items-center gap-0.5 whitespace-nowrap rounded-full border py-1 pl-2 pr-1.5 text-[11px] font-medium leading-4 transition-colors sm:py-1.5 sm:pl-2.5 sm:pr-2 sm:text-xs ${
+                  inCart
+                    ? 'border-brand/40 bg-brand/10 text-brand-strong group-hover:border-brand group-hover:bg-brand group-hover:text-white'
+                    : 'border-line bg-surface text-text group-hover:border-brand group-hover:text-brand'
+                }`}
+                title={inCart ? 'In cart. Choose another size' : 'Choose a size on the product page'}
+              >
+                {inCart && <Check size={12} strokeWidth={2.5} aria-hidden="true" />}
+                Choose size
+                <ChevronRight size={12} aria-hidden="true" />
+              </span>
+            ) : (
+              <button
+                type="button"
+                onClick={handleAddToCart}
+                disabled={isOutOfStock && !inCart}
+                className={`shrink-0 rounded-full border p-1.5 transition-colors disabled:cursor-not-allowed disabled:opacity-40 sm:p-2 ${
+                  inCart
+                    ? 'border-brand bg-brand text-white hover:border-brand-strong hover:bg-brand-strong'
+                    : 'border-line bg-surface text-text hover:border-brand hover:bg-brand hover:text-white'
+                }`}
+                aria-pressed={inCart}
+                aria-label={inCart ? 'Remove from cart' : 'Add to cart'}
+                title={inCart ? 'In cart (tap to remove)' : 'Add to cart'}
+              >
+                {inCart ? <Check size={16} strokeWidth={2.5} /> : <ShoppingBag size={16} />}
+              </button>
+            )}
           </div>
         </div>
       </Link>
@@ -251,6 +270,13 @@ const ProductCard: React.FC<ProductCardProps> = ({ product, layout = 'grid' }) =
           {/* Add to cart / Stock status */}
           {isOutOfStock && !inCart ? (
             <p className="text-sm font-semibold text-red-700 mb-3">Currently unavailable.</p>
+          ) : needsSize ? (
+            // Part of the card's link: opens the product page, where the size is chosen.
+            <span className={`btn w-full sm:w-auto ${inCart ? 'btn-secondary' : 'btn-primary'}`}>
+              {inCart && <Check size={18} className="mr-2" aria-hidden="true" />}
+              {inCart ? 'In cart · Choose another size' : 'Choose size'}
+              <ChevronRight size={18} className="ml-1" aria-hidden="true" />
+            </span>
           ) : (
             <button
               type="button"

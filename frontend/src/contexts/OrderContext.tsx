@@ -3,7 +3,7 @@ import axios from 'axios';
 import { Order, OrderStatus } from '../types';
 import { getOrders } from '../data/mockData';
 import { useAuth } from './AuthContext';
-import { useCart } from './CartContext';
+import { orderLines, useCart } from './CartContext';
 import { useNotifications } from './NotificationContext';
 import { API_BASE, apiErrorMessage } from '../config';
 
@@ -53,7 +53,8 @@ const normalizeOrder = (order: any): Order => ({
   items: (order.items ?? []).map((item: any) => ({
     ...item,
     price: Number(item.price ?? 0),
-    quantity: Number(item.quantity ?? 1)
+    quantity: Number(item.quantity ?? 1),
+    size: typeof item.size === 'string' && item.size ? item.size : null,
   })),
   status: order.status ?? 'pending',
   shippingAddress: order.shippingAddressSnapshot ?? order.shipping_address_snapshot ?? order.shippingAddress ?? null,
@@ -134,10 +135,8 @@ export const OrderProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       const body: Record<string, unknown> = {
         payment_method: paymentMethod,
         address_id: addressId,
-        items: items.map(item => {
-          const id = Number(item.productId);
-          return { product_id: Number.isFinite(id) ? id : item.productId, quantity: item.quantity };
-        }),
+        // product_id, quantity and (for products that come in sizes) the chosen size.
+        items: orderLines(items),
       };
       if (couponCode) body.coupon_code = couponCode;
 

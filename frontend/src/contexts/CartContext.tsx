@@ -4,6 +4,7 @@ import { CartItem, Product } from '../types';
 import { defaultCart } from '../data/mockData';
 import { useProducts } from './ProductContext';
 import { API_BASE, apiErrorMessage } from '../config';
+import { sameSize } from '../utils/sizes';
 
 /** Totals for the current cart as calculated by the server (`POST /api/orders/quote`). */
 export interface CartQuote {
@@ -24,12 +25,16 @@ export type QuoteStatus = 'idle' | 'loading' | 'ready' | 'error';
 
 interface CartContextValue {
   items: CartItem[];
-  addItem: (product: Product, quantity: number) => void;
+  /**
+   * Adds to the line for this product and size (a cart line is product + size), or starts one.
+   * Pass a size for products that come in sizes; the server rejects a line without one.
+   */
+  addItem: (product: Product, quantity: number, size?: string) => void;
   updateQuantity: (itemId: string, quantity: number) => void;
   removeItem: (itemId: string) => void;
-  /** True when any cart line belongs to this product. */
-  isInCart: (productId: string | number) => boolean;
-  /** Removes every cart line for this product. */
+  /** True when a cart line belongs to this product (in this size, when a size is given). */
+  isInCart: (productId: string | number, size?: string) => boolean;
+  /** Removes every cart line for this product, whatever the size. */
   removeProduct: (productId: string | number) => void;
   clearCart: () => void;
   itemCount: number;
@@ -93,6 +98,32 @@ function loadCartFromStorage() {
   return null;
 }
 
+/**
+ * Items from a saved cart. Carts saved before sizes existed have no `size`; they load as
+ * lines without one (the cart asks the shopper to pick a size for products that need one).
+ */
+function savedItems(saved: unknown): CartItem[] {
+  const raw = (saved as { items?: unknown } | null)?.items;
+  if (!Array.isArray(raw)) return [];
+  return raw
+    .filter((item): item is Record<string, any> =>
+      typeof item === 'object' && item !== null && item.productId !== undefined && item.productId !== null)
+    .map((item, index) => {
+      const { size, ...rest } = item;
+      const cleanSize = typeof size === 'string' && size.trim() ? size.trim() : undefined;
+      return {
+        ...rest,
+        id: typeof item.id === 'string' && item.id ? item.id : `cart-item-saved-${index}`,
+        quantity: Math.max(1, Number(item.quantity) || 1),
+        ...(cleanSize ? { size: cleanSize } : {}),
+      } as CartItem;
+    });
+}
+
+const newLineId = () => `cart-item-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+
+const sameProduct = (a: string | number, b: string | number) => String(a) === String(b);
+
 const toMoney = (value: unknown): number => {
   const n = Number(value ?? 0);
   return Number.isFinite(n) ? n : 0;
@@ -113,13 +144,18 @@ function normalizeQuote(data: unknown): CartQuote {
   };
 }
 
-type QuoteLine = { product_id: number | string; quantity: number };
+type QuoteLine = { product_id: number | string; quantity: number; size?: string };
 
-const quoteLines = (items: CartItem[]): QuoteLine[] =>
+/** Lines as the server expects them (quote and order creation take the same shape). */
+export const orderLines = (items: CartItem[]): QuoteLine[] =>
   items.map(item => {
     const id = Number(item.productId);
-    return { product_id: Number.isFinite(id) ? id : item.productId, quantity: item.quantity };
+    const line: QuoteLine = { product_id: Number.isFinite(id) ? id : item.productId, quantity: item.quantity };
+    if (item.size) line.size = item.size;
+    return line;
   });
+
+const quoteLines = orderLines;
 
 /** Identifies a cart state; a quote is only "ready" when its key matches the current one. */
 const quoteKeyFor = (items: CartItem[], coupon: string | null) =>
@@ -139,10 +175,7 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const { products } = useProducts();
   // Lazy initializers read localStorage BEFORE the first render,
   // so there is no race condition with the save effect.
-  const [items, setItems] = useState<CartItem[]>(() => {
-    const saved = loadCartFromStorage();
-    return saved?.items || [];
-  });
+  const [items, setItems] = useState<CartItem[]>(() => savedItems(loadCartFromStorage()));
   const [couponCode, setCouponCode] = useState<string | null>(() => {
     const saved = loadCartFromStorage();
     return typeof saved?.couponCode === 'string' && saved.couponCode ? saved.couponCode : null;
@@ -213,58 +246,78 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
   useEffect(() => {
     if (products.length === 0 || items.length === 0) return;
 
-    setItems(prevItems =>
-      prevItems
+    setItems(prevItems => {
+      // Stock is per product, so the sizes of one product share it (first lines first).
+      const used = new Map<string, number>();
+      return prevItems
         .map(item => {
-          const product = products.find(p => p.id === item.productId);
+          const product = products.find(p => sameProduct(p.id, item.productId));
           if (!product) return item;
 
           const availableQuantity = Math.max(0, product.quantity ?? product.stock ?? 0);
+          const key = String(item.productId);
+          const left = Math.max(0, availableQuantity - (used.get(key) ?? 0));
+          const quantity = Math.min(item.quantity, left);
+          used.set(key, (used.get(key) ?? 0) + quantity);
           return {
             ...item,
+            slug: item.slug ?? product.slug,
             price: product.price,
             salePrice: product.salePrice,
             availableQuantity,
-            quantity: Math.min(item.quantity, availableQuantity),
+            quantity,
           };
         })
-        .filter(item => item.quantity > 0)
-    );
+        .filter(item => item.quantity > 0);
+    });
   }, [products]);
 
-  const addItem = (product: Product, quantity: number) => {
+  /** How many of this product the other lines (other sizes) already hold. */
+  const heldByOtherLines = (lines: CartItem[], productId: string | number, exceptId?: string) =>
+    lines
+      .filter(item => sameProduct(item.productId, productId) && item.id !== exceptId)
+      .reduce((sum, item) => sum + item.quantity, 0);
+
+  const addItem = (product: Product, quantity: number, size?: string) => {
     const availableQuantity = Math.max(0, product.quantity ?? product.stock ?? 0);
     if (availableQuantity <= 0) return;
     const requestedQuantity = Math.max(1, quantity);
+    const lineSize = size?.trim() || undefined;
 
     setItems(prevItems => {
       const existingItemIndex = prevItems.findIndex(
-        item => String(item.productId) === String(product.id)
+        item => sameProduct(item.productId, product.id) && sameSize(item.size, lineSize)
       );
       if (existingItemIndex >= 0) {
         const updatedItems = [...prevItems];
-        const currentQuantity = updatedItems[existingItemIndex].quantity;
+        const existing = updatedItems[existingItemIndex];
+        const limit = Math.max(0, availableQuantity - heldByOtherLines(prevItems, product.id, existing.id));
         updatedItems[existingItemIndex] = {
-          ...updatedItems[existingItemIndex],
+          ...existing,
+          slug: existing.slug ?? product.slug,
           price: product.price,
           salePrice: product.salePrice,
           availableQuantity,
-          quantity: Math.min(currentQuantity + requestedQuantity, availableQuantity)
+          quantity: Math.max(existing.quantity, Math.min(existing.quantity + requestedQuantity, limit)),
         };
         return updatedItems;
       } else {
-        const cartQuantity = Math.min(requestedQuantity, availableQuantity);
+        const limit = availableQuantity - heldByOtherLines(prevItems, product.id);
+        const cartQuantity = Math.min(requestedQuantity, limit);
+        if (cartQuantity <= 0) return prevItems;
         return [
           ...prevItems,
           {
-            id: `cart-item-${Date.now()}`,
+            id: newLineId(),
             productId: product.id,
             name: product.name,
+            slug: product.slug,
             price: product.price,
             salePrice: product.salePrice,
             image: product.images?.[0] ?? 'https://via.placeholder.com/300',
             quantity: cartQuantity,
-            availableQuantity
+            availableQuantity,
+            ...(lineSize ? { size: lineSize } : {}),
           }
         ];
       }
@@ -277,11 +330,13 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
       return;
     }
     setItems(prevItems =>
-      prevItems.map(item =>
-        item.id === itemId
-          ? { ...item, quantity: Math.min(quantity, item.availableQuantity ?? quantity) }
-          : item
-      )
+      prevItems.map(item => {
+        if (item.id !== itemId) return item;
+        if (typeof item.availableQuantity !== 'number') return { ...item, quantity };
+        // Every size of a product draws on the same stock.
+        const limit = Math.max(1, item.availableQuantity - heldByOtherLines(prevItems, item.productId, item.id));
+        return { ...item, quantity: Math.min(quantity, limit) };
+      })
     );
   };
 
@@ -289,9 +344,8 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
     setItems(prevItems => prevItems.filter(item => item.id !== itemId));
   };
 
-  const sameProduct = (a: string | number, b: string | number) => String(a) === String(b);
-
-  const isInCart = (productId: string | number) => items.some(item => sameProduct(item.productId, productId));
+  const isInCart = (productId: string | number, size?: string) =>
+    items.some(item => sameProduct(item.productId, productId) && (size === undefined || sameSize(item.size, size)));
 
   const removeProduct = (productId: string | number) => {
     setItems(prevItems => prevItems.filter(item => !sameProduct(item.productId, productId)));

@@ -524,6 +524,36 @@ const OrderDetails: React.FC = () => {
         description={`Current status: ${order.status.replace(/_/g, " ")}`}
       />
       <OrderStatusUpdateForm orderId={order.id} currentStatus={order.status} onUpdate={updateOrderStatus} />
+
+      <h3 className="mt-6 mb-3 text-sm font-semibold text-text">
+        Items ({order.items.length})
+      </h3>
+      <ul className="divide-y divide-line overflow-hidden rounded-xl border border-line">
+        {order.items.map(item => (
+          <li key={item.id} className="flex items-center gap-3 px-3 py-3">
+            {item.image ? (
+              <img src={item.image} alt="" className="h-12 w-12 shrink-0 rounded-lg border border-line object-cover" />
+            ) : (
+              <span className="h-12 w-12 shrink-0 rounded-lg border border-line bg-surface-muted" aria-hidden="true" />
+            )}
+            <div className="min-w-0 flex-1">
+              <p className="truncate text-sm font-medium text-text">{item.name}</p>
+              <p className="text-xs text-muted">
+                {item.size ? (
+                  <>
+                    Size <span className="font-semibold text-text">{item.size}</span> ·{" "}
+                  </>
+                ) : null}
+                Qty {item.quantity} × {formatPrice(item.price)}
+              </p>
+            </div>
+            <span className="shrink-0 text-sm font-semibold text-text">{formatPrice(item.price * item.quantity)}</span>
+          </li>
+        ))}
+        {order.items.length === 0 && (
+          <li className="px-3 py-4 text-center text-sm text-muted">No items recorded.</li>
+        )}
+      </ul>
     </div>
   );
 };

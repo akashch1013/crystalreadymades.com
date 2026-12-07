@@ -93,9 +93,17 @@ const OrdersPage: React.FC = () => {
                       <div key={item.id} className="flex-shrink-0 w-16 h-16 relative">
                         <img
                           src={item.image}
-                          alt={item.name}
+                          alt={item.size ? `${item.name}, size ${item.size}` : item.name}
                           className="w-full h-full object-cover rounded-xl border border-line"
                         />
+                        {item.size && (
+                          <span
+                            className="absolute inset-x-0 bottom-0 truncate rounded-b-xl bg-text/75 px-1 py-0.5 text-center text-[10px] font-medium leading-tight text-white"
+                            aria-hidden="true"
+                          >
+                            {item.size}
+                          </span>
+                        )}
                         {item.quantity > 1 && (
                           <span className="absolute -top-2 -right-2 bg-text text-white text-xs rounded-full w-5 h-5 flex items-center justify-center">
                             {item.quantity}

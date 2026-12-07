@@ -29,6 +29,7 @@ import { useWishlist } from '../contexts/WishlistContext';
 import { useToast } from '../contexts/ToastContext';
 import { Product, Review } from '../types';
 import { formatPrice, API_BASE, STORE } from '../config';
+import { sameSize, specText, splitList } from '../utils/sizes';
 
 type DetailProduct = Product & { ratingAverage: number; inStock?: boolean };
 
@@ -46,16 +47,6 @@ const normalizeDetail = (raw: any): DetailProduct => {
   };
 };
 
-/** "2-3Y, 3-4Y" → ["2-3Y", "3-4Y"] */
-const splitList = (value?: string) =>
-  (value || '')
-    .split(/[,|]/)
-    .map((part) => part.trim())
-    .filter(Boolean);
-
-const specText = (value: unknown) =>
-  typeof value === 'object' && value !== null ? Object.values(value).join(', ') : String(value ?? '');
-
 /** Spec rows shown as chips near the price instead of in the details table. */
 const CHIP_SPECS = ['sizes', 'colours', 'colors'];
 
@@ -64,7 +55,7 @@ const LOW_STOCK = 5;
 const ProductDetailPage: React.FC = () => {
   const { slug } = useParams<{ slug: string }>();
   const { products } = useProducts();
-  const { addItem, isInCart } = useCart();
+  const { addItem, isInCart, items: cartItems } = useCart();
   const { addItem: addToWishlist, removeItem: removeFromWishlist, isInWishlist } = useWishlist();
   const { success, info, error: showError } = useToast();
 
@@ -72,8 +63,12 @@ const ProductDetailPage: React.FC = () => {
   const [loading, setLoading] = useState(true);
   const [notFound, setNotFound] = useState(false);
   const [quantity, setQuantity] = useState(1);
+  const [selectedSize, setSelectedSize] = useState<string | null>(null);
+  const [sizeError, setSizeError] = useState(false);
   const [atPageEnd, setAtPageEnd] = useState(false);
   const pageEndRef = useRef<HTMLDivElement>(null);
+  const sizePickerRef = useRef<HTMLDivElement>(null);
+  const sizeChipRefs = useRef<(HTMLButtonElement | null)[]>([]);
 
   useEffect(() => {
     if (!slug) return;
@@ -81,6 +76,8 @@ const ProductDetailPage: React.FC = () => {
     setLoading(true);
     setNotFound(false);
     setQuantity(1);
+    setSelectedSize(null);
+    setSizeError(false);
 
     const fetchProduct = async () => {
       try {
@@ -149,7 +146,6 @@ const ProductDetailPage: React.FC = () => {
   // ── Derived values ──────────────────────────────────────────────
   const available = Math.max(0, product.quantity || 0);
   const inStock = product.inStock !== false && available > 0;
-  const inCart = isInCart(product.id);
   const isWishlisted = isInWishlist(product.id);
 
   const onSale = product.salePrice !== undefined && product.salePrice > 0 && product.salePrice < product.price;
@@ -166,6 +162,13 @@ const ProductDetailPage: React.FC = () => {
   const specValue = (name: string) =>
     specText(specEntries.find(([key]) => key.toLowerCase() === name)?.[1] ?? '');
   const sizes = splitList(specValue('sizes'));
+  const hasSizes = sizes.length > 0;
+  // A cart line is product + size, so "in cart" means this size is in the cart.
+  const inCart = hasSizes ? selectedSize !== null && isInCart(product.id, selectedSize) : isInCart(product.id);
+  const cartLines = cartItems.filter((item) => String(item.productId) === String(product.id));
+  const sizesInCart = hasSizes ? sizes.filter((size) => cartLines.some((item) => sameSize(item.size, size))) : [];
+  // Every size draws on the same stock.
+  const canStillAdd = Math.max(0, available - cartLines.reduce((sum, item) => sum + item.quantity, 0));
   const colours = splitList(specValue('colours') || specValue('colors'));
   const detailRows: [string, string][] = [
     ...(product.brand ? [['Brand', product.brand] as [string, string]] : []),
@@ -196,14 +199,49 @@ const ProductDetailPage: React.FC = () => {
     setQuantity(Math.max(1, Math.min(available || 1, Math.floor(value))));
   };
 
+  const selectSize = (size: string) => {
+    setSelectedSize(size);
+    setSizeError(false);
+  };
+
+  const showSizeError = () => {
+    setSizeError(true);
+    const picker = sizePickerRef.current;
+    if (!picker) return;
+    picker.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    sizeChipRefs.current[0]?.focus({ preventScroll: true });
+  };
+
+  // Radio-group keyboard support: arrows move and select, like native radio buttons.
+  const handleSizeKeyDown = (event: React.KeyboardEvent<HTMLButtonElement>, index: number) => {
+    const last = sizes.length - 1;
+    let next: number | null = null;
+    if (event.key === 'ArrowRight' || event.key === 'ArrowDown') next = index === last ? 0 : index + 1;
+    else if (event.key === 'ArrowLeft' || event.key === 'ArrowUp') next = index === 0 ? last : index - 1;
+    else if (event.key === 'Home') next = 0;
+    else if (event.key === 'End') next = last;
+    if (next === null) return;
+    event.preventDefault();
+    sizeChipRefs.current[next]?.focus();
+    selectSize(sizes[next]);
+  };
+
   const handleAddToCart = () => {
-    if (quantity > available) {
-      showError(`${product.name} has only ${available} available`);
+    if (hasSizes && !selectedSize) {
+      showSizeError();
       return;
     }
-    // addItem merges into the existing line for this product, so this never creates a duplicate.
-    addItem(product, quantity);
-    success('Added to cart');
+    if (quantity > canStillAdd) {
+      showError(
+        canStillAdd > 0
+          ? `Only ${canStillAdd} more of ${product.name} can be added`
+          : `${product.name} has only ${available} available`,
+      );
+      return;
+    }
+    // addItem merges into the existing line for this product and size, so this never creates a duplicate.
+    addItem(product, quantity, selectedSize ?? undefined);
+    success(selectedSize ? `Added to cart (size ${selectedSize})` : 'Added to cart');
   };
 
   const handleWishlistToggle = () => {
@@ -302,7 +340,7 @@ const ProductDetailPage: React.FC = () => {
       : 'Returns within 7 days of delivery. Items must be unworn and unwashed, with tags and packaging intact.';
 
   const trustItems = [
-    { icon: <Truck size={18} />, title: 'Ships in 2–3 days', note: 'Across India' },
+    { icon: <Truck size={18} />, title: 'Delivery in 7–10 days', note: 'Across India' },
     { icon: <Banknote size={18} />, title: 'Cash on delivery', note: 'Or pay online' },
     { icon: <Store size={18} />, title: 'Visit our store', note: 'Gulmandi', href: STORE.mapsUrl },
   ];
@@ -405,22 +443,61 @@ const ProductDetailPage: React.FC = () => {
               </div>
             </div>
 
-            {/* Sizes / colours (information only: the cart does not record a size) */}
+            {/* Size picker (the chosen size goes on the cart line and the order) / colours */}
             {(sizes.length > 0 || colours.length > 0) && (
               <div className="mt-5 space-y-4">
                 {sizes.length > 0 && (
-                  <div>
-                    <h2 className="label mb-2">Available sizes</h2>
-                    <ul className="flex flex-wrap gap-2">
-                      {sizes.map((size) => (
-                        <li
-                          key={size}
-                          className="rounded-full border border-line bg-surface px-3 py-1.5 text-sm text-text"
-                        >
-                          {size}
-                        </li>
-                      ))}
-                    </ul>
+                  <div ref={sizePickerRef} className="scroll-mt-32">
+                    <h2 id="size-label" className="label mb-2">
+                      Size
+                      {selectedSize && <span className="font-normal text-muted">: {selectedSize}</span>}
+                    </h2>
+                    <div
+                      role="radiogroup"
+                      aria-labelledby="size-label"
+                      aria-describedby={sizeError ? 'size-error' : undefined}
+                      aria-invalid={sizeError || undefined}
+                      className="flex flex-wrap gap-2"
+                    >
+                      {sizes.map((size, index) => {
+                        const checked = selectedSize === size;
+                        // Roving tab stop: the chosen chip, or the first one before a choice.
+                        const tabStop = selectedSize ? checked : index === 0;
+                        return (
+                          <button
+                            key={size}
+                            ref={(el) => {
+                              sizeChipRefs.current[index] = el;
+                            }}
+                            type="button"
+                            role="radio"
+                            aria-checked={checked}
+                            tabIndex={tabStop ? 0 : -1}
+                            onClick={() => selectSize(size)}
+                            onKeyDown={(event) => handleSizeKeyDown(event, index)}
+                            className={`min-h-[2.5rem] min-w-[3rem] rounded-full border px-4 py-2 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/60 focus-visible:ring-offset-2 ${
+                              checked
+                                ? 'border-brand bg-brand text-white shadow-sm'
+                                : sizeError
+                                  ? 'border-red-300 bg-surface text-text hover:border-brand hover:text-brand'
+                                  : 'border-line bg-surface text-text hover:border-brand/60 hover:text-brand'
+                            }`}
+                          >
+                            {size}
+                          </button>
+                        );
+                      })}
+                    </div>
+                    {sizeError && (
+                      <p id="size-error" role="alert" className="mt-2 text-sm font-medium text-red-600">
+                        Please choose a size
+                      </p>
+                    )}
+                    {sizesInCart.length > 0 && (
+                      <p className="mt-2 text-xs text-muted">
+                        In your cart: <span className="font-medium text-text">{sizesInCart.join(', ')}</span>
+                      </p>
+                    )}
                     <p className="mt-2 text-xs text-muted">
                       Not sure which size?{' '}
                       <a
@@ -630,13 +707,19 @@ const ProductDetailPage: React.FC = () => {
         <div className="container mx-auto flex items-center gap-2.5 py-2.5">
           <div className="min-w-0 shrink-0">
             <p className="text-base font-semibold leading-tight text-text">{formatPrice(currentPrice)}</p>
-            {onSale ? (
+            {inStock && selectedSize ? (
+              <p className="text-xs leading-tight text-muted">
+                Size <span className="font-medium text-text">{selectedSize}</span>
+              </p>
+            ) : onSale ? (
               <p className="text-xs leading-tight text-muted">
                 <span className="line-through">{formatPrice(product.price)}</span>{' '}
                 <span className="font-medium text-brand-strong">{discountPct}% off</span>
               </p>
             ) : (
-              <p className="text-xs leading-tight text-muted">{inStock ? 'In stock' : 'Unavailable'}</p>
+              <p className="text-xs leading-tight text-muted">
+                {!inStock ? 'Unavailable' : hasSizes ? 'Pick a size' : 'In stock'}
+              </p>
             )}
           </div>
           <button

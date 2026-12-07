@@ -181,6 +181,93 @@ class OrderCreateTests(OrderTestBase):
         self.assertEqual(resp.status_code, 404)
 
 
+class OrderSizeTests(OrderTestBase):
+    """A line is product + size; sizes come from the "Sizes" specification."""
+
+    @classmethod
+    def setUpTestData(cls):
+        super().setUpTestData()
+        cls.shirt.specifications = {'Fabric': 'Cotton', 'Sizes': '2-3Y, 3-4Y, 5-6Y'}
+        cls.shirt.save(update_fields=['specifications'])
+
+    def test_size_is_saved_on_the_order_item_and_returned(self):
+        resp = self.create_order([{'product_id': self.shirt.id, 'quantity': 2, 'size': '3-4Y'}],
+                                 payment_method='cod')
+        self.assertEqual(resp.status_code, 201, resp.content)
+        items = resp.json()['items']
+        self.assertEqual([(i['size'], i['quantity']) for i in items], [('3-4Y', 2)])
+        self.assertEqual(Order.objects.get().items.get().size, '3-4Y')
+        listed = self.client.get('/api/orders').json()
+        self.assertEqual(listed[0]['items'][0]['size'], '3-4Y')
+
+    def test_size_is_matched_case_insensitively_and_stored_as_listed(self):
+        Product.objects.filter(id=self.jeans.id).update(specifications={'sizes': ['S', 'M', 'L']})
+        resp = self.create_order([{'product_id': self.jeans.id, 'quantity': 1, 'size': ' m '}])
+        self.assertEqual(resp.status_code, 201, resp.content)
+        self.assertEqual(resp.json()['items'][0]['size'], 'M')
+
+    def test_two_sizes_are_two_lines_and_share_the_stock(self):
+        resp = self.create_order([
+            {'product_id': self.shirt.id, 'quantity': 1, 'size': '2-3Y'},
+            {'product_id': self.shirt.id, 'quantity': 2, 'size': '5-6Y'},
+            {'product_id': self.shirt.id, 'quantity': 1, 'size': '2-3Y'},
+        ], payment_method='cod')
+        self.assertEqual(resp.status_code, 201, resp.content)
+        lines = sorted((i['size'], i['quantity']) for i in resp.json()['items'])
+        self.assertEqual(lines, [('2-3Y', 2), ('5-6Y', 2)])
+        self.shirt.refresh_from_db()
+        self.assertEqual(self.shirt.quantity, 1)
+
+    def test_stock_is_checked_across_sizes(self):
+        resp = self.create_order([
+            {'product_id': self.shirt.id, 'quantity': 3, 'size': '2-3Y'},
+            {'product_id': self.shirt.id, 'quantity': 3, 'size': '3-4Y'},
+        ], payment_method='cod')
+        self.assertEqual(resp.status_code, 400)
+        self.assertIn('Insufficient stock', resp.json()['detail'])
+        self.assertFalse(Order.objects.exists())
+
+    def test_unknown_size_is_400(self):
+        resp = self.create_order([{'product_id': self.shirt.id, 'quantity': 1, 'size': 'XXL'}])
+        self.assertEqual(resp.status_code, 400)
+        self.assertIn("Size 'XXL' is not available for 'Shirt'", resp.json()['detail'])
+        self.assertFalse(Order.objects.exists())
+
+    def test_bad_size_values_are_400(self):
+        for size in [['M'], {'v': 'M'}, True, 'x' * 21]:
+            with self.subTest(size=size):
+                resp = self.create_order([{'product_id': self.shirt.id, 'quantity': 1, 'size': size}])
+                self.assertEqual(resp.status_code, 400, resp.content)
+        self.assertFalse(Order.objects.exists())
+
+    def test_missing_size_is_400_when_the_product_has_sizes(self):
+        for item in [{'product_id': self.shirt.id, 'quantity': 1},
+                     {'product_id': self.shirt.id, 'quantity': 1, 'size': ''},
+                     {'product_id': self.shirt.id, 'quantity': 1, 'size': None}]:
+            with self.subTest(item=item):
+                resp = self.create_order([item])
+                self.assertEqual(resp.status_code, 400)
+                self.assertEqual(resp.json()['detail'], "Please choose a size for 'Shirt'")
+        self.assertFalse(Order.objects.exists())
+
+    def test_product_without_sizes_needs_no_size_and_ignores_one(self):
+        resp = self.create_order([
+            {'product_id': self.jeans.id, 'quantity': 1},
+            {'product_id': self.jeans.id, 'quantity': 1, 'size': 'M'},
+        ])
+        self.assertEqual(resp.status_code, 201, resp.content)
+        items = resp.json()['items']
+        self.assertEqual([(i['size'], i['quantity']) for i in items], [(None, 2)])
+
+    def test_quote_validates_sizes_like_order_creation(self):
+        quote = lambda items: APIClient().post('/api/orders/quote', {'items': items}, format='json')
+        ok = quote([{'product_id': self.shirt.id, 'quantity': 1, 'size': '2-3Y'}])
+        self.assertEqual(ok.status_code, 200, ok.content)
+        self.assertEqual(ok.json()['items'][0]['size'], '2-3Y')
+        self.assertEqual(quote([{'product_id': self.shirt.id, 'quantity': 1, 'size': 'XL'}]).status_code, 400)
+        self.assertEqual(quote([{'product_id': self.shirt.id, 'quantity': 1}]).status_code, 400)
+
+
 class CouponQuoteTests(OrderTestBase):
     def quote(self, items, coupon=None, key='coupon_code'):
         body = {'items': items}

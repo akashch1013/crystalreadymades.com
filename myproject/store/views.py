@@ -592,7 +592,7 @@ def _address_snapshot(address):
 class OrderQuoteView(APIView):
     """POST /api/orders/quote: price a cart (and optional coupon) on the server.
 
-    Body: {"items": [{"product_id": 1, "quantity": 2}], "coupon_code": "CRYSTAL10"}
+    Body: {"items": [{"product_id": 1, "quantity": 2, "size": "M"}], "coupon_code": "CRYSTAL10"}
     Uses the same pricing helper as order creation, so the quoted total is
     exactly what the order will be created with (and what Razorpay charges).
     Read-only, so anonymous callers are allowed.
@@ -645,8 +645,10 @@ class OrderListCreateView(APIView):
         # client sends for subtotal/tax/total/discount/payment_status is ignored.
         try:
             with transaction.atomic():
-                # Locks the product rows; lines are merged by product id so a
-                # product listed twice is stock-checked on its combined quantity.
+                # Locks the product rows; lines are merged by product and size,
+                # and stock is checked on each product's combined quantity
+                # across all its sizes. Sizes are validated against the
+                # product's "Sizes" specification (see pricing.py).
                 quote = price_order(data.get('items'), coupon_code, lock=True)
 
                 order = Order.objects.create(
@@ -666,11 +668,12 @@ class OrderListCreateView(APIView):
                     shipping_address_snapshot=_address_snapshot(address),
                 )
 
-                for product, ordered_qty, unit_price in quote.lines:
+                for product, ordered_qty, unit_price, size in quote.lines:
                     OrderItem.objects.create(
                         order=order,
                         product=product,
                         name=product.name,
+                        size=size,
                         price=unit_price,
                         quantity=ordered_qty,
                         image=product.images[0] if product.images else '',

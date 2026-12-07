@@ -5,13 +5,16 @@ import { CartItem as CartItemType } from '../../types';
 import { useCart } from '../../contexts/CartContext';
 import { useToast } from '../../contexts/ToastContext';
 import { formatPrice } from '../../config';
+import { useProducts } from '../../contexts/ProductContext';
+import { productSizes } from '../../utils/sizes';
 
 interface CartItemProps {
   item: CartItemType;
 }
 
 const CartItem: React.FC<CartItemProps> = ({ item }) => {
-  const { updateQuantity, removeItem } = useCart();
+  const { items, updateQuantity, removeItem } = useCart();
+  const { products } = useProducts();
   const { info } = useToast();
   
   const handleQuantityChange = (newQuantity: number) => {
@@ -20,18 +23,26 @@ const CartItem: React.FC<CartItemProps> = ({ item }) => {
   
   const handleRemove = () => {
     removeItem(item.id);
-    info(`${item.name} removed from cart`);
+    info(`${item.name}${item.size ? ` (${item.size})` : ''} removed from cart`);
   };
   
   // Calculate the price (use sale price if available)
   const price = item.salePrice || item.price;
   const totalPrice = price * item.quantity;
-  const maxQuantity = item.availableQuantity;
+  // Stock is per product, so other sizes of this product in the cart use up part of it.
+  const heldByOtherSizes = items
+    .filter(other => other.id !== item.id && String(other.productId) === String(item.productId))
+    .reduce((sum, other) => sum + other.quantity, 0);
+  const maxQuantity =
+    typeof item.availableQuantity === 'number' ? Math.max(0, item.availableQuantity - heldByOtherSizes) : undefined;
   const hasStockLimit = typeof maxQuantity === 'number';
   const reachedStockLimit = hasStockLimit && item.quantity >= maxQuantity;
   
-  // Generate the product slug from the name
-  const productSlug = item.name.toLowerCase().replace(/\s+/g, '-');
+  const product = products.find(p => String(p.id) === String(item.productId));
+  // Older lines have no slug; fall back to the catalogue, then to a guess from the name.
+  const productSlug = item.slug || product?.slug || item.name.toLowerCase().replace(/\s+/g, '-');
+  // Carts saved before sizes existed can hold a sized product without a size; checkout needs one.
+  const needsSize = !item.size && productSizes(product).length > 0;
 
   return (
     <div className="flex flex-col sm:flex-row py-5 sm:py-6 border-b border-line gap-4 sm:gap-0">
@@ -55,11 +66,25 @@ const CartItem: React.FC<CartItemProps> = ({ item }) => {
                 onClick={handleRemove}
                 type="button"
                 className="text-muted hover:text-red-500 sm:hidden flex-shrink-0 mt-1"
-                aria-label="Remove item"
+                aria-label={`Remove ${item.name}${item.size ? `, size ${item.size}` : ''}`}
               >
                 <X size={18} />
               </button>
             </div>
+            {item.size && (
+              <p className="mt-1 text-sm text-muted">
+                Size: <span className="font-medium text-text">{item.size}</span>
+              </p>
+            )}
+            {needsSize && (
+              <p className="mt-1 text-sm text-red-600">
+                No size chosen. Remove this item and{' '}
+                <Link to={`/product/${productSlug}`} className="font-medium underline hover:text-red-700">
+                  add it again in your size
+                </Link>
+                .
+              </p>
+            )}
             {/* Using hidden on mobile for price row inside details instead we show it at bottom */}
           </div>
           
@@ -111,6 +136,7 @@ const CartItem: React.FC<CartItemProps> = ({ item }) => {
           onClick={handleRemove}
           type="button"
           className="text-muted hover:text-text"
+          aria-label={`Remove ${item.name}${item.size ? `, size ${item.size}` : ''}`}
         >
           <X size={20} />
         </button>

@@ -41,6 +41,12 @@ const OrderReview: React.FC = () => {
                   {item.name}
                 </h4>
                 <p className="mt-1 text-xs text-muted">
+                  {item.size && (
+                    <>
+                      Size <span className="font-medium text-text">{item.size}</span>
+                      {' · '}
+                    </>
+                  )}
                   Qty {item.quantity}
                   {typeof item.availableQuantity === 'number' && (
                     <span> - {item.availableQuantity} available</span>

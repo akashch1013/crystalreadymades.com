@@ -57,7 +57,7 @@ class ProductAdmin(admin.ModelAdmin):
 class OrderItemInline(admin.TabularInline):
     model = OrderItem
     extra = 0
-    readonly_fields = ('product', 'name', 'price', 'quantity', 'image')
+    readonly_fields = ('product', 'name', 'size', 'price', 'quantity', 'image')
 
 @admin.register(Order)
 class OrderAdmin(admin.ModelAdmin):

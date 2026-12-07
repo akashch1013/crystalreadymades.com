@@ -220,7 +220,7 @@ class ProductSerializer(serializers.ModelSerializer):
 class OrderItemSerializer(serializers.ModelSerializer):
     class Meta:
         model = OrderItem
-        fields = ['id', 'product_id', 'name', 'price', 'quantity', 'image']
+        fields = ['id', 'product_id', 'name', 'size', 'price', 'quantity', 'image']
 
 class OrderSerializer(serializers.ModelSerializer):
     items = OrderItemSerializer(many=True, read_only=True)

@@ -71,6 +71,10 @@ export interface CartItem {
   image: string;
   quantity: number;
   availableQuantity?: number;
+  /** Chosen size; missing for products without sizes (and in carts saved before sizes existed). */
+  size?: string;
+  /** Product slug, for linking the line back to its product page. */
+  slug?: string;
 }
 
 export interface WishlistItem {
@@ -104,6 +108,8 @@ export interface OrderItem {
   price: number;
   quantity: number;
   image: string;
+  /** Size the customer chose; null for products without sizes. */
+  size?: string | null;
 }
 
 export type OrderStatus =

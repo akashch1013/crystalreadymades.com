@@ -36,34 +36,31 @@ const FeaturedCategories: React.FC = () => {
               // Navigate to the sub-category page, not directly to products.
               // School uniforms open the list of schools instead.
               to={category.slug === SCHOOL_UNIFORMS_SLUG ? '/school-uniforms' : `/category/${encodeURIComponent(category.slug)}`}
-              className="group card card-hover overflow-hidden bg-bg flex flex-col xl:flex-row xl:h-[300px] w-full"
+              className="group card card-hover overflow-hidden bg-bg flex flex-row h-44 sm:h-56 md:h-60 xl:h-[300px] w-full"
             >
-              {/* Photo: on phones a full-width 16:10 strip on top; from xl up the right ~60% of the
-                  card, close to the photo's own 3:2 shape, anchored on the clothes (which sit on the
-                  right of each photo) so nothing important is cropped. No wash over the photo. */}
-              <div className="relative order-1 xl:order-2 aspect-[16/10] xl:aspect-auto xl:w-[60%] overflow-hidden">
+              {/* Same layout on every screen: name and button on the left, photo on the right
+                  (the clothes sit on the right of each photo, so nothing important is cropped). */}
+              <div className="relative z-10 w-[46%] sm:w-[42%] xl:w-[40%] flex flex-col items-start justify-center p-4 sm:p-6 xl:p-8">
+                <h3 className="text-text text-lg sm:text-2xl lg:text-[28px] font-semibold leading-tight tracking-tight">
+                  {category.name}
+                </h3>
+                <p className="text-muted text-xs sm:text-sm lg:text-base leading-5 sm:leading-6 mt-1.5 sm:mt-2 line-clamp-2 md:hidden xl:block xl:line-clamp-3">
+                  {category.description}
+                </p>
+                <span className="btn btn-primary mt-3 sm:mt-4 whitespace-nowrap text-xs md:text-sm px-4 py-2 md:px-6 md:py-3">
+                  Shop Now
+                </span>
+              </div>
+              <div className="relative w-[54%] sm:w-[58%] xl:w-[60%] overflow-hidden">
                 <img
                   src={category.image}
                   alt=""
                   loading="lazy"
                   width={1200}
                   height={800}
-                  className="absolute inset-0 h-full w-full object-cover object-[70%_center] transition-transform duration-700 group-hover:scale-105"
+                  className="absolute inset-0 h-full w-full object-cover object-[72%_center] transition-transform duration-700 group-hover:scale-105"
                 />
-                <div className="hidden xl:block absolute inset-y-0 left-0 w-1/4 bg-gradient-to-r from-bg to-transparent" />
-              </div>
-              <div className="order-2 xl:order-1 xl:w-[40%] flex items-center justify-between gap-3 p-4 sm:p-5 xl:flex-col xl:items-start xl:justify-center xl:p-8">
-                <div className="min-w-0">
-                  <h3 className="text-text text-xl sm:text-2xl lg:text-[28px] font-semibold leading-tight tracking-tight xl:mb-2">
-                    {category.name}
-                  </h3>
-                  <p className="hidden sm:block text-muted text-sm lg:text-base leading-6 mt-1 xl:mt-0 xl:mb-4 line-clamp-2 xl:line-clamp-3">
-                    {category.description}
-                  </p>
-                </div>
-                <span className="btn btn-primary shrink-0 whitespace-nowrap w-fit text-xs md:text-sm px-4 py-2 md:px-6 md:py-3">
-                  Shop Now
-                </span>
+                <div className="absolute inset-y-0 left-0 w-[12%] xl:w-1/4 bg-gradient-to-r from-bg to-transparent" />
               </div>
             </Link>
           ))}

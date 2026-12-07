@@ -118,7 +118,7 @@ const ProductReviews: React.FC<ProductReviewsProps> = ({ slug, reviews, average,
   );
 
   return (
-    <section id="reviews" aria-labelledby="reviews-heading" className="scroll-mt-40 md:scroll-mt-28">
+    <section id="reviews" aria-labelledby="reviews-heading" className="scroll-mt-40 md:scroll-mt-36">
       <div className="mb-5 flex items-end justify-between gap-4">
         <div>
           <p className="caption mb-1 text-brand">Reviews</p>

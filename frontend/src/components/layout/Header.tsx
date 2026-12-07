@@ -1,5 +1,5 @@
 import React, { useCallback, useRef, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { Search, ShoppingCart, ShoppingBag, Heart, User, Shield, ChevronDown, Home, School } from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext';
 import { useCart } from '../../contexts/CartContext';
@@ -13,6 +13,7 @@ const Header: React.FC = () => {
   const { itemCount: cartItemCount } = useCart();
   const { searchProducts, categories } = useProducts();
   const navigate = useNavigate();
+  const location = useLocation();
 
   const [searchQuery, setSearchQuery] = useState('');
   const [showMobileMenu, setShowMobileMenu] = useState(false);
@@ -65,38 +66,53 @@ const Header: React.FC = () => {
     setShowMobileMenu((open) => !open);
   };
 
+  const isActiveParent = (parent: (typeof categories)[number]) => {
+    if (isSchoolUniformCategory(parent) && location.pathname.startsWith('/school-uniforms')) return true;
+    if (location.pathname !== '/products') return false;
+    const current = new URLSearchParams(location.search).get('category');
+    if (!current) return false;
+    return current === parent.slug || (childrenByParent[parent.id] || []).some((c) => c.slug === current);
+  };
+
+  const navItem = (active: boolean) =>
+    `relative inline-flex h-11 items-center gap-1 px-4 text-sm font-medium transition-colors
+     after:absolute after:inset-x-4 after:bottom-0 after:h-0.5 after:rounded-full after:transition-colors
+     ${active ? 'text-brand after:bg-brand' : 'text-text/75 hover:text-brand after:bg-transparent'}`;
+
+  const dropdownPanel =
+    `absolute top-full z-50 min-w-[15rem] rounded-2xl border border-line bg-surface py-2 shadow-soft
+     opacity-0 invisible translate-y-1 transition-all duration-200
+     group-hover:visible group-hover:opacity-100 group-hover:translate-y-0
+     group-focus-within:visible group-focus-within:opacity-100 group-focus-within:translate-y-0`;
+
+  const dropdownLink = 'flex items-center gap-2 px-4 py-2.5 text-sm text-muted hover:bg-surface-muted hover:text-brand';
+
   return (
     <header className="sticky top-0 bg-surface/90 backdrop-blur border-b border-line z-50 transition-all duration-300">
       <div className="container mx-auto">
-        <div className="flex items-center justify-between py-4">
-          <div className="flex items-center">
-            {/* Logo */}
-            <Link to="/" className="flex items-center">
-              <img
-                src="/Logo/Hero_Logo.png"
-                alt="Crystal Readymade Logo"
-                className="h-10 md:h-12 w-auto"
-              />
-            </Link>
-          </div>
+        <div className="flex items-center gap-6 py-4 md:py-3">
+          {/* Logo */}
+          <Link to="/" className="flex shrink-0 items-center">
+            <img
+              src="/Logo/Hero_Logo.png"
+              alt="Crystal Readymade Logo"
+              className="h-10 md:h-11 w-auto"
+            />
+          </Link>
 
           {/* Search Bar - Desktop */}
-          <div className="hidden md:block relative flex-grow max-w-md mx-8">
-            <form onSubmit={handleSearch} className="relative">
+          <div className="hidden md:flex flex-1 justify-center">
+            <form onSubmit={handleSearch} className="relative w-full max-w-xl" role="search">
+              <Search size={18} className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-muted" />
               <input
-                type="text"
-                placeholder="Search products..."
-                className="input rounded-full pr-10"
+                type="search"
+                placeholder="Search products or your school…"
+                aria-label="Search products"
+                className="input h-11 rounded-full border-transparent bg-surface-muted pl-11 pr-4 focus:bg-surface"
                 value={searchQuery}
                 onChange={handleSearchChange}
                 onBlur={() => setTimeout(() => setShowSearchResults(false), 200)}
               />
-              <button
-                type="submit"
-                className="absolute right-0 top-0 mt-2.5 mr-4 text-muted hover:text-brand"
-              >
-                <Search size={20} />
-              </button>
 
               {/* Search Results Dropdown */}
               {showSearchResults && searchResults.length > 0 && (
@@ -125,147 +141,57 @@ const Header: React.FC = () => {
             </form>
           </div>
 
-          {/* Navigation Links - Desktop */}
-          <nav className="hidden md:flex items-center text-sm">
-            {/* Home */}
-            <Link to="/" className="px-3 py-2 text-muted hover:text-brand transition-colors font-medium">
-              Home
-            </Link>
-
-            {/* Divider */}
-            <div className="w-px h-4 bg-line mx-1" />
-
-            {/* Dynamic Category Dropdowns */}
-            {parentCategories.map((parent) => {
-              const children = childrenByParent[parent.id] || [];
-              const isUniforms = isSchoolUniformCategory(parent);
-              return (
-                <div key={parent.id} className="relative group py-2 px-3">
-                  <button className="flex items-center text-muted hover:text-brand transition-colors">
-                    {parent.name}
-                    <ChevronDown size={16} className="ml-1" />
-                  </button>
-                  <div className="absolute left-0 mt-0 w-64 bg-surface rounded-lg shadow-soft py-2 z-50
-                                  opacity-0 invisible group-hover:opacity-100 group-hover:visible
-                                  transition-all duration-200 border border-line">
-                    {isUniforms && (
-                      <>
-                        <Link
-                          to="/school-uniforms"
-                          className="flex items-center px-4 py-2.5 text-sm font-medium text-brand hover:bg-surface-muted"
-                        >
-                          <School size={16} className="mr-2" /> Shop by school
-                        </Link>
-                        <hr className="my-1 border-line" />
-                      </>
-                    )}
-                    {children.length > 0 ? (
-                      children.map((child) => (
-                        <Link
-                          key={child.id}
-                          to={`/products?category=${encodeURIComponent(child.slug)}`}
-                          className="block px-4 py-2.5 text-sm text-muted hover:bg-surface-muted hover:text-brand"
-                        >
-                          {child.name}
-                        </Link>
-                      ))
-                    ) : (
-                      <div className="px-4 py-2.5 text-sm text-muted italic">No sub-categories yet</div>
-                    )}
-                    <hr className="my-1 border-line" />
-                    <Link
-                      to={`/products?category=${encodeURIComponent(parent.slug)}`}
-                      className="block px-4 py-2.5 text-sm font-medium text-brand hover:bg-surface-muted"
-                    >
-                      View All {parent.name}
-                    </Link>
-                  </div>
-                </div>
-              );
-            })}
-
-            {/* Divider */}
-            <div className="w-px h-4 bg-line mx-2" />
-
-            <Link to="/our-story" className="px-3 py-2 text-muted hover:text-brand transition-colors">
-              Our Story
-            </Link>
-            <Link to="/blog" className="px-3 py-2 text-muted hover:text-brand transition-colors">
-              Blog
-            </Link>
-          </nav>
-
-          {/* Icons - Desktop */}
-          <div className="hidden md:flex items-center space-x-4">
+          {/* Actions - Desktop */}
+          <div className="hidden md:flex shrink-0 items-center gap-2">
             {/* The cart is open to everyone; login is asked for at checkout. */}
-            <Link to="/cart" className="relative text-muted hover:text-brand" aria-label="Cart">
-              <ShoppingCart size={22} />
+            <Link
+              to="/cart"
+              className="relative grid h-11 w-11 place-items-center rounded-full text-text/80 transition-colors hover:bg-surface-muted hover:text-brand"
+              aria-label={cartItemCount > 0 ? `Cart, ${cartItemCount} items` : 'Cart'}
+            >
+              <ShoppingCart size={21} />
               {cartItemCount > 0 && (
-                <span className="absolute -top-2 -right-2 bg-brand text-white text-xs rounded-full w-5 h-5 flex items-center justify-center">
+                <span className="absolute right-0.5 top-0.5 grid h-5 min-w-[1.25rem] place-items-center rounded-full bg-brand px-1 text-[11px] font-semibold text-white">
                   {cartItemCount}
                 </span>
               )}
             </Link>
-            {isAuthenticated ? (
-              <>
-                {/* Desktop wishlist icon moved into the account dropdown menu */}
-                {/* <Link to="/wishlist" className="relative text-muted hover:text-brand">
-                  <Heart size={22} />
-                  {wishlistItemCount > 0 && (
-                    <span className="absolute -top-2 -right-2 bg-brand text-white text-xs rounded-full w-5 h-5 flex items-center justify-center">
-                      {wishlistItemCount}
-                    </span>
-                  )}
-                </Link> */}
-                {/* Top notification icon hidden on desktop */}
-                {/* <Link to="/notifications" className="relative text-muted hover:text-brand">
-                  <Bell size={22} />
-                  {notificationCount > 0 && (
-                    <span className="absolute -top-2 -right-2 bg-brand text-white text-xs rounded-full w-5 h-5 flex items-center justify-center">
-                      {notificationCount}
-                    </span>
-                  )}
-                </Link> */}
-                <div className="relative group py-2"> {/* Added padding to bridge the gap for hover */}
-                  <button className="flex items-center text-muted hover:text-brand transition-all duration-200">
-                    <User size={22} />
-                    <span className="ml-1 font-medium text-sm">{user?.name ? user.name.split(' ')[0] : 'Guest'}</span>
-                  </button>
 
-                  {/* Dropdown Menu with improved hover behavior */}
-                  <div className="absolute right-0 mt-0 w-48 bg-surface rounded-lg shadow-soft py-2 z-50 
-                                  opacity-0 invisible group-hover:opacity-100 group-hover:visible 
-                                  transition-all duration-200 border border-line shadow-soft bg-surface">
-                    <Link to="/account" className="flex items-center px-4 py-2.5 text-sm text-muted hover:bg-surface-muted hover:text-brand">
-                      <User size={16} className="mr-2" /> My Account
-                    </Link>
-                    <Link to="/orders" className="flex items-center px-4 py-2.5 text-sm text-muted hover:bg-surface-muted hover:text-brand">
-                      <ShoppingBag size={16} className="mr-2" /> My Orders
-                    </Link>
-                    <Link to="/wishlist" className="flex items-center px-4 py-2.5 text-sm text-muted hover:bg-surface-muted hover:text-brand">
-                      <Heart size={16} className="mr-2" /> Wishlist
-                    </Link>
-                    {user?.role === 'admin' && (
-                      <Link to="/admin" className="flex items-center px-4 py-2.5 text-sm text-muted hover:bg-surface-muted hover:text-brand">
-                        <Shield size={16} className="mr-2" /> Admin Dashboard
-                      </Link>
-                    )}
-                  </div>
+            {isAuthenticated ? (
+              <div className="relative group">
+                <button
+                  type="button"
+                  className="inline-flex h-11 items-center gap-2 rounded-full border border-line pl-1.5 pr-3 text-sm font-medium text-text transition-colors hover:border-brand/50 hover:text-brand"
+                  aria-haspopup="menu"
+                >
+                  <span className="grid h-8 w-8 place-items-center rounded-full bg-brand/10 text-brand">
+                    <User size={16} />
+                  </span>
+                  {user?.name ? user.name.split(' ')[0] : 'Account'}
+                  <ChevronDown size={14} className="text-muted transition-transform group-hover:rotate-180" />
+                </button>
+                <div className={`${dropdownPanel} right-0 min-w-[12rem]`}>
+                  <Link to="/account" className={dropdownLink}><User size={16} /> My Account</Link>
+                  <Link to="/orders" className={dropdownLink}><ShoppingBag size={16} /> My Orders</Link>
+                  <Link to="/wishlist" className={dropdownLink}><Heart size={16} /> Wishlist</Link>
+                  {user?.role === 'admin' && (
+                    <Link to="/admin" className={dropdownLink}><Shield size={16} /> Admin Dashboard</Link>
+                  )}
                 </div>
-              </>
+              </div>
             ) : (
               <Link
                 to="/login"
-                className="flex items-center text-muted hover:text-brand"
+                className="inline-flex h-11 items-center gap-2 rounded-full border border-line px-5 text-sm font-medium text-text transition-colors hover:border-brand/50 hover:text-brand"
               >
-                <User size={22} />
-                <span className="ml-1 text-sm">Login</span>
+                <User size={18} />
+                Login
               </Link>
             )}
           </div>
 
           {/* Mobile Menu Button */}
-          <div className="md:hidden flex items-center">
+          <div className="md:hidden ml-auto flex items-center">
             {/* Home icon — mobile only */}
             <Link
               to="/"
@@ -352,6 +278,63 @@ const Header: React.FC = () => {
           </form>
         </div>
       </div>
+
+      {/* Navigation - Desktop: its own row, centred under the search */}
+      <nav aria-label="Main" className="hidden md:block border-t border-line/70">
+        <ul className="container mx-auto flex items-center justify-center">
+          <li>
+            <NavLink to="/" end className={({ isActive }) => navItem(isActive)}>Home</NavLink>
+          </li>
+          {parentCategories.map((parent) => {
+            const children = childrenByParent[parent.id] || [];
+            const isUniforms = isSchoolUniformCategory(parent);
+            return (
+              <li key={parent.id} className="relative group">
+                <button type="button" className={navItem(isActiveParent(parent))} aria-haspopup="menu">
+                  {parent.name}
+                  <ChevronDown size={14} className="transition-transform group-hover:rotate-180" />
+                </button>
+                <div className={`${dropdownPanel} left-1/2 -translate-x-1/2`}>
+                  {isUniforms && (
+                    <>
+                      <Link to="/school-uniforms" className={`${dropdownLink} font-medium text-brand`}>
+                        <School size={16} /> Shop by school
+                      </Link>
+                      <hr className="my-1 border-line" />
+                    </>
+                  )}
+                  {children.length > 0 ? (
+                    children.map((child) => (
+                      <Link
+                        key={child.id}
+                        to={`/products?category=${encodeURIComponent(child.slug)}`}
+                        className={dropdownLink}
+                      >
+                        {child.name}
+                      </Link>
+                    ))
+                  ) : (
+                    <div className="px-4 py-2.5 text-sm text-muted italic">No sub-categories yet</div>
+                  )}
+                  <hr className="my-1 border-line" />
+                  <Link
+                    to={`/products?category=${encodeURIComponent(parent.slug)}`}
+                    className={`${dropdownLink} font-medium text-brand`}
+                  >
+                    View all {parent.name}
+                  </Link>
+                </div>
+              </li>
+            );
+          })}
+          <li>
+            <NavLink to="/our-story" className={({ isActive }) => navItem(isActive)}>Our Story</NavLink>
+          </li>
+          <li>
+            <NavLink to="/blog" className={({ isActive }) => navItem(isActive)}>Blog</NavLink>
+          </li>
+        </ul>
+      </nav>
 
       {/* Mobile Menu: full-screen overlay, portalled to <body> */}
       <MobileMenu open={showMobileMenu} onClose={closeMobileMenu} triggerRef={menuButtonRef} />

@@ -39,7 +39,7 @@ const RELATED = [
 ];
 
 // Clears the sticky header: taller on phones (it carries the search bar).
-const SCROLL_MARGIN = 'scroll-mt-40 md:scroll-mt-28';
+const SCROLL_MARGIN = 'scroll-mt-40 md:scroll-mt-36';
 
 const prefersReducedMotion = () =>
   typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -207,7 +207,7 @@ const LegalDocument: React.FC<LegalDocumentProps> = ({ eyebrow, title, highlight
         <div className="lg:grid lg:grid-cols-[15rem_minmax(0,1fr)] lg:gap-10 xl:gap-14">
           {/* Desktop: sticky contents */}
           <aside className="hidden lg:block">
-            <nav aria-label="Contents" className="sticky top-28 max-h-[calc(100vh-8.5rem)] overflow-y-auto pb-4 pr-2">
+            <nav aria-label="Contents" className="sticky top-32 max-h-[calc(100vh-9.5rem)] overflow-y-auto pb-4 pr-2">
               <p className="caption mb-3">Contents</p>
               {toc('sidebar')}
             </nav>

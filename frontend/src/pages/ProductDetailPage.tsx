@@ -322,7 +322,7 @@ const ProductDetailPage: React.FC = () => {
 
         <div className="grid gap-6 md:grid-cols-2 md:items-start md:gap-10 lg:gap-14">
           {/* ── Gallery ── */}
-          <div className="md:sticky md:top-24">
+          <div className="md:sticky md:top-32">
             <ProductGallery
               key={product.slug}
               images={product.images || []}

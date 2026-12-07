@@ -66,7 +66,7 @@ const CartSummary: React.FC = () => {
   };
 
   return (
-    <div className="card p-6 sticky top-24">
+    <div className="card p-6 sticky top-32">
       <h2 className="text-lg font-medium text-text mb-4">Order Summary</h2>
       
       {quoteStatus === 'loading' && (

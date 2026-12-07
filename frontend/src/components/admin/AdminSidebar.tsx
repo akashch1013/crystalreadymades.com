@@ -30,7 +30,7 @@ const AdminSidebar: React.FC = () => {
     }`;
 
   return (
-    <aside className="card w-full overflow-hidden md:sticky md:top-24">
+    <aside className="card w-full overflow-hidden md:sticky md:top-32">
       <div className="border-b border-line bg-surface-muted px-4 py-5 xl:px-5">
         <p className="caption">CrystalReadymade</p>
         <h2 className="mt-1 text-xl font-semibold tracking-tight text-text">Admin Panel</h2>

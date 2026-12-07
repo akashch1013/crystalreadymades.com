@@ -74,7 +74,7 @@ export const FAQ = () => {
         <div className="container mx-auto max-w-7xl">
         <div className="grid gap-16">
           {faqCategories.map((category) => (
-            <section key={category.id} id={category.id} className="scroll-mt-24">
+            <section key={category.id} id={category.id} className="scroll-mt-36">
               <div className="flex items-center gap-4 mb-8">
                 <div className="p-3 bg-brand/10 rounded-2xl text-brand">
                   {category.icon}

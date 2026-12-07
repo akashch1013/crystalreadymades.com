@@ -194,7 +194,7 @@ const SchoolDetailPage: React.FC = () => {
       {(school === null || types.length > 1) && (
         <div
           ref={barRef}
-          className="sticky top-[131px] z-30 border-y border-line bg-bg/95 backdrop-blur supports-[backdrop-filter]:bg-bg/85 md:top-[81px]"
+          className="sticky top-[131px] z-30 border-y border-line bg-bg/95 backdrop-blur supports-[backdrop-filter]:bg-bg/85 md:top-[114px]"
         >
           <nav aria-label="Filter by item type" className="container mx-auto">
             <div className="-mx-4 flex gap-2 overflow-x-auto px-4 py-2.5 sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">

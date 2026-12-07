@@ -1,11 +1,12 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../contexts/AuthContext';
 import { useCart } from '../../contexts/CartContext';
 import { useOrders } from '../../contexts/OrderContext';
 import { createRazorpayOrder, verifyPayment } from '../../services/razorpay';
 import { loadRazorpayScript } from '../../utils/loadRazorpay';
 import { formatPrice } from '../../config';
+import AddressPicker from './AddressPicker';
+import PaymentMethodPicker from './PaymentMethodPicker';
 
 /** What the server saved, passed on so the confirmation shows the server's numbers. */
 export interface PlacedOrderInfo {
@@ -28,7 +29,6 @@ const CheckoutForm: React.FC<CheckoutFormProps> = ({ onSuccess }) => {
   const { user } = useAuth();
   const { items, total, clearCart, couponCode, quoteReady, quoteStatus, quoteError, refreshQuote } = useCart();
   const { createOrder, markOrderPaid } = useOrders();
-  const navigate = useNavigate();
 
   const [selectedAddress, setSelectedAddress] = useState('');
   const [paymentMethod, setPaymentMethod] = useState('online');
@@ -48,7 +48,7 @@ const CheckoutForm: React.FC<CheckoutFormProps> = ({ onSuccess }) => {
     }
   }, [selectedAddress, user?.addresses]);
 
-  const handleAddressChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
+  const handleAddressChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setSelectedAddress(e.target.value);
   };
 
@@ -58,7 +58,7 @@ const CheckoutForm: React.FC<CheckoutFormProps> = ({ onSuccess }) => {
 
   /** Same cart, coupon and address as the unpaid order we already created? Then pay that one. */
   const orderKey = () =>
-    JSON.stringify([selectedAddress, couponCode ?? '', items.map(i => [i.productId, i.quantity])]);
+    JSON.stringify([selectedAddress, couponCode ?? '', items.map(i => [i.productId, i.size ?? '', i.quantity])]);
 
   const awaitingPaymentMessage = (orderId: string, reason?: string) =>
     `Your payment didn't go through${reason ? ` (${reason})` : ''}. ` +
@@ -262,90 +262,13 @@ const CheckoutForm: React.FC<CheckoutFormProps> = ({ onSuccess }) => {
       {error && <div className="alert alert-error">{error}</div>}
       {notice && <div className="alert border-amber-200 bg-amber-50 text-amber-800">{notice}</div>}
 
-      {/* Shipping Address */}
-      <div>
-        <h3 className="h3 mb-4">Shipping Address</h3>
+      <AddressPicker
+        addresses={user?.addresses ?? []}
+        value={selectedAddress}
+        onChange={handleAddressChange}
+      />
 
-        {user?.addresses && user.addresses.length > 0 ? (
-          <div>
-            <select
-              id="address"
-              name="address"
-              value={selectedAddress}
-              onChange={handleAddressChange}
-              className="select"
-            >
-              <option value="">Select an address</option>
-              {user.addresses.map((address: any) => (
-                <option key={address.id} value={String(address.id)}>
-                  {address.addressType || address.address_type || 'Address'} ({address.name}):{' '}
-                  {address.line1}, {address.city}, {address.state} {address.postalCode || address.postal_code}
-                </option>
-              ))}
-            </select>
-
-            <div className="mt-2">
-              <button
-                type="button"
-                onClick={() => navigate('/account/addresses/new?redirect=checkout')}
-                className="text-brand hover:text-brand-strong text-sm font-medium"
-              >
-                + Add a new address
-              </button>
-            </div>
-          </div>
-        ) : (
-          <div className="alert border-yellow-200 bg-yellow-50 text-yellow-700 mb-4">
-            <p>You don't have any saved addresses.</p>
-            <button
-              type="button"
-              onClick={() => navigate('/account/addresses/new?redirect=checkout')}
-              className="mt-2 text-brand hover:text-brand-strong font-medium"
-            >
-              + Add a new address
-            </button>
-          </div>
-        )}
-      </div>
-
-      {/* Payment Method */}
-      <div>
-        <h3 className="h3 mb-4">Payment Method</h3>
-
-        <div className="space-y-4">
-          <label className="flex items-center p-4 border border-line rounded-2xl cursor-pointer hover:bg-surface-muted">
-            <input
-              type="radio"
-              name="payment-method"
-              value="online"
-              checked={paymentMethod === 'online'}
-              onChange={handlePaymentMethodChange}
-              className="h-4 w-4 text-brand focus:ring-brand"
-            />
-            <div className="ml-3">
-              <span className="block text-sm font-medium text-text">Online Payment</span>
-              <span className="block text-sm text-muted">
-                Pay securely with Razorpay using card, UPI, wallet, or net banking
-              </span>
-            </div>
-          </label>
-
-          <label className="flex items-center p-4 border border-line rounded-2xl cursor-pointer hover:bg-surface-muted">
-            <input
-              type="radio"
-              name="payment-method"
-              value="cod"
-              checked={paymentMethod === 'cod'}
-              onChange={handlePaymentMethodChange}
-              className="h-4 w-4 text-brand focus:ring-brand"
-            />
-            <div className="ml-3">
-              <span className="block text-sm font-medium text-text">Cash on Delivery</span>
-              <span className="block text-sm text-muted">Pay when you receive your order</span>
-            </div>
-          </label>
-        </div>
-      </div>
+      <PaymentMethodPicker value={paymentMethod} onChange={handlePaymentMethodChange} />
 
       <div>
         <button

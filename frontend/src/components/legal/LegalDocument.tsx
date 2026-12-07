@@ -2,6 +2,8 @@ import React, { useEffect, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { ChevronDown } from 'lucide-react';
 import { STORE } from '../../config';
+import { usePageMeta } from '../../hooks/usePageMeta';
+import { staticPageMeta } from '../../seo/seo';
 
 /**
  * Shared layout for the legal pages (Terms, Privacy, Refund, Shipping).
@@ -117,9 +119,8 @@ const LegalDocument: React.FC<LegalDocumentProps> = ({ eyebrow, title, highlight
   const [activeId, setActiveId] = useState<string>(sections[0]?.id ?? '');
   const [tocOpen, setTocOpen] = useState(false);
 
-  useEffect(() => {
-    document.title = `${title}${highlight ? ` ${highlight}` : ''} | ${STORE.name}`;
-  }, [title, highlight]);
+  // Title and description come from src/seo/seo.js (the build writes the same into the page's HTML).
+  usePageMeta(staticPageMeta(pathname) ?? { title: `${title}${highlight ? ` ${highlight}` : ''} | ${STORE.name}` });
 
   // Deep links (/terms#governing-law): wait a frame so the route's scroll-to-top runs first.
   useEffect(() => {

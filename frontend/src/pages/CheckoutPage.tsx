@@ -6,6 +6,7 @@ import OrderReview from '../components/checkout/OrderReview';
 import { useAuth } from '../contexts/AuthContext';
 import { useCart } from '../contexts/CartContext';
 import { formatPrice } from '../config';
+import { usePrivatePageMeta } from '../hooks/usePageMeta';
 
 const CheckoutPage: React.FC = () => {
   const { isAuthenticated } = useAuth();
@@ -16,9 +17,9 @@ const CheckoutPage: React.FC = () => {
   const [orderId, setOrderId] = useState<string | null>(null);
   const [orderInfo, setOrderInfo] = useState<PlacedOrderInfo | null>(null);
   
+  usePrivatePageMeta('Checkout');
+
   useEffect(() => {
-    document.title = 'Checkout | CrystalReadymade';
-    
     // Redirect if not authenticated
     if (!isAuthenticated) {
       navigate('/login?redirect=checkout');

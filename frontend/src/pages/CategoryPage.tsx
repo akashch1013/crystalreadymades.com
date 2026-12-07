@@ -2,6 +2,8 @@ import React from 'react';
 import { useParams, Link, Navigate } from 'react-router-dom';
 import { useProducts } from '../contexts/ProductContext';
 import { ArrowLeft, ShoppingBag, Tag } from 'lucide-react';
+import { usePageMeta } from '../hooks/usePageMeta';
+import { categoryMeta } from '../seo/seo';
 
 const CategoryPage: React.FC = () => {
   const { slug } = useParams<{ slug: string }>();
@@ -9,6 +11,8 @@ const CategoryPage: React.FC = () => {
 
   // Find the parent category that matches the slug
   const parentCategory = categories.find((c) => c.slug === slug);
+
+  usePageMeta(parentCategory ? categoryMeta(parentCategory) : null);
 
   // If categories have loaded but slug doesn't match any parent, redirect home
   if (categories.length > 0 && !parentCategory) {

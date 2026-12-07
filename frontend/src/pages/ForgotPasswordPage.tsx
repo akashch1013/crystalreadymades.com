@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import axios from 'axios';
 import { API_BASE, STORE, apiErrorMessage } from '../config';
 import { useToast } from '../contexts/ToastContext';
+import { usePrivatePageMeta } from '../hooks/usePageMeta';
 
 const RESEND_SECONDS = 60;
 const NETWORK_ERROR = "Couldn't reach the server. It may be waking up; please try again in a minute.";
@@ -33,9 +34,7 @@ const ForgotPasswordPage: React.FC = () => {
   const [isResetting, setIsResetting] = useState(false);
   const [resendIn, setResendIn] = useState(0);
 
-  useEffect(() => {
-    document.title = 'Reset Password | CrystalReadymade';
-  }, []);
+  usePrivatePageMeta('Reset Password');
 
   // Count down to when "Resend code" is allowed again.
   useEffect(() => {

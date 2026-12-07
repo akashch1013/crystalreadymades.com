@@ -25,7 +25,7 @@ const ShopByItem: React.FC = () => (
         {ITEMS.map((item) => (
           <Link
             key={item.slug}
-            to={`/category/${item.slug}`}
+            to={`/products?category=${item.slug}`}
             className={`group card card-hover flex flex-col overflow-hidden bg-bg ${FOCUS_RING}`}
           >
             <div className="relative aspect-[3/2] overflow-hidden">

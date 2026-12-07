@@ -1,14 +1,15 @@
 import React, { useState, useEffect } from 'react';
 import { Bell, Check } from 'lucide-react';
 import { useNotifications } from '../contexts/NotificationContext';
+import { usePrivatePageMeta } from '../hooks/usePageMeta';
 
 const NotificationsPage: React.FC = () => {
   const { notifications, markAsRead, markAllAsRead, unreadCount } = useNotifications();
   const [loading, setLoading] = useState(true);
   
+  usePrivatePageMeta('Notifications');
+
   useEffect(() => {
-    document.title = 'Notifications | CrystalReadymade';
-    
     setLoading(false);
   }, []);
   

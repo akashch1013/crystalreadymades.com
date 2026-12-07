@@ -4,6 +4,7 @@ import { useAuth } from '../contexts/AuthContext';
 import { useToast } from '../contexts/ToastContext';
 import axios from 'axios';
 import { API_BASE } from '../config';
+import { usePrivatePageMeta } from '../hooks/usePageMeta';
 
 const RegisterPage: React.FC = () => {
   const { register, isAuthenticated, verifyOtp } = useAuth();
@@ -33,9 +34,9 @@ const RegisterPage: React.FC = () => {
   const queryParams = new URLSearchParams(location.search);
   const redirectTo = queryParams.get('redirect') || '/';
   
+  usePrivatePageMeta('Register');
+
   useEffect(() => {
-    document.title = 'Register | CrystalReadymade';
-    
     // Redirect if already authenticated BUT not in the middle of verifying OTP
     if (isAuthenticated && !isVerifying) {
       navigate(redirectTo === 'checkout' ? '/checkout' : redirectTo);

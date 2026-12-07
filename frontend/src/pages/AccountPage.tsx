@@ -13,6 +13,7 @@ import {
 import { Order } from '../types';
 import { formatPrice, API_BASE, statusBadgeClass } from '../config';
 import { useConfirm } from '../contexts/ConfirmContext';
+import { usePrivatePageMeta } from '../hooks/usePageMeta';
 
 // ─────────────────────────────────────────
 // AddressList
@@ -399,9 +400,7 @@ const AccountSettings: React.FC = () => {
 const AccountPage: React.FC = () => {
   const { user, isAuthenticated } = useAuth();
 
-  useEffect(() => {
-    document.title = 'My Account | CrystalReadymade';
-  }, []);
+  usePrivatePageMeta('My Account');
 
   // The address form saves through the API itself; nothing more to do here.
   const handleAddressSubmit = () => {};

@@ -4,13 +4,12 @@ import { ArrowLeft, Package } from 'lucide-react';
 import CartItem from '../components/cart/CartItem';
 import CartSummary from '../components/cart/CartSummary';
 import { useCart } from '../contexts/CartContext';
+import { usePrivatePageMeta } from '../hooks/usePageMeta';
 
 const CartPage: React.FC = () => {
   const { items, clearCart } = useCart();
   
-  React.useEffect(() => {
-    document.title = 'Shopping Cart | CrystalReadymade';
-  }, []);
+  usePrivatePageMeta('Shopping Cart');
 
   return (
     <div className="page">

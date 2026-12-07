@@ -70,7 +70,7 @@ export const AboutUs = () => {
                   CrystalReadymade isn't just a store - it's a commitment to quality. Based in Aurangapura, Chhatrapati Sambhajinagar, we've spent years perfecting the art of precision tailoring and ready-made excellence.
                 </p>
                 <p>
-                  Our expertise spans two worlds: precision-engineered uniforms for schools and corporate institutions, and curated luxury ready-made garments for life's special moments.
+                  Our expertise spans two worlds: precision-engineered uniforms for schools and corporate institutions, and ready-made clothing for everyday wear and life's special moments.
                 </p>
                 <p>
                   Every piece is designed to last, crafted with attention to detail that reflects our dedication to customer satisfaction.

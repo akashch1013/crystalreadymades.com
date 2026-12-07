@@ -1,4 +1,4 @@
-import React, { useEffect } from "react";
+import React from "react";
 import { Link } from "react-router-dom";
 import { Heart } from "lucide-react";
 import { useWishlist } from "../contexts/WishlistContext";
@@ -6,15 +6,14 @@ import { useProducts } from "../contexts/ProductContext";
 import { Product } from "../types";
 import ProductCard from '../components/products/ProductCard';
 import { useConfirm } from '../contexts/ConfirmContext';
+import { usePrivatePageMeta } from '../hooks/usePageMeta';
 
 const WishlistPage: React.FC = () => {
   const { items, clearWishlist } = useWishlist();
   const confirm = useConfirm();
   const { getProductById } = useProducts();
 
-  useEffect(() => {
-    document.title = "My Wishlist | CrystalReadymade";
-  }, []);
+  usePrivatePageMeta('My Wishlist');
 
   const wishlistProducts = items
     .map((item) => getProductById(item.productId))

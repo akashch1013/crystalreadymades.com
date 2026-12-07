@@ -14,6 +14,7 @@ import {
   Star,
   Users,
 } from 'lucide-react';
+import { useStaticPageMeta } from '../hooks/usePageMeta';
 
 function useCounter(target: number, duration = 1600, start = false) {
   const [count, setCount] = useState(0);
@@ -92,6 +93,7 @@ function StatCard({
 }
 
 export const OurStory = () => {
+  useStaticPageMeta('/our-story');
   const { hash } = useLocation();
   const { ref: statsRef, inView: statsInView } = useInView();
 

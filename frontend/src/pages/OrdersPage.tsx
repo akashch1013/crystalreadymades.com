@@ -4,15 +4,14 @@ import { ShoppingBag } from 'lucide-react';
 import { useOrders } from '../contexts/OrderContext';
 import { Order } from '../types';
 import { formatPrice, statusBadgeClass, orderStatusLabel } from '../config';
+import { usePrivatePageMeta } from '../hooks/usePageMeta';
 
 const OrdersPage: React.FC = () => {
   const { getOrdersByUser, orders: contextOrders, loading: ordersLoading } = useOrders();
   const [orders, setOrders] = useState<Order[]>([]);
   const [loading, setLoading] = useState(true);
   
-  useEffect(() => {
-    document.title = 'My Orders | CrystalReadymade';
-  }, []);
+  usePrivatePageMeta('My Orders');
 
   useEffect(() => {
     if (ordersLoading) return;

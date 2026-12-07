@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, Calendar, Clock, Tag } from 'lucide-react';
+import { useStaticPageMeta } from '../hooks/usePageMeta';
 
 /* ─────────────────────────────────────────
    Blog post data
@@ -128,6 +129,7 @@ function PostCard({ post }: { post: (typeof POSTS)[number] }) {
    Main page
 ───────────────────────────────────────── */
 export const BlogPage = () => {
+  useStaticPageMeta('/blog');
   const [activeCategory, setActiveCategory] = useState('All');
 
   const featured = POSTS.find((p) => p.featured)!;

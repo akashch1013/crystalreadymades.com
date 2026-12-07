@@ -5,6 +5,7 @@ import { useOrders } from '../contexts/OrderContext';
 import { useToast } from '../contexts/ToastContext';
 import { Order, OrderStatus } from '../types';
 import { formatPrice, isAwaitingPayment } from '../config';
+import { usePrivatePageMeta } from '../hooks/usePageMeta';
 
 const OrderDetailPage: React.FC = () => {
   const { orderId } = useParams<{ orderId: string }>();
@@ -16,13 +17,13 @@ const OrderDetailPage: React.FC = () => {
   const [loading, setLoading] = useState(true);
   const [cancelling, setCancelling] = useState(false);
   const [showCancelModal, setShowCancelModal] = useState(false);
+  usePrivatePageMeta(order ? `Order #${String(order.id).slice(-8)}` : 'Order Details');
   
   useEffect(() => {
     if (!orderId || ordersLoading) return;
     const foundOrder = getOrderById(orderId);
     if (foundOrder) {
       setOrder(foundOrder);
-      document.title = `Order #${String(foundOrder.id).slice(-8)} | CrystalReadymade`;
     } else {
       navigate('/orders', { replace: true });
     }

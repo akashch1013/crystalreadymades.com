@@ -30,6 +30,8 @@ import { useToast } from '../contexts/ToastContext';
 import { Product, Review } from '../types';
 import { formatPrice, API_BASE, STORE } from '../config';
 import { sameSize, specText, splitList } from '../utils/sizes';
+import { usePageMeta } from '../hooks/usePageMeta';
+import { SHORT_NAME, productMeta } from '../seo/seo';
 
 type DetailProduct = Product & { ratingAverage: number; inStock?: boolean };
 
@@ -86,7 +88,6 @@ const ProductDetailPage: React.FC = () => {
         const data = await response.json();
         if (cancelled) return;
         setProduct(normalizeDetail(data));
-        document.title = `${data.name} | CrystalReadymade`;
       } catch {
         if (cancelled) return;
         setProduct(null);
@@ -114,6 +115,14 @@ const ProductDetailPage: React.FC = () => {
     observer.observe(el);
     return () => observer.disconnect();
   }, [product?.id, loading]);
+
+  usePageMeta(
+    product && !loading
+      ? productMeta(product)
+      : notFound
+        ? { title: `Product not found | ${SHORT_NAME}`, noindex: true }
+        : null,
+  );
 
   if (loading) {
     return <ProductDetailSkeleton />;

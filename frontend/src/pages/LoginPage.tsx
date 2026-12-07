@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
+import { usePrivatePageMeta } from '../hooks/usePageMeta';
 
 const LoginPage: React.FC = () => {
   const { login, isAuthenticated } = useAuth();
@@ -20,9 +21,9 @@ const LoginPage: React.FC = () => {
   const queryParams = new URLSearchParams(location.search);
   const redirectTo = queryParams.get('redirect') || '/';
 
-  useEffect(() => {
-    document.title = 'Login | CrystalReadymade';
+  usePrivatePageMeta('Login');
 
+  useEffect(() => {
     // Redirect if already authenticated
     if (isAuthenticated) {
       navigate(redirectTo === 'checkout' ? '/checkout' : redirectTo);

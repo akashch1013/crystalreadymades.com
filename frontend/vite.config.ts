@@ -20,7 +20,16 @@ export default defineConfig(({ mode }) => {
         registerType: 'autoUpdate',
         injectRegister: false, // registered in src/main.tsx so updates apply right away
         includeAssets: ['Logo/Hero_Logo.png'],
-        workbox: { skipWaiting: true, clientsClaim: true, cleanupOutdatedCaches: true },
+        workbox: {
+          skipWaiting: true,
+          clientsClaim: true,
+          cleanupOutdatedCaches: true,
+          // Keep the precache to the app shell: no link-preview/email images, and none of the
+          // per-page HTML files that scripts/prerender-seo.mjs writes after the build.
+          globIgnores: ['og/**', 'email/**', '*/**/index.html', '404.html'],
+          // Let these load from the server, not as the app shell.
+          navigateFallbackDenylist: [/^\/(sitemap\.xml|robots\.txt)$/, /^\/(og|email|images|Logo)\//],
+        },
         manifest: {
           name: 'Crystal Readymade Garments',
           short_name: 'Crystal Readymade',

@@ -7,6 +7,7 @@ import ShopByItem from '../components/schools/ShopByItem';
 import { fetchSchools } from '../services/schools';
 import { School } from '../types';
 import { apiErrorMessage } from '../config';
+import { useStaticPageMeta } from '../hooks/usePageMeta';
 
 const normalize = (s: string) => s.toLowerCase().replace(/\s+/g, ' ').trim();
 
@@ -32,8 +33,9 @@ const SchoolsPage: React.FC = () => {
       .catch((err) => setError(apiErrorMessage(err, 'We could not load the schools right now. Please try again.')));
   }, []);
 
+  useStaticPageMeta('/school-uniforms');
+
   React.useEffect(() => {
-    document.title = 'School Uniforms by School | Crystal Readymade Garments';
     load();
   }, [load]);
 

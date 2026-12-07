@@ -8,6 +8,8 @@ import { FOCUS_RING, itemCount, schoolMeta, whatsappWith } from '../components/s
 import { fetchSchool, fetchSchools, itemTypeLabel } from '../services/schools';
 import { School, SchoolDetail } from '../types';
 import { apiErrorMessage } from '../config';
+import { usePageMeta } from '../hooks/usePageMeta';
+import { SHORT_NAME, schoolMeta as schoolPageMeta } from '../seo/seo';
 
 const ALL = 'all';
 
@@ -69,9 +71,13 @@ const SchoolDetailPage: React.FC = () => {
     };
   }, []);
 
-  React.useEffect(() => {
-    if (school) document.title = `${school.name} Uniforms | Crystal Readymade Garments`;
-  }, [school]);
+  usePageMeta(
+    school
+      ? schoolPageMeta(school, school.products)
+      : notFound
+        ? { title: `School not found | ${SHORT_NAME}`, noindex: true }
+        : null,
+  );
 
   // Item-type chips with counts, only for types this school has.
   const types = React.useMemo(() => {

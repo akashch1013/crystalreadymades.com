@@ -4,6 +4,8 @@ import { SlidersHorizontal, ChevronDown, X } from 'lucide-react';
 import ProductGrid from '../components/products/ProductGrid';
 import ProductFilter from '../components/products/ProductFilter';
 import { useProducts } from '../contexts/ProductContext';
+import { usePageMeta } from '../hooks/usePageMeta';
+import { SHORT_NAME, categoryListingMeta, staticPageMeta } from '../seo/seo';
 
 const ProductsPage: React.FC = () => {
   const location = useLocation();
@@ -71,9 +73,19 @@ const ProductsPage: React.FC = () => {
     pageDesc = '';
   }
 
-  useEffect(() => {
-    document.title = `${pageTitle} | CrystalReadymade`;
-  }, [pageTitle]);
+  // Search results and unknown categories stay out of search engines; a category listing is
+  // indexed at /products?category=<slug>; any other filter or sort counts as /products.
+  usePageMeta(
+    searchParam?.trim()
+      ? { title: `${pageTitle} | ${SHORT_NAME}`, noindex: true }
+      : activeCategory
+        ? categoryListingMeta(activeCategory)
+        : categoryParam
+          ? categories.length > 0
+            ? { title: `${pageTitle} | ${SHORT_NAME}`, noindex: true }
+            : null
+          : staticPageMeta('/products'),
+  );
 
   // Breadcrumb parent for child categories
   const parentCategory = activeCategory?.parentId

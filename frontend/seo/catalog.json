@@ -1,0 +1,1772 @@
+{
+ "source": "myproject/catalog_data.py",
+ "categories": [
+  {
+   "slug": "clothing",
+   "name": "Clothing",
+   "description": "Everyday and occasion wear for kids, babies and women.",
+   "image": "/images/categories/clothing.webp",
+   "parentSlug": null
+  },
+  {
+   "slug": "uniforms",
+   "name": "School Uniforms",
+   "description": "Shirts, trousers, skirts, sportswear and accessories for the school year.",
+   "image": "/images/categories/uniforms.webp",
+   "parentSlug": null
+  },
+  {
+   "slug": "boys-wear",
+   "name": "Boys Wear",
+   "description": "T-shirts, shirts, jeans and sets for boys aged 2 to 14.",
+   "image": "/images/categories/boys-wear.webp",
+   "parentSlug": "clothing"
+  },
+  {
+   "slug": "girls-wear",
+   "name": "Girls Wear",
+   "description": "Frocks, dresses, co-ords and jackets for girls aged 2 to 14.",
+   "image": "/images/categories/girls-wear.webp",
+   "parentSlug": "clothing"
+  },
+  {
+   "slug": "baby-infant",
+   "name": "Baby & Infant",
+   "description": "Soft cotton rompers, jhablas and sleepsuits for 0 to 24 months.",
+   "image": "/images/categories/baby-infant.webp",
+   "parentSlug": "clothing"
+  },
+  {
+   "slug": "ethnic-festive",
+   "name": "Ethnic & Festive",
+   "description": "Kurta sets, lehengas and festive wear for every celebration.",
+   "image": "/images/categories/ethnic-festive.webp",
+   "parentSlug": "clothing"
+  },
+  {
+   "slug": "womens-wear",
+   "name": "Women's Wear",
+   "description": "Kurtis, tops, night suits and essentials for women.",
+   "image": "/images/categories/womens-wear.webp",
+   "parentSlug": "clothing"
+  },
+  {
+   "slug": "school-shirts",
+   "name": "Shirts & Blouses",
+   "description": "White half and full sleeve school shirts in all sizes.",
+   "image": "/images/categories/school-shirts.webp",
+   "parentSlug": "uniforms"
+  },
+  {
+   "slug": "school-bottoms",
+   "name": "Trousers, Skirts & Pinafores",
+   "description": "Grey trousers, navy skirts and pinafores.",
+   "image": "/images/categories/school-bottoms.webp",
+   "parentSlug": "uniforms"
+  },
+  {
+   "slug": "school-sportswear",
+   "name": "Sports & PE Wear",
+   "description": "House-colour sports T-shirts and track pants.",
+   "image": "/images/categories/school-sportswear.webp",
+   "parentSlug": "uniforms"
+  },
+  {
+   "slug": "school-accessories",
+   "name": "Uniform Accessories",
+   "description": "Ties, belts, socks and sweaters.",
+   "image": "/images/categories/school-accessories.webp",
+   "parentSlug": "uniforms"
+  }
+ ],
+ "schools": [
+  {
+   "slug": "kendriya-vidyalaya-aurangabad-cantt",
+   "name": "Kendriya Vidyalaya, Aurangabad Cantt",
+   "area": "Padegaon",
+   "board": "CBSE",
+   "logo": "/images/schools/kendriya-vidyalaya-aurangabad-cantt.svg",
+   "description": null
+  },
+  {
+   "slug": "nath-valley-school",
+   "name": "Nath Valley School",
+   "area": "Paithan Road",
+   "board": "CBSE",
+   "logo": "/images/schools/nath-valley-school.webp",
+   "description": null
+  },
+  {
+   "slug": "stepping-stones-high-school",
+   "name": "Stepping Stones High School",
+   "area": "Jalgaon Road",
+   "board": "CBSE",
+   "logo": "/images/schools/stepping-stones-high-school.webp",
+   "description": null
+  },
+  {
+   "slug": "deogiri-global-academy",
+   "name": "Deogiri Global Academy",
+   "area": "Padampura",
+   "board": "CBSE",
+   "logo": "/images/schools/deogiri-global-academy.webp",
+   "description": null
+  },
+  {
+   "slug": "riverdale-high-school",
+   "name": "Riverdale High School",
+   "area": "Satara, Beed Bypass",
+   "board": "CBSE",
+   "logo": "/images/schools/riverdale-high-school.webp",
+   "description": null
+  },
+  {
+   "slug": "podar-international-school",
+   "name": "Podar International School",
+   "area": "Shahnoorwadi",
+   "board": "CBSE & ICSE",
+   "logo": "/images/schools/podar-international-school.webp",
+   "description": null
+  }
+ ],
+ "products": [
+  {
+   "slug": "boys-navy-pique-polo",
+   "name": "Boys Cotton Piqué Polo T-Shirt – Navy",
+   "description": "A breathable cotton piqué polo with a soft ribbed collar and two-button placket. Holds its shape wash after wash.",
+   "price": 549,
+   "salePrice": 449,
+   "images": [
+    "/images/products/boys-navy-pique-polo.webp"
+   ],
+   "category": "Boys Wear",
+   "categorySlug": "boys-wear",
+   "brand": "Crystal Readymade",
+   "inStock": true,
+   "quantity": 40,
+   "specifications": {
+    "Fabric": "100% cotton piqué",
+    "Fit": "Regular",
+    "Sizes": "2-3Y, 3-4Y, 5-6Y, 7-8Y, 9-10Y, 11-12Y, 13-14Y",
+    "Wash care": "Machine wash cold"
+   },
+   "reviews": [],
+   "school": null
+  },
+  {
+   "slug": "boys-printed-tee-pack",
+   "name": "Boys Printed Cotton T-Shirts (Pack of 2)",
+   "description": "Two soft round-neck T-shirts with playful prints, made for school-day evenings and weekends.",
+   "price": 699,
+   "salePrice": 599,
+   "images": [
+    "/images/products/boys-printed-tee-pack.webp"
+   ],
+   "category": "Boys Wear",
+   "categorySlug": "boys-wear",
+   "brand": "Crystal Readymade",
+   "inStock": true,
+   "quantity": 35,
+   "specifications": {
+    "Fabric": "100% cotton jersey",
+    "Fit": "Regular",
+    "Pack": "2 T-shirts",
+    "Sizes": "2-3Y, 3-4Y, 5-6Y, 7-8Y, 9-10Y, 11-12Y, 13-14Y"
+   },
+   "reviews": [],
+   "school": null
+  },
+  {
+   "slug": "boys-stretch-denim-jeans",
+   "name": "Boys Stretch Denim Jeans – Mid Blue",
+   "description": "Comfort-stretch denim with an adjustable inner waistband, so it fits right as they grow.",
+   "price": 899,
+   "salePrice": 749,
+   "images": [
+    "/images/products/boys-stretch-denim-jeans.webp"
+   ],
+   "category": "Boys Wear",
+   "categorySlug": "boys-wear",
+   "brand": "Crystal Readymade",
+   "inStock": true,
+   "quantity": 30,
+   "specifications": {
+    "Fabric": "Cotton denim with 2% elastane",
+    "Fit": "Slim",
+    "Waist": "Adjustable inner elastic",
+    "Sizes": "2-3Y, 3-4Y, 5-6Y, 7-8Y, 9-10Y, 11-12Y, 13-14Y"
+   },
+   "reviews": [],
+   "school": null
+  },
+  {
+   "slug": "boys-cotton-cargo-shorts",
+   "name": "Boys Cotton Cargo Shorts – Olive",
+   "description": "Easy pull-on cargo shorts with roomy side pockets for everyday play.",
+   "price": 599,
+   "salePrice": null,
+   "images": [
+    "/images/products/boys-cotton-cargo-shorts.webp"
+   ],
+   "category": "Boys Wear",
+   "categorySlug": "boys-wear",
+   "brand": "Crystal Readymade",
+   "inStock": true,
+   "quantity": 32,
+   "specifications": {
+    "Fabric": "100% cotton twill",
+    "Waist": "Elasticated with drawcord",
+    "Sizes": "2-3Y, 3-4Y, 5-6Y, 7-8Y, 9-10Y, 11-12Y, 13-14Y"
+   },
+   "reviews": [],
+   "school": null
+  },
+  {
+   "slug": "boys-checked-casual-shirt",
+   "name": "Boys Checked Casual Shirt – Red & Navy",
+   "description": "A smart full-sleeve checked shirt that works for outings, family functions and weekends.",
+   "price": 749,
+   "salePrice": 649,
+   "images": [
+    "/images/products/boys-checked-casual-shirt.webp"
+   ],
+   "category": "Boys Wear",
+   "categorySlug": "boys-wear",
+   "brand": "Crystal Readymade",
+   "inStock": true,
+   "quantity": 25,
+   "specifications": {
+    "Fabric": "100% cotton yarn-dyed check",
+    "Sleeve": "Full, roll-up tab",
+    "Sizes": "2-3Y, 3-4Y, 5-6Y, 7-8Y, 9-10Y, 11-12Y, 13-14Y"
+   },
+   "reviews": [],
+   "school": null
+  },
+  {
+   "slug": "boys-hoodie-jogger-set",
+   "name": "Boys Hooded Sweatshirt & Jogger Set – Grey",
+   "description": "A cosy fleece-backed hoodie with matching joggers for cool mornings and travel.",
+   "price": 1299,
+   "salePrice": 1099,
+   "images": [
+    "/images/products/boys-hoodie-jogger-set.webp"
+   ],
+   "category": "Boys Wear",
+   "categorySlug": "boys-wear",
+   "brand": "Crystal Readymade",
+   "inStock": true,
+   "quantity": 20,
+   "specifications": {
+    "Fabric": "Cotton-rich fleece",
+    "Set": "Hoodie + joggers",
+    "Sizes": "2-3Y, 3-4Y, 5-6Y, 7-8Y, 9-10Y, 11-12Y, 13-14Y"
+   },
+   "reviews": [],
+   "school": null
+  },
+  {
+   "slug": "girls-floral-cotton-frock",
+   "name": "Girls Floral Cotton Frock – Peach",
+   "description": "A light, twirly cotton frock with a soft floral print and a back tie-up sash.",
+   "price": 799,
+   "salePrice": 699,
+   "images": [
+    "/images/products/girls-floral-cotton-frock.webp"
+   ],
+   "category": "Girls Wear",
+   "categorySlug": "girls-wear",
+   "brand": "Crystal Readymade",
+   "inStock": true,
+   "quantity": 30,
+   "specifications": {
+    "Fabric": "100% cotton",
+    "Lining": "Cotton lined",
+    "Sizes": "2-3Y, 3-4Y, 5-6Y, 7-8Y, 9-10Y, 11-12Y, 13-14Y"
+   },
+   "reviews": [],
+   "school": null
+  },
+  {
+   "slug": "girls-denim-pinafore-dress",
+   "name": "Girls Denim Pinafore Dress",
+   "description": "A soft washed-denim pinafore with front pocket; layer it over any T-shirt.",
+   "price": 899,
+   "salePrice": null,
+   "images": [
+    "/images/products/girls-denim-pinafore-dress.webp"
+   ],
+   "category": "Girls Wear",
+   "categorySlug": "girls-wear",
+   "brand": "Crystal Readymade",
+   "inStock": true,
+   "quantity": 22,
+   "specifications": {
+    "Fabric": "Soft cotton denim",
+    "Closure": "Button straps",
+    "Sizes": "2-3Y, 3-4Y, 5-6Y, 7-8Y, 9-10Y, 11-12Y, 13-14Y"
+   },
+   "reviews": [],
+   "school": null
+  },
+  {
+   "slug": "girls-tee-leggings-set",
+   "name": "Girls T-Shirt & Leggings Set – Pink",
+   "description": "An easy everyday set: a printed cotton T-shirt with stretchy ankle-length leggings.",
+   "price": 649,
+   "salePrice": 549,
+   "images": [
+    "/images/products/girls-tee-leggings-set.webp"
+   ],
+   "category": "Girls Wear",
+   "categorySlug": "girls-wear",
+   "brand": "Crystal Readymade",
+   "inStock": true,
+   "quantity": 35,
+   "specifications": {
+    "Fabric": "Cotton jersey / cotton-lycra leggings",
+    "Set": "T-shirt + leggings",
+    "Sizes": "2-3Y, 3-4Y, 5-6Y, 7-8Y, 9-10Y, 11-12Y, 13-14Y"
+   },
+   "reviews": [],
+   "school": null
+  },
+  {
+   "slug": "girls-tulle-party-gown",
+   "name": "Girls Tulle Party Gown – Lilac",
+   "description": "A layered tulle gown with a shimmer bodice for birthdays and family functions.",
+   "price": 1899,
+   "salePrice": 1599,
+   "images": [
+    "/images/products/girls-tulle-party-gown.webp"
+   ],
+   "category": "Girls Wear",
+   "categorySlug": "girls-wear",
+   "brand": "Crystal Readymade",
+   "inStock": true,
+   "quantity": 12,
+   "specifications": {
+    "Fabric": "Tulle with satin lining",
+    "Closure": "Back zip",
+    "Sizes": "2-3Y, 3-4Y, 5-6Y, 7-8Y, 9-10Y, 11-12Y, 13-14Y"
+   },
+   "reviews": [],
+   "school": null
+  },
+  {
+   "slug": "girls-printed-coord-set",
+   "name": "Girls Printed Top & Shorts Co-ord",
+   "description": "A breezy matching top and shorts in soft printed cotton.",
+   "price": 699,
+   "salePrice": null,
+   "images": [
+    "/images/products/girls-printed-coord-set.webp"
+   ],
+   "category": "Girls Wear",
+   "categorySlug": "girls-wear",
+   "brand": "Crystal Readymade",
+   "inStock": true,
+   "quantity": 28,
+   "specifications": {
+    "Fabric": "100% cotton",
+    "Set": "Top + shorts",
+    "Sizes": "2-3Y, 3-4Y, 5-6Y, 7-8Y, 9-10Y, 11-12Y, 13-14Y"
+   },
+   "reviews": [],
+   "school": null
+  },
+  {
+   "slug": "girls-denim-jacket",
+   "name": "Girls Classic Denim Jacket",
+   "description": "A timeless button-front denim jacket that goes with frocks, jeans and leggings.",
+   "price": 1199,
+   "salePrice": 999,
+   "images": [
+    "/images/products/girls-denim-jacket.webp"
+   ],
+   "category": "Girls Wear",
+   "categorySlug": "girls-wear",
+   "brand": "Crystal Readymade",
+   "inStock": true,
+   "quantity": 18,
+   "specifications": {
+    "Fabric": "Cotton denim",
+    "Closure": "Button front",
+    "Sizes": "2-3Y, 3-4Y, 5-6Y, 7-8Y, 9-10Y, 11-12Y, 13-14Y"
+   },
+   "reviews": [],
+   "school": null
+  },
+  {
+   "slug": "baby-cotton-romper",
+   "name": "Baby Cotton Romper – Mint",
+   "description": "A soft cotton romper with snap buttons at the bottom for quick changes.",
+   "price": 499,
+   "salePrice": 399,
+   "images": [
+    "/images/products/baby-cotton-romper.webp"
+   ],
+   "category": "Baby & Infant",
+   "categorySlug": "baby-infant",
+   "brand": "Crystal Readymade",
+   "inStock": true,
+   "quantity": 30,
+   "specifications": {
+    "Fabric": "100% soft cotton",
+    "Closure": "Snap buttons",
+    "Sizes": "0-3M, 3-6M, 6-12M, 12-18M, 18-24M"
+   },
+   "reviews": [],
+   "school": null
+  },
+  {
+   "slug": "baby-jhabla-set",
+   "name": "Baby Cotton Jhabla Set (Pack of 3)",
+   "description": "Three gentle, breathable jhablas with front ties, ideal for newborns in Indian weather.",
+   "price": 599,
+   "salePrice": null,
+   "images": [
+    "/images/products/baby-jhabla-set.webp"
+   ],
+   "category": "Baby & Infant",
+   "categorySlug": "baby-infant",
+   "brand": "Crystal Readymade",
+   "inStock": true,
+   "quantity": 40,
+   "specifications": {
+    "Fabric": "100% muslin cotton",
+    "Pack": "3 jhablas",
+    "Sizes": "0-3M, 3-6M, 6-12M"
+   },
+   "reviews": [],
+   "school": null
+  },
+  {
+   "slug": "baby-footed-sleepsuit",
+   "name": "Baby Footed Sleepsuit – Sky Blue",
+   "description": "A full-length sleepsuit with covered feet to keep little ones cosy at night.",
+   "price": 549,
+   "salePrice": 449,
+   "images": [
+    "/images/products/baby-footed-sleepsuit.webp"
+   ],
+   "category": "Baby & Infant",
+   "categorySlug": "baby-infant",
+   "brand": "Crystal Readymade",
+   "inStock": true,
+   "quantity": 25,
+   "specifications": {
+    "Fabric": "Cotton interlock",
+    "Closure": "Front snaps",
+    "Sizes": "0-3M, 3-6M, 6-12M, 12-18M, 18-24M"
+   },
+   "reviews": [],
+   "school": null
+  },
+  {
+   "slug": "baby-girl-frock-bloomer",
+   "name": "Baby Girl Frock with Bloomer – Rose",
+   "description": "A sweet frill frock with matching bloomer for little outings.",
+   "price": 649,
+   "salePrice": null,
+   "images": [
+    "/images/products/baby-girl-frock-bloomer.webp"
+   ],
+   "category": "Baby & Infant",
+   "categorySlug": "baby-infant",
+   "brand": "Crystal Readymade",
+   "inStock": true,
+   "quantity": 22,
+   "specifications": {
+    "Fabric": "100% cotton",
+    "Set": "Frock + bloomer",
+    "Sizes": "0-3M, 3-6M, 6-12M, 12-18M, 18-24M"
+   },
+   "reviews": [],
+   "school": null
+  },
+  {
+   "slug": "baby-hooded-fleece-jacket",
+   "name": "Baby Hooded Fleece Jacket – Cream",
+   "description": "A soft zip-up fleece jacket with ear-detail hood for chilly days.",
+   "price": 799,
+   "salePrice": 699,
+   "images": [
+    "/images/products/baby-hooded-fleece-jacket.webp"
+   ],
+   "category": "Baby & Infant",
+   "categorySlug": "baby-infant",
+   "brand": "Crystal Readymade",
+   "inStock": true,
+   "quantity": 18,
+   "specifications": {
+    "Fabric": "Polyester fleece, cotton lined",
+    "Closure": "Zip",
+    "Sizes": "0-3M, 3-6M, 6-12M, 12-18M, 18-24M"
+   },
+   "reviews": [],
+   "school": null
+  },
+  {
+   "slug": "boys-kurta-pyjama-set",
+   "name": "Boys Cotton Kurta Pyjama Set – Cream",
+   "description": "A classic cream kurta with subtle self-design and matching pyjama, comfortable for long celebrations.",
+   "price": 999,
+   "salePrice": 849,
+   "images": [
+    "/images/products/boys-kurta-pyjama-set.webp"
+   ],
+   "category": "Ethnic & Festive",
+   "categorySlug": "ethnic-festive",
+   "brand": "Crystal Readymade",
+   "inStock": true,
+   "quantity": 25,
+   "specifications": {
+    "Fabric": "Cotton",
+    "Set": "Kurta + pyjama",
+    "Sizes": "2-3Y, 3-4Y, 5-6Y, 7-8Y, 9-10Y, 11-12Y, 13-14Y"
+   },
+   "reviews": [],
+   "school": null
+  },
+  {
+   "slug": "boys-kurta-nehru-jacket-set",
+   "name": "Boys Kurta with Nehru Jacket Set – Maroon",
+   "description": "A festive three-piece set: kurta, pyjama and a richly textured maroon Nehru jacket.",
+   "price": 1799,
+   "salePrice": 1499,
+   "images": [
+    "/images/products/boys-kurta-nehru-jacket-set.webp"
+   ],
+   "category": "Ethnic & Festive",
+   "categorySlug": "ethnic-festive",
+   "brand": "Crystal Readymade",
+   "inStock": true,
+   "quantity": 15,
+   "specifications": {
+    "Fabric": "Cotton silk blend",
+    "Set": "Kurta + jacket + pyjama",
+    "Sizes": "2-3Y, 3-4Y, 5-6Y, 7-8Y, 9-10Y, 11-12Y, 13-14Y"
+   },
+   "reviews": [],
+   "school": null
+  },
+  {
+   "slug": "girls-lehenga-choli",
+   "name": "Girls Lehenga Choli with Dupatta – Rani Pink",
+   "description": "A flared lehenga with golden border, matching choli and a sheer dupatta for weddings and festivals.",
+   "price": 2499,
+   "salePrice": 1999,
+   "images": [
+    "/images/products/girls-lehenga-choli.webp"
+   ],
+   "category": "Ethnic & Festive",
+   "categorySlug": "ethnic-festive",
+   "brand": "Crystal Readymade",
+   "inStock": true,
+   "quantity": 10,
+   "specifications": {
+    "Fabric": "Art silk with net dupatta",
+    "Set": "Lehenga + choli + dupatta",
+    "Sizes": "2-3Y, 3-4Y, 5-6Y, 7-8Y, 9-10Y, 11-12Y, 13-14Y"
+   },
+   "reviews": [],
+   "school": null
+  },
+  {
+   "slug": "girls-anarkali-kurta-set",
+   "name": "Girls Anarkali Kurta with Leggings – Mustard",
+   "description": "A flowing Anarkali kurta with delicate neckline work, paired with leggings.",
+   "price": 1299,
+   "salePrice": null,
+   "images": [
+    "/images/products/girls-anarkali-kurta-set.webp"
+   ],
+   "category": "Ethnic & Festive",
+   "categorySlug": "ethnic-festive",
+   "brand": "Crystal Readymade",
+   "inStock": true,
+   "quantity": 18,
+   "specifications": {
+    "Fabric": "Cotton blend",
+    "Set": "Kurta + leggings",
+    "Sizes": "2-3Y, 3-4Y, 5-6Y, 7-8Y, 9-10Y, 11-12Y, 13-14Y"
+   },
+   "reviews": [],
+   "school": null
+  },
+  {
+   "slug": "girls-sharara-set",
+   "name": "Girls Kurti & Sharara Set – Mint",
+   "description": "A short embroidered kurti with flared sharara pants and dupatta.",
+   "price": 1599,
+   "salePrice": 1399,
+   "images": [
+    "/images/products/girls-sharara-set.webp"
+   ],
+   "category": "Ethnic & Festive",
+   "categorySlug": "ethnic-festive",
+   "brand": "Crystal Readymade",
+   "inStock": true,
+   "quantity": 14,
+   "specifications": {
+    "Fabric": "Georgette blend",
+    "Set": "Kurti + sharara + dupatta",
+    "Sizes": "2-3Y, 3-4Y, 5-6Y, 7-8Y, 9-10Y, 11-12Y, 13-14Y"
+   },
+   "reviews": [],
+   "school": null
+  },
+  {
+   "slug": "womens-embroidered-kurta-set",
+   "name": "Women's Embroidered Kurta Set – Teal",
+   "description": "A straight kurta with thread embroidery, matching pants and dupatta for festive days.",
+   "price": 1999,
+   "salePrice": 1699,
+   "images": [
+    "/images/products/womens-embroidered-kurta-set.webp"
+   ],
+   "category": "Ethnic & Festive",
+   "categorySlug": "ethnic-festive",
+   "brand": "Crystal Readymade",
+   "inStock": true,
+   "quantity": 16,
+   "specifications": {
+    "Fabric": "Rayon",
+    "Set": "Kurta + pants + dupatta",
+    "Sizes": "S, M, L, XL, XXL"
+   },
+   "reviews": [],
+   "school": null
+  },
+  {
+   "slug": "womens-printed-cotton-kurti",
+   "name": "Women's Printed Cotton Kurti – Indigo",
+   "description": "An everyday straight kurti in breathable cotton with a classic indigo print.",
+   "price": 799,
+   "salePrice": 649,
+   "images": [
+    "/images/products/womens-printed-cotton-kurti.webp"
+   ],
+   "category": "Women's Wear",
+   "categorySlug": "womens-wear",
+   "brand": "Crystal Readymade",
+   "inStock": true,
+   "quantity": 30,
+   "specifications": {
+    "Fabric": "100% cotton",
+    "Length": "Knee length",
+    "Sizes": "S, M, L, XL, XXL"
+   },
+   "reviews": [],
+   "school": null
+  },
+  {
+   "slug": "womens-rayon-palazzo",
+   "name": "Women's Rayon Palazzo Pants – Black",
+   "description": "Flowy, comfortable palazzo pants with an elastic waist; pairs with any kurti.",
+   "price": 599,
+   "salePrice": null,
+   "images": [
+    "/images/products/womens-rayon-palazzo.webp"
+   ],
+   "category": "Women's Wear",
+   "categorySlug": "womens-wear",
+   "brand": "Crystal Readymade",
+   "inStock": true,
+   "quantity": 35,
+   "specifications": {
+    "Fabric": "Rayon",
+    "Waist": "Elastic with drawstring",
+    "Sizes": "S, M, L, XL, XXL"
+   },
+   "reviews": [],
+   "school": null
+  },
+  {
+   "slug": "womens-casual-top",
+   "name": "Women's Casual Top – Rust",
+   "description": "A relaxed-fit top with puff sleeves, easy to dress up or down.",
+   "price": 699,
+   "salePrice": null,
+   "images": [
+    "/images/products/womens-casual-top.webp"
+   ],
+   "category": "Women's Wear",
+   "categorySlug": "womens-wear",
+   "brand": "Crystal Readymade",
+   "inStock": true,
+   "quantity": 25,
+   "specifications": {
+    "Fabric": "Viscose blend",
+    "Fit": "Relaxed",
+    "Sizes": "S, M, L, XL, XXL"
+   },
+   "reviews": [],
+   "school": null
+  },
+  {
+   "slug": "womens-cotton-night-suit",
+   "name": "Women's Cotton Night Suit – Lavender",
+   "description": "A soft printed cotton shirt-and-pyjama night suit for restful sleep.",
+   "price": 899,
+   "salePrice": 749,
+   "images": [
+    "/images/products/womens-cotton-night-suit.webp"
+   ],
+   "category": "Women's Wear",
+   "categorySlug": "womens-wear",
+   "brand": "Crystal Readymade",
+   "inStock": true,
+   "quantity": 20,
+   "specifications": {
+    "Fabric": "100% cotton",
+    "Set": "Shirt + pyjama",
+    "Sizes": "S, M, L, XL, XXL"
+   },
+   "reviews": [],
+   "school": null
+  },
+  {
+   "slug": "womens-leggings-pack",
+   "name": "Women's Ankle-Length Leggings (Pack of 2)",
+   "description": "Stretchy, opaque cotton-lycra leggings in two everyday shades.",
+   "price": 499,
+   "salePrice": null,
+   "images": [
+    "/images/products/womens-leggings-pack.webp"
+   ],
+   "category": "Women's Wear",
+   "categorySlug": "womens-wear",
+   "brand": "Crystal Readymade",
+   "inStock": true,
+   "quantity": 40,
+   "specifications": {
+    "Fabric": "Cotton lycra",
+    "Pack": "2 leggings",
+    "Sizes": "S, M, L, XL, XXL"
+   },
+   "reviews": [],
+   "school": null
+  },
+  {
+   "slug": "school-shirt-white-half-sleeve",
+   "name": "School Shirt – White, Half Sleeve",
+   "description": "A crisp, easy-iron white school shirt with a pocket. Available in all school sizes.",
+   "price": 399,
+   "salePrice": null,
+   "images": [
+    "/images/products/school-shirt-white-half-sleeve.webp"
+   ],
+   "category": "Shirts & Blouses",
+   "categorySlug": "school-shirts",
+   "brand": "Crystal Readymade",
+   "inStock": true,
+   "quantity": 80,
+   "specifications": {
+    "Fabric": "Poly-cotton, easy iron",
+    "Sizes": "20, 22, 24, 26, 28, 30, 32, 34, 36, 38, 40"
+   },
+   "reviews": [],
+   "school": null
+  },
+  {
+   "slug": "school-shirt-white-full-sleeve",
+   "name": "School Shirt – White, Full Sleeve",
+   "description": "A full-sleeve white school shirt with buttoned cuffs for winter and formal days.",
+   "price": 449,
+   "salePrice": null,
+   "images": [
+    "/images/products/school-shirt-white-full-sleeve.webp"
+   ],
+   "category": "Shirts & Blouses",
+   "categorySlug": "school-shirts",
+   "brand": "Crystal Readymade",
+   "inStock": true,
+   "quantity": 60,
+   "specifications": {
+    "Fabric": "Poly-cotton, easy iron",
+    "Sizes": "20, 22, 24, 26, 28, 30, 32, 34, 36, 38, 40"
+   },
+   "reviews": [],
+   "school": null
+  },
+  {
+   "slug": "school-trousers-grey",
+   "name": "School Trousers – Grey",
+   "description": "Durable grey school trousers with an adjustable waist and reinforced pockets.",
+   "price": 549,
+   "salePrice": null,
+   "images": [
+    "/images/products/school-trousers-grey.webp"
+   ],
+   "category": "Trousers, Skirts & Pinafores",
+   "categorySlug": "school-bottoms",
+   "brand": "Crystal Readymade",
+   "inStock": true,
+   "quantity": 60,
+   "specifications": {
+    "Fabric": "Poly-viscose",
+    "Waist": "Adjustable",
+    "Sizes": "20, 22, 24, 26, 28, 30, 32, 34, 36, 38, 40"
+   },
+   "reviews": [],
+   "school": null
+  },
+  {
+   "slug": "school-pinafore-navy",
+   "name": "School Pinafore – Navy",
+   "description": "A box-pleated navy pinafore that stays neat through the school day.",
+   "price": 599,
+   "salePrice": null,
+   "images": [
+    "/images/products/school-pinafore-navy.webp"
+   ],
+   "category": "Trousers, Skirts & Pinafores",
+   "categorySlug": "school-bottoms",
+   "brand": "Crystal Readymade",
+   "inStock": true,
+   "quantity": 40,
+   "specifications": {
+    "Fabric": "Poly-viscose",
+    "Sizes": "20, 22, 24, 26, 28, 30, 32, 34, 36, 38, 40"
+   },
+   "reviews": [],
+   "school": null
+  },
+  {
+   "slug": "school-skirt-navy-pleated",
+   "name": "School Pleated Skirt – Navy",
+   "description": "A knife-pleated navy skirt with an adjustable waist.",
+   "price": 499,
+   "salePrice": null,
+   "images": [
+    "/images/products/school-skirt-navy-pleated.webp"
+   ],
+   "category": "Trousers, Skirts & Pinafores",
+   "categorySlug": "school-bottoms",
+   "brand": "Crystal Readymade",
+   "inStock": true,
+   "quantity": 45,
+   "specifications": {
+    "Fabric": "Poly-viscose",
+    "Waist": "Adjustable",
+    "Sizes": "20, 22, 24, 26, 28, 30, 32, 34, 36, 38, 40"
+   },
+   "reviews": [],
+   "school": null
+  },
+  {
+   "slug": "school-sports-tshirt",
+   "name": "School Sports T-Shirt – House Colours",
+   "description": "A quick-dry sports T-shirt available in red, blue, green and yellow house colours.",
+   "price": 349,
+   "salePrice": null,
+   "images": [
+    "/images/products/school-sports-tshirt.webp"
+   ],
+   "category": "Sports & PE Wear",
+   "categorySlug": "school-sportswear",
+   "brand": "Crystal Readymade",
+   "inStock": true,
+   "quantity": 100,
+   "specifications": {
+    "Fabric": "Quick-dry polyester",
+    "Colours": "Red, Blue, Green, Yellow",
+    "Sizes": "20, 22, 24, 26, 28, 30, 32, 34, 36, 38, 40"
+   },
+   "reviews": [],
+   "school": null
+  },
+  {
+   "slug": "school-track-pants-navy",
+   "name": "School Track Pants – Navy",
+   "description": "Comfortable navy track pants with white side piping for PE and sports days.",
+   "price": 549,
+   "salePrice": null,
+   "images": [
+    "/images/products/school-track-pants-navy.webp"
+   ],
+   "category": "Sports & PE Wear",
+   "categorySlug": "school-sportswear",
+   "brand": "Crystal Readymade",
+   "inStock": true,
+   "quantity": 60,
+   "specifications": {
+    "Fabric": "Polyester knit",
+    "Waist": "Elastic with drawcord",
+    "Sizes": "20, 22, 24, 26, 28, 30, 32, 34, 36, 38, 40"
+   },
+   "reviews": [],
+   "school": null
+  },
+  {
+   "slug": "school-tie-belt-set",
+   "name": "School Tie & Belt Set – Navy",
+   "description": "A ready-knot navy tie with an adjustable black school belt.",
+   "price": 249,
+   "salePrice": null,
+   "images": [
+    "/images/products/school-tie-belt-set.webp"
+   ],
+   "category": "Uniform Accessories",
+   "categorySlug": "school-accessories",
+   "brand": "Crystal Readymade",
+   "inStock": true,
+   "quantity": 80,
+   "specifications": {
+    "Includes": "1 tie + 1 belt",
+    "Tie": "Elastic ready-knot"
+   },
+   "reviews": [],
+   "school": null
+  },
+  {
+   "slug": "school-socks-pack",
+   "name": "School Socks – White (Pack of 3)",
+   "description": "Cushioned cotton school socks that stay up all day.",
+   "price": 199,
+   "salePrice": null,
+   "images": [
+    "/images/products/school-socks-pack.webp"
+   ],
+   "category": "Uniform Accessories",
+   "categorySlug": "school-accessories",
+   "brand": "Crystal Readymade",
+   "inStock": true,
+   "quantity": 120,
+   "specifications": {
+    "Fabric": "Cotton blend",
+    "Pack": "3 pairs",
+    "Sizes": "Small, Medium, Large"
+   },
+   "reviews": [],
+   "school": null
+  },
+  {
+   "slug": "school-v-neck-sweater-navy",
+   "name": "School V-Neck Sweater – Navy",
+   "description": "A warm full-sleeve V-neck sweater for the winter term.",
+   "price": 799,
+   "salePrice": 699,
+   "images": [
+    "/images/products/school-v-neck-sweater-navy.webp"
+   ],
+   "category": "Uniform Accessories",
+   "categorySlug": "school-accessories",
+   "brand": "Crystal Readymade",
+   "inStock": true,
+   "quantity": 40,
+   "specifications": {
+    "Fabric": "Acrylic wool blend",
+    "Sizes": "20, 22, 24, 26, 28, 30, 32, 34, 36, 38, 40"
+   },
+   "reviews": [],
+   "school": null
+  },
+  {
+   "slug": "kendriya-vidyalaya-aurangabad-cantt-shirt-half",
+   "name": "Kendriya Vidyalaya, Aurangabad Cantt – Half Sleeve Shirt",
+   "description": "Half Sleeve Shirt for Kendriya Vidyalaya, Aurangabad Cantt students, in all sizes. Made to the school's uniform pattern; ask us at the Gulmandi store if the uniform has changed this year.",
+   "price": 379,
+   "salePrice": null,
+   "images": [
+    "/images/products/school-shirt-white-half-sleeve.webp"
+   ],
+   "category": "Shirts & Blouses",
+   "categorySlug": "school-shirts",
+   "brand": "Crystal Readymade",
+   "inStock": true,
+   "quantity": 20,
+   "specifications": {
+    "Fabric": "Poly-cotton, easy iron",
+    "Sizes": "20, 22, 24, 26, 28, 30, 32, 34, 36, 38, 40"
+   },
+   "reviews": [],
+   "school": {
+    "slug": "kendriya-vidyalaya-aurangabad-cantt",
+    "name": "Kendriya Vidyalaya, Aurangabad Cantt"
+   }
+  },
+  {
+   "slug": "kendriya-vidyalaya-aurangabad-cantt-trousers",
+   "name": "Kendriya Vidyalaya, Aurangabad Cantt – Trousers",
+   "description": "Trousers for Kendriya Vidyalaya, Aurangabad Cantt students, in all sizes. Made to the school's uniform pattern; ask us at the Gulmandi store if the uniform has changed this year.",
+   "price": 509,
+   "salePrice": null,
+   "images": [
+    "/images/products/school-trousers-grey.webp"
+   ],
+   "category": "Trousers, Skirts & Pinafores",
+   "categorySlug": "school-bottoms",
+   "brand": "Crystal Readymade",
+   "inStock": true,
+   "quantity": 31,
+   "specifications": {
+    "Fabric": "Poly-viscose",
+    "Waist": "Adjustable",
+    "Sizes": "20, 22, 24, 26, 28, 30, 32, 34, 36, 38, 40"
+   },
+   "reviews": [],
+   "school": {
+    "slug": "kendriya-vidyalaya-aurangabad-cantt",
+    "name": "Kendriya Vidyalaya, Aurangabad Cantt"
+   }
+  },
+  {
+   "slug": "kendriya-vidyalaya-aurangabad-cantt-skirt",
+   "name": "Kendriya Vidyalaya, Aurangabad Cantt – Pleated Skirt",
+   "description": "Pleated Skirt for Kendriya Vidyalaya, Aurangabad Cantt students, in all sizes. Made to the school's uniform pattern; ask us at the Gulmandi store if the uniform has changed this year.",
+   "price": 469,
+   "salePrice": null,
+   "images": [
+    "/images/products/school-skirt-navy-pleated.webp"
+   ],
+   "category": "Trousers, Skirts & Pinafores",
+   "categorySlug": "school-bottoms",
+   "brand": "Crystal Readymade",
+   "inStock": true,
+   "quantity": 42,
+   "specifications": {
+    "Fabric": "Poly-viscose",
+    "Waist": "Adjustable",
+    "Sizes": "20, 22, 24, 26, 28, 30, 32, 34, 36, 38, 40"
+   },
+   "reviews": [],
+   "school": {
+    "slug": "kendriya-vidyalaya-aurangabad-cantt",
+    "name": "Kendriya Vidyalaya, Aurangabad Cantt"
+   }
+  },
+  {
+   "slug": "kendriya-vidyalaya-aurangabad-cantt-tie",
+   "name": "Kendriya Vidyalaya, Aurangabad Cantt – Tie",
+   "description": "Tie for Kendriya Vidyalaya, Aurangabad Cantt students, in all sizes. Made to the school's uniform pattern; ask us at the Gulmandi store if the uniform has changed this year.",
+   "price": 139,
+   "salePrice": null,
+   "images": [
+    "/images/products/school-tie-belt-set.webp"
+   ],
+   "category": "Uniform Accessories",
+   "categorySlug": "school-accessories",
+   "brand": "Crystal Readymade",
+   "inStock": true,
+   "quantity": 53,
+   "specifications": {
+    "Tie": "Elastic ready-knot",
+    "Sizes": "Junior, Senior"
+   },
+   "reviews": [],
+   "school": {
+    "slug": "kendriya-vidyalaya-aurangabad-cantt",
+    "name": "Kendriya Vidyalaya, Aurangabad Cantt"
+   }
+  },
+  {
+   "slug": "kendriya-vidyalaya-aurangabad-cantt-belt",
+   "name": "Kendriya Vidyalaya, Aurangabad Cantt – Belt",
+   "description": "Belt for Kendriya Vidyalaya, Aurangabad Cantt students, in all sizes. Made to the school's uniform pattern; ask us at the Gulmandi store if the uniform has changed this year.",
+   "price": 169,
+   "salePrice": null,
+   "images": [
+    "/images/products/school-tie-belt-set.webp"
+   ],
+   "category": "Uniform Accessories",
+   "categorySlug": "school-accessories",
+   "brand": "Crystal Readymade",
+   "inStock": true,
+   "quantity": 23,
+   "specifications": {
+    "Buckle": "Metal",
+    "Sizes": "Small, Medium, Large"
+   },
+   "reviews": [],
+   "school": {
+    "slug": "kendriya-vidyalaya-aurangabad-cantt",
+    "name": "Kendriya Vidyalaya, Aurangabad Cantt"
+   }
+  },
+  {
+   "slug": "kendriya-vidyalaya-aurangabad-cantt-sports-tshirt",
+   "name": "Kendriya Vidyalaya, Aurangabad Cantt – Sports T-Shirt",
+   "description": "Sports T-Shirt for Kendriya Vidyalaya, Aurangabad Cantt students, in all sizes. Made to the school's uniform pattern; ask us at the Gulmandi store if the uniform has changed this year.",
+   "price": 329,
+   "salePrice": null,
+   "images": [
+    "/images/products/school-sports-tshirt.webp"
+   ],
+   "category": "Sports & PE Wear",
+   "categorySlug": "school-sportswear",
+   "brand": "Crystal Readymade",
+   "inStock": true,
+   "quantity": 34,
+   "specifications": {
+    "Fabric": "Quick-dry polyester",
+    "Sizes": "20, 22, 24, 26, 28, 30, 32, 34, 36, 38, 40"
+   },
+   "reviews": [],
+   "school": {
+    "slug": "kendriya-vidyalaya-aurangabad-cantt",
+    "name": "Kendriya Vidyalaya, Aurangabad Cantt"
+   }
+  },
+  {
+   "slug": "nath-valley-school-shirt-full",
+   "name": "Nath Valley School – Full Sleeve Shirt",
+   "description": "Full Sleeve Shirt for Nath Valley School students, in all sizes. Made to the school's uniform pattern; ask us at the Gulmandi store if the uniform has changed this year.",
+   "price": 519,
+   "salePrice": null,
+   "images": [
+    "/images/products/school-shirt-white-full-sleeve.webp"
+   ],
+   "category": "Shirts & Blouses",
+   "categorySlug": "school-shirts",
+   "brand": "Crystal Readymade",
+   "inStock": true,
+   "quantity": 27,
+   "specifications": {
+    "Fabric": "Poly-cotton, easy iron",
+    "Sizes": "20, 22, 24, 26, 28, 30, 32, 34, 36, 38, 40"
+   },
+   "reviews": [],
+   "school": {
+    "slug": "nath-valley-school",
+    "name": "Nath Valley School"
+   }
+  },
+  {
+   "slug": "nath-valley-school-trousers",
+   "name": "Nath Valley School – Trousers",
+   "description": "Trousers for Nath Valley School students, in all sizes. Made to the school's uniform pattern; ask us at the Gulmandi store if the uniform has changed this year.",
+   "price": 589,
+   "salePrice": null,
+   "images": [
+    "/images/products/school-trousers-grey.webp"
+   ],
+   "category": "Trousers, Skirts & Pinafores",
+   "categorySlug": "school-bottoms",
+   "brand": "Crystal Readymade",
+   "inStock": true,
+   "quantity": 38,
+   "specifications": {
+    "Fabric": "Poly-viscose",
+    "Waist": "Adjustable",
+    "Sizes": "20, 22, 24, 26, 28, 30, 32, 34, 36, 38, 40"
+   },
+   "reviews": [],
+   "school": {
+    "slug": "nath-valley-school",
+    "name": "Nath Valley School"
+   }
+  },
+  {
+   "slug": "nath-valley-school-skirt",
+   "name": "Nath Valley School – Pleated Skirt",
+   "description": "Pleated Skirt for Nath Valley School students, in all sizes. Made to the school's uniform pattern; ask us at the Gulmandi store if the uniform has changed this year.",
+   "price": 549,
+   "salePrice": null,
+   "images": [
+    "/images/products/school-skirt-navy-pleated.webp"
+   ],
+   "category": "Trousers, Skirts & Pinafores",
+   "categorySlug": "school-bottoms",
+   "brand": "Crystal Readymade",
+   "inStock": true,
+   "quantity": 49,
+   "specifications": {
+    "Fabric": "Poly-viscose",
+    "Waist": "Adjustable",
+    "Sizes": "20, 22, 24, 26, 28, 30, 32, 34, 36, 38, 40"
+   },
+   "reviews": [],
+   "school": {
+    "slug": "nath-valley-school",
+    "name": "Nath Valley School"
+   }
+  },
+  {
+   "slug": "nath-valley-school-tie",
+   "name": "Nath Valley School – Tie",
+   "description": "Tie for Nath Valley School students, in all sizes. Made to the school's uniform pattern; ask us at the Gulmandi store if the uniform has changed this year.",
+   "price": 179,
+   "salePrice": null,
+   "images": [
+    "/images/products/school-tie-belt-set.webp"
+   ],
+   "category": "Uniform Accessories",
+   "categorySlug": "school-accessories",
+   "brand": "Crystal Readymade",
+   "inStock": true,
+   "quantity": 60,
+   "specifications": {
+    "Tie": "Elastic ready-knot",
+    "Sizes": "Junior, Senior"
+   },
+   "reviews": [],
+   "school": {
+    "slug": "nath-valley-school",
+    "name": "Nath Valley School"
+   }
+  },
+  {
+   "slug": "nath-valley-school-sweater",
+   "name": "Nath Valley School – V-Neck Sweater",
+   "description": "V-Neck Sweater for Nath Valley School students, in all sizes. Made to the school's uniform pattern; ask us at the Gulmandi store if the uniform has changed this year.",
+   "price": 859,
+   "salePrice": null,
+   "images": [
+    "/images/products/school-v-neck-sweater-navy.webp"
+   ],
+   "category": "Uniform Accessories",
+   "categorySlug": "school-accessories",
+   "brand": "Crystal Readymade",
+   "inStock": true,
+   "quantity": 30,
+   "specifications": {
+    "Fabric": "Acrylic wool blend",
+    "Sizes": "20, 22, 24, 26, 28, 30, 32, 34, 36, 38, 40"
+   },
+   "reviews": [],
+   "school": {
+    "slug": "nath-valley-school",
+    "name": "Nath Valley School"
+   }
+  },
+  {
+   "slug": "nath-valley-school-track-pants",
+   "name": "Nath Valley School – Track Pants",
+   "description": "Track Pants for Nath Valley School students, in all sizes. Made to the school's uniform pattern; ask us at the Gulmandi store if the uniform has changed this year.",
+   "price": 589,
+   "salePrice": null,
+   "images": [
+    "/images/products/school-track-pants-navy.webp"
+   ],
+   "category": "Sports & PE Wear",
+   "categorySlug": "school-sportswear",
+   "brand": "Crystal Readymade",
+   "inStock": true,
+   "quantity": 41,
+   "specifications": {
+    "Fabric": "Polyester knit",
+    "Waist": "Elastic with drawcord",
+    "Sizes": "20, 22, 24, 26, 28, 30, 32, 34, 36, 38, 40"
+   },
+   "reviews": [],
+   "school": {
+    "slug": "nath-valley-school",
+    "name": "Nath Valley School"
+   }
+  },
+  {
+   "slug": "stepping-stones-high-school-shirt-half",
+   "name": "Stepping Stones High School – Half Sleeve Shirt",
+   "description": "Half Sleeve Shirt for Stepping Stones High School students, in all sizes. Made to the school's uniform pattern; ask us at the Gulmandi store if the uniform has changed this year.",
+   "price": 429,
+   "salePrice": null,
+   "images": [
+    "/images/products/school-shirt-white-half-sleeve.webp"
+   ],
+   "category": "Shirts & Blouses",
+   "categorySlug": "school-shirts",
+   "brand": "Crystal Readymade",
+   "inStock": true,
+   "quantity": 34,
+   "specifications": {
+    "Fabric": "Poly-cotton, easy iron",
+    "Sizes": "20, 22, 24, 26, 28, 30, 32, 34, 36, 38, 40"
+   },
+   "reviews": [],
+   "school": {
+    "slug": "stepping-stones-high-school",
+    "name": "Stepping Stones High School"
+   }
+  },
+  {
+   "slug": "stepping-stones-high-school-trousers",
+   "name": "Stepping Stones High School – Trousers",
+   "description": "Trousers for Stepping Stones High School students, in all sizes. Made to the school's uniform pattern; ask us at the Gulmandi store if the uniform has changed this year.",
+   "price": 559,
+   "salePrice": null,
+   "images": [
+    "/images/products/school-trousers-grey.webp"
+   ],
+   "category": "Trousers, Skirts & Pinafores",
+   "categorySlug": "school-bottoms",
+   "brand": "Crystal Readymade",
+   "inStock": true,
+   "quantity": 45,
+   "specifications": {
+    "Fabric": "Poly-viscose",
+    "Waist": "Adjustable",
+    "Sizes": "20, 22, 24, 26, 28, 30, 32, 34, 36, 38, 40"
+   },
+   "reviews": [],
+   "school": {
+    "slug": "stepping-stones-high-school",
+    "name": "Stepping Stones High School"
+   }
+  },
+  {
+   "slug": "stepping-stones-high-school-pinafore",
+   "name": "Stepping Stones High School – Pinafore",
+   "description": "Pinafore for Stepping Stones High School students, in all sizes. Made to the school's uniform pattern; ask us at the Gulmandi store if the uniform has changed this year.",
+   "price": 609,
+   "salePrice": null,
+   "images": [
+    "/images/products/school-pinafore-navy.webp"
+   ],
+   "category": "Trousers, Skirts & Pinafores",
+   "categorySlug": "school-bottoms",
+   "brand": "Crystal Readymade",
+   "inStock": true,
+   "quantity": 56,
+   "specifications": {
+    "Fabric": "Poly-viscose",
+    "Sizes": "20, 22, 24, 26, 28, 30, 32, 34, 36, 38, 40"
+   },
+   "reviews": [],
+   "school": {
+    "slug": "stepping-stones-high-school",
+    "name": "Stepping Stones High School"
+   }
+  },
+  {
+   "slug": "stepping-stones-high-school-tie",
+   "name": "Stepping Stones High School – Tie",
+   "description": "Tie for Stepping Stones High School students, in all sizes. Made to the school's uniform pattern; ask us at the Gulmandi store if the uniform has changed this year.",
+   "price": 159,
+   "salePrice": null,
+   "images": [
+    "/images/products/school-tie-belt-set.webp"
+   ],
+   "category": "Uniform Accessories",
+   "categorySlug": "school-accessories",
+   "brand": "Crystal Readymade",
+   "inStock": true,
+   "quantity": 26,
+   "specifications": {
+    "Tie": "Elastic ready-knot",
+    "Sizes": "Junior, Senior"
+   },
+   "reviews": [],
+   "school": {
+    "slug": "stepping-stones-high-school",
+    "name": "Stepping Stones High School"
+   }
+  },
+  {
+   "slug": "stepping-stones-high-school-sports-tshirt",
+   "name": "Stepping Stones High School – Sports T-Shirt",
+   "description": "Sports T-Shirt for Stepping Stones High School students, in all sizes. Made to the school's uniform pattern; ask us at the Gulmandi store if the uniform has changed this year.",
+   "price": 379,
+   "salePrice": null,
+   "images": [
+    "/images/products/school-sports-tshirt.webp"
+   ],
+   "category": "Sports & PE Wear",
+   "categorySlug": "school-sportswear",
+   "brand": "Crystal Readymade",
+   "inStock": true,
+   "quantity": 37,
+   "specifications": {
+    "Fabric": "Quick-dry polyester",
+    "Sizes": "20, 22, 24, 26, 28, 30, 32, 34, 36, 38, 40"
+   },
+   "reviews": [],
+   "school": {
+    "slug": "stepping-stones-high-school",
+    "name": "Stepping Stones High School"
+   }
+  },
+  {
+   "slug": "deogiri-global-academy-shirt-half",
+   "name": "Deogiri Global Academy – Half Sleeve Shirt",
+   "description": "Half Sleeve Shirt for Deogiri Global Academy students, in all sizes. Made to the school's uniform pattern; ask us at the Gulmandi store if the uniform has changed this year.",
+   "price": 409,
+   "salePrice": null,
+   "images": [
+    "/images/products/school-shirt-white-half-sleeve.webp"
+   ],
+   "category": "Shirts & Blouses",
+   "categorySlug": "school-shirts",
+   "brand": "Crystal Readymade",
+   "inStock": true,
+   "quantity": 41,
+   "specifications": {
+    "Fabric": "Poly-cotton, easy iron",
+    "Sizes": "20, 22, 24, 26, 28, 30, 32, 34, 36, 38, 40"
+   },
+   "reviews": [],
+   "school": {
+    "slug": "deogiri-global-academy",
+    "name": "Deogiri Global Academy"
+   }
+  },
+  {
+   "slug": "deogiri-global-academy-trousers",
+   "name": "Deogiri Global Academy – Trousers",
+   "description": "Trousers for Deogiri Global Academy students, in all sizes. Made to the school's uniform pattern; ask us at the Gulmandi store if the uniform has changed this year.",
+   "price": 539,
+   "salePrice": null,
+   "images": [
+    "/images/products/school-trousers-grey.webp"
+   ],
+   "category": "Trousers, Skirts & Pinafores",
+   "categorySlug": "school-bottoms",
+   "brand": "Crystal Readymade",
+   "inStock": true,
+   "quantity": 52,
+   "specifications": {
+    "Fabric": "Poly-viscose",
+    "Waist": "Adjustable",
+    "Sizes": "20, 22, 24, 26, 28, 30, 32, 34, 36, 38, 40"
+   },
+   "reviews": [],
+   "school": {
+    "slug": "deogiri-global-academy",
+    "name": "Deogiri Global Academy"
+   }
+  },
+  {
+   "slug": "deogiri-global-academy-skirt",
+   "name": "Deogiri Global Academy – Pleated Skirt",
+   "description": "Pleated Skirt for Deogiri Global Academy students, in all sizes. Made to the school's uniform pattern; ask us at the Gulmandi store if the uniform has changed this year.",
+   "price": 499,
+   "salePrice": null,
+   "images": [
+    "/images/products/school-skirt-navy-pleated.webp"
+   ],
+   "category": "Trousers, Skirts & Pinafores",
+   "categorySlug": "school-bottoms",
+   "brand": "Crystal Readymade",
+   "inStock": true,
+   "quantity": 22,
+   "specifications": {
+    "Fabric": "Poly-viscose",
+    "Waist": "Adjustable",
+    "Sizes": "20, 22, 24, 26, 28, 30, 32, 34, 36, 38, 40"
+   },
+   "reviews": [],
+   "school": {
+    "slug": "deogiri-global-academy",
+    "name": "Deogiri Global Academy"
+   }
+  },
+  {
+   "slug": "deogiri-global-academy-tie",
+   "name": "Deogiri Global Academy – Tie",
+   "description": "Tie for Deogiri Global Academy students, in all sizes. Made to the school's uniform pattern; ask us at the Gulmandi store if the uniform has changed this year.",
+   "price": 149,
+   "salePrice": null,
+   "images": [
+    "/images/products/school-tie-belt-set.webp"
+   ],
+   "category": "Uniform Accessories",
+   "categorySlug": "school-accessories",
+   "brand": "Crystal Readymade",
+   "inStock": true,
+   "quantity": 33,
+   "specifications": {
+    "Tie": "Elastic ready-knot",
+    "Sizes": "Junior, Senior"
+   },
+   "reviews": [],
+   "school": {
+    "slug": "deogiri-global-academy",
+    "name": "Deogiri Global Academy"
+   }
+  },
+  {
+   "slug": "deogiri-global-academy-belt",
+   "name": "Deogiri Global Academy – Belt",
+   "description": "Belt for Deogiri Global Academy students, in all sizes. Made to the school's uniform pattern; ask us at the Gulmandi store if the uniform has changed this year.",
+   "price": 179,
+   "salePrice": null,
+   "images": [
+    "/images/products/school-tie-belt-set.webp"
+   ],
+   "category": "Uniform Accessories",
+   "categorySlug": "school-accessories",
+   "brand": "Crystal Readymade",
+   "inStock": true,
+   "quantity": 44,
+   "specifications": {
+    "Buckle": "Metal",
+    "Sizes": "Small, Medium, Large"
+   },
+   "reviews": [],
+   "school": {
+    "slug": "deogiri-global-academy",
+    "name": "Deogiri Global Academy"
+   }
+  },
+  {
+   "slug": "riverdale-high-school-shirt-half",
+   "name": "Riverdale High School – Half Sleeve Shirt",
+   "description": "Half Sleeve Shirt for Riverdale High School students, in all sizes. Made to the school's uniform pattern; ask us at the Gulmandi store if the uniform has changed this year.",
+   "price": 439,
+   "salePrice": null,
+   "images": [
+    "/images/products/school-shirt-white-half-sleeve.webp"
+   ],
+   "category": "Shirts & Blouses",
+   "categorySlug": "school-shirts",
+   "brand": "Crystal Readymade",
+   "inStock": true,
+   "quantity": 48,
+   "specifications": {
+    "Fabric": "Poly-cotton, easy iron",
+    "Sizes": "20, 22, 24, 26, 28, 30, 32, 34, 36, 38, 40"
+   },
+   "reviews": [],
+   "school": {
+    "slug": "riverdale-high-school",
+    "name": "Riverdale High School"
+   }
+  },
+  {
+   "slug": "riverdale-high-school-trousers",
+   "name": "Riverdale High School – Trousers",
+   "description": "Trousers for Riverdale High School students, in all sizes. Made to the school's uniform pattern; ask us at the Gulmandi store if the uniform has changed this year.",
+   "price": 569,
+   "salePrice": null,
+   "images": [
+    "/images/products/school-trousers-grey.webp"
+   ],
+   "category": "Trousers, Skirts & Pinafores",
+   "categorySlug": "school-bottoms",
+   "brand": "Crystal Readymade",
+   "inStock": true,
+   "quantity": 59,
+   "specifications": {
+    "Fabric": "Poly-viscose",
+    "Waist": "Adjustable",
+    "Sizes": "20, 22, 24, 26, 28, 30, 32, 34, 36, 38, 40"
+   },
+   "reviews": [],
+   "school": {
+    "slug": "riverdale-high-school",
+    "name": "Riverdale High School"
+   }
+  },
+  {
+   "slug": "riverdale-high-school-pinafore",
+   "name": "Riverdale High School – Pinafore",
+   "description": "Pinafore for Riverdale High School students, in all sizes. Made to the school's uniform pattern; ask us at the Gulmandi store if the uniform has changed this year.",
+   "price": 619,
+   "salePrice": null,
+   "images": [
+    "/images/products/school-pinafore-navy.webp"
+   ],
+   "category": "Trousers, Skirts & Pinafores",
+   "categorySlug": "school-bottoms",
+   "brand": "Crystal Readymade",
+   "inStock": true,
+   "quantity": 29,
+   "specifications": {
+    "Fabric": "Poly-viscose",
+    "Sizes": "20, 22, 24, 26, 28, 30, 32, 34, 36, 38, 40"
+   },
+   "reviews": [],
+   "school": {
+    "slug": "riverdale-high-school",
+    "name": "Riverdale High School"
+   }
+  },
+  {
+   "slug": "riverdale-high-school-belt",
+   "name": "Riverdale High School – Belt",
+   "description": "Belt for Riverdale High School students, in all sizes. Made to the school's uniform pattern; ask us at the Gulmandi store if the uniform has changed this year.",
+   "price": 199,
+   "salePrice": null,
+   "images": [
+    "/images/products/school-tie-belt-set.webp"
+   ],
+   "category": "Uniform Accessories",
+   "categorySlug": "school-accessories",
+   "brand": "Crystal Readymade",
+   "inStock": true,
+   "quantity": 40,
+   "specifications": {
+    "Buckle": "Metal",
+    "Sizes": "Small, Medium, Large"
+   },
+   "reviews": [],
+   "school": {
+    "slug": "riverdale-high-school",
+    "name": "Riverdale High School"
+   }
+  },
+  {
+   "slug": "riverdale-high-school-track-pants",
+   "name": "Riverdale High School – Track Pants",
+   "description": "Track Pants for Riverdale High School students, in all sizes. Made to the school's uniform pattern; ask us at the Gulmandi store if the uniform has changed this year.",
+   "price": 569,
+   "salePrice": null,
+   "images": [
+    "/images/products/school-track-pants-navy.webp"
+   ],
+   "category": "Sports & PE Wear",
+   "categorySlug": "school-sportswear",
+   "brand": "Crystal Readymade",
+   "inStock": true,
+   "quantity": 51,
+   "specifications": {
+    "Fabric": "Polyester knit",
+    "Waist": "Elastic with drawcord",
+    "Sizes": "20, 22, 24, 26, 28, 30, 32, 34, 36, 38, 40"
+   },
+   "reviews": [],
+   "school": {
+    "slug": "riverdale-high-school",
+    "name": "Riverdale High School"
+   }
+  },
+  {
+   "slug": "podar-international-school-shirt-half",
+   "name": "Podar International School – Half Sleeve Shirt",
+   "description": "Half Sleeve Shirt for Podar International School students, in all sizes. Made to the school's uniform pattern; ask us at the Gulmandi store if the uniform has changed this year.",
+   "price": 459,
+   "salePrice": null,
+   "images": [
+    "/images/products/school-shirt-white-half-sleeve.webp"
+   ],
+   "category": "Shirts & Blouses",
+   "categorySlug": "school-shirts",
+   "brand": "Crystal Readymade",
+   "inStock": true,
+   "quantity": 55,
+   "specifications": {
+    "Fabric": "Poly-cotton, easy iron",
+    "Sizes": "20, 22, 24, 26, 28, 30, 32, 34, 36, 38, 40"
+   },
+   "reviews": [],
+   "school": {
+    "slug": "podar-international-school",
+    "name": "Podar International School"
+   }
+  },
+  {
+   "slug": "podar-international-school-trousers",
+   "name": "Podar International School – Trousers",
+   "description": "Trousers for Podar International School students, in all sizes. Made to the school's uniform pattern; ask us at the Gulmandi store if the uniform has changed this year.",
+   "price": 589,
+   "salePrice": null,
+   "images": [
+    "/images/products/school-trousers-grey.webp"
+   ],
+   "category": "Trousers, Skirts & Pinafores",
+   "categorySlug": "school-bottoms",
+   "brand": "Crystal Readymade",
+   "inStock": true,
+   "quantity": 25,
+   "specifications": {
+    "Fabric": "Poly-viscose",
+    "Waist": "Adjustable",
+    "Sizes": "20, 22, 24, 26, 28, 30, 32, 34, 36, 38, 40"
+   },
+   "reviews": [],
+   "school": {
+    "slug": "podar-international-school",
+    "name": "Podar International School"
+   }
+  },
+  {
+   "slug": "podar-international-school-skirt",
+   "name": "Podar International School – Pleated Skirt",
+   "description": "Pleated Skirt for Podar International School students, in all sizes. Made to the school's uniform pattern; ask us at the Gulmandi store if the uniform has changed this year.",
+   "price": 549,
+   "salePrice": null,
+   "images": [
+    "/images/products/school-skirt-navy-pleated.webp"
+   ],
+   "category": "Trousers, Skirts & Pinafores",
+   "categorySlug": "school-bottoms",
+   "brand": "Crystal Readymade",
+   "inStock": true,
+   "quantity": 36,
+   "specifications": {
+    "Fabric": "Poly-viscose",
+    "Waist": "Adjustable",
+    "Sizes": "20, 22, 24, 26, 28, 30, 32, 34, 36, 38, 40"
+   },
+   "reviews": [],
+   "school": {
+    "slug": "podar-international-school",
+    "name": "Podar International School"
+   }
+  },
+  {
+   "slug": "podar-international-school-tie",
+   "name": "Podar International School – Tie",
+   "description": "Tie for Podar International School students, in all sizes. Made to the school's uniform pattern; ask us at the Gulmandi store if the uniform has changed this year.",
+   "price": 179,
+   "salePrice": null,
+   "images": [
+    "/images/products/school-tie-belt-set.webp"
+   ],
+   "category": "Uniform Accessories",
+   "categorySlug": "school-accessories",
+   "brand": "Crystal Readymade",
+   "inStock": true,
+   "quantity": 47,
+   "specifications": {
+    "Tie": "Elastic ready-knot",
+    "Sizes": "Junior, Senior"
+   },
+   "reviews": [],
+   "school": {
+    "slug": "podar-international-school",
+    "name": "Podar International School"
+   }
+  },
+  {
+   "slug": "podar-international-school-sports-tshirt",
+   "name": "Podar International School – Sports T-Shirt",
+   "description": "Sports T-Shirt for Podar International School students, in all sizes. Made to the school's uniform pattern; ask us at the Gulmandi store if the uniform has changed this year.",
+   "price": 409,
+   "salePrice": null,
+   "images": [
+    "/images/products/school-sports-tshirt.webp"
+   ],
+   "category": "Sports & PE Wear",
+   "categorySlug": "school-sportswear",
+   "brand": "Crystal Readymade",
+   "inStock": true,
+   "quantity": 58,
+   "specifications": {
+    "Fabric": "Quick-dry polyester",
+    "Sizes": "20, 22, 24, 26, 28, 30, 32, 34, 36, 38, 40"
+   },
+   "reviews": [],
+   "school": {
+    "slug": "podar-international-school",
+    "name": "Podar International School"
+   }
+  },
+  {
+   "slug": "podar-international-school-sweater",
+   "name": "Podar International School – V-Neck Sweater",
+   "description": "V-Neck Sweater for Podar International School students, in all sizes. Made to the school's uniform pattern; ask us at the Gulmandi store if the uniform has changed this year.",
+   "price": 859,
+   "salePrice": null,
+   "images": [
+    "/images/products/school-v-neck-sweater-navy.webp"
+   ],
+   "category": "Uniform Accessories",
+   "categorySlug": "school-accessories",
+   "brand": "Crystal Readymade",
+   "inStock": true,
+   "quantity": 28,
+   "specifications": {
+    "Fabric": "Acrylic wool blend",
+    "Sizes": "20, 22, 24, 26, 28, 30, 32, 34, 36, 38, 40"
+   },
+   "reviews": [],
+   "school": {
+    "slug": "podar-international-school",
+    "name": "Podar International School"
+   }
+  }
+ ]
+}

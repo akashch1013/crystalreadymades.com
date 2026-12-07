@@ -13,6 +13,7 @@ import { useToast } from "../../contexts/ToastContext";
 import { Order, OrderStatus } from "../../types";
 import { formatPrice, API_BASE, orderCustomerName, statusBadgeClass } from '../../config';
 import { useConfirm } from '../../contexts/ConfirmContext';
+import { usePrivatePageMeta } from '../../hooks/usePageMeta';
 
 type AdminReview = {
   id: string | number;
@@ -1089,6 +1090,7 @@ const Analytics: React.FC = () => {
 
 const AdminDashboardPage: React.FC = () => {
   const { isAuthenticated, isAdmin } = useAuth();
+  usePrivatePageMeta(); // keeps each admin screen's own title; just never indexed
 
   if (!isAuthenticated || !isAdmin) {
     return <Navigate to="/login" replace />;

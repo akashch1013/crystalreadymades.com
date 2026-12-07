@@ -3,6 +3,7 @@ import Hero from '../components/home/Hero';
 import FeaturedCategories from '../components/home/FeaturedCategories';
 import FeaturedProducts from '../components/home/FeaturedProducts';
 import BrandStory from '../components/home/BrandStory';
+import { useStaticPageMeta } from '../hooks/usePageMeta';
 // import Testimonials from '../components/home/Testimonials';
 // import Newsletter from '../components/home/Newsletter';
 
@@ -19,12 +20,14 @@ const SectionDivider: React.FC = () => (
 );
 
 const HomePage: React.FC = () => {
-  React.useEffect(() => {
-    document.title = 'Crystal Readymade Garments | Clothing & School Uniforms';
-  }, []);
+  useStaticPageMeta('/');
 
   return (
     <div>
+      {/* The page's one main heading; the hero carousel's slide titles are h2s. */}
+      <h1 className="sr-only">
+        Crystal Readymade Garments: clothing and school uniforms in Gulmandi, Chhatrapati Sambhajinagar
+      </h1>
       <Hero />
       <FeaturedCategories />
       <FeaturedProducts />

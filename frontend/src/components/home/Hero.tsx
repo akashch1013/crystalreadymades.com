@@ -94,10 +94,10 @@ const Hero: React.FC = () => {
                    style={{ animationDelay: '0.2s' }}>
                   {slide.subtitle}
                 </p>
-                <h1 className="h1 text-text mb-3 md:mb-5 transform translate-y-4 opacity-0 animate-fade-in text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-bold leading-tight"
+                <h2 className="h1 text-text mb-3 md:mb-5 transform translate-y-4 opacity-0 animate-fade-in text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-bold leading-tight"
                    style={{ animationDelay: '0.4s' }}>
                   {slide.title}
-                </h1>
+                </h2>
                 <p className="text-muted mb-6 md:mb-8 transform translate-y-4 opacity-0 animate-fade-in text-sm sm:text-base md:text-lg max-w-sm mx-auto md:max-w-none md:mx-0 hidden md:block"
                    style={{ animationDelay: '0.6s' }}>
                   {slide.description}

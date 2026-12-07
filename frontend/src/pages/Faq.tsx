@@ -1,12 +1,22 @@
 import { useEffect } from 'react';
 import { useLocation, Link } from 'react-router-dom';
 import { HelpCircle, Truck, RefreshCcw, CreditCard, ChevronDown, Sparkles, MessageCircle } from 'lucide-react';
+import { FAQ_CATEGORIES } from '../data/faq';
+import { useStaticPageMeta } from '../hooks/usePageMeta';
+
+/** Icon per FAQ section (the questions themselves live in src/data/faq.js). */
+const FAQ_ICONS: Record<string, JSX.Element> = {
+  shipping: <Truck size={24} />,
+  orders: <CreditCard size={24} />,
+  returns: <RefreshCcw size={24} />,
+};
 
 /**
  * CrystalReadymade - FAQ Page
  * 100% Aesthetic Match: White & Pink theme, Modern Retail Layout
  */
 export const FAQ = () => {
+  useStaticPageMeta('/faq');
   const { hash } = useLocation();
 
   useEffect(() => {
@@ -19,35 +29,10 @@ export const FAQ = () => {
     }
   }, [hash]);
 
-  const faqCategories = [
-    {
-      id: "shipping",
-      icon: <Truck size={24} />,
-      title: "Shipping & Delivery",
-      questions: [
-        { q: "How long does delivery take in Chhatrapati Sambhajinagar?", a: "Orders are usually delivered within 7-10 business days of being placed, including 2-3 days to prepare and quality-check your order. Custom-tailored uniforms may take longer. You can also collect from our Gulmandi store." },
-        { q: "Do you ship across India?", a: "Yes, we ship our readymade collections pan-India via our trusted courier partners." }
-      ]
-    },
-    {
-      id: "orders",
-      icon: <CreditCard size={24} />,
-      title: "Payments & Orders",
-      questions: [
-        { q: "What payment methods do you accept?", a: "We accept all major Credit/Debit cards, UPI, and Net Banking. For in-store purchases at Aurangapura, we also accept cash." },
-        { q: "Can I modify my order after placing it?", a: "Standard readymade orders can be modified within 2 hours. Custom-tailored uniforms cannot be modified once the cutting process begins." }
-      ]
-    },
-    {
-      id: "returns",
-      icon: <RefreshCcw size={24} />,
-      title: "Returns & Exchanges",
-      questions: [
-        { q: "What is your return policy for e-commerce orders?", a: "Readymade garments can be returned within 7 days of delivery, unused and with tags intact. Refunds go back to your original payment method within 5-7 business days of us receiving the item. See our Refund Policy for details." },
-        { q: "Are custom uniforms returnable?", a: "Custom uniforms are non-returnable as they are made to your specific measurements, but we offer free alterations for 7 days." }
-      ]
-    }
-  ];
+  const faqCategories = FAQ_CATEGORIES.map((category) => ({
+    ...category,
+    icon: FAQ_ICONS[category.id] ?? <HelpCircle size={24} />,
+  }));
 
   return (
     <div className="page">
@@ -116,7 +101,7 @@ export const FAQ = () => {
             </p>
             
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
-              <Link to="/aboutus#contact" className="btn btn-primary text-center">
+              <Link to="/our-story#contact" className="btn btn-primary text-center">
                 Contact Support
               </Link>
               <a href="mailto:support@crystalreadymades.com" className="btn btn-secondary text-center">

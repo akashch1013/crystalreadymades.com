@@ -58,7 +58,7 @@ const Hero: React.FC = () => {
   const currentSlideData = slides[currentSlide];
 
   return (
-    <section className="relative h-[70vh] min-h-[500px] overflow-hidden bg-bg">
+    <section className="relative h-[70vh] min-h-[500px] md:max-h-[680px] overflow-hidden bg-bg">
       {slides.map((slide, index) => (
         <div
           key={slide.id}
@@ -68,8 +68,6 @@ const Hero: React.FC = () => {
         >
           {/* Mobile Gradient */}
           <div className="absolute inset-0 bg-gradient-to-t from-bg via-bg/60 to-transparent z-10 md:hidden"></div>
-          {/* Desktop Gradient */}
-          <div className="absolute inset-0 bg-gradient-to-r from-bg/90 via-bg/60 to-transparent z-10 hidden md:block"></div>
 
           {/* Mobile Image */}
           <img
@@ -77,16 +75,21 @@ const Hero: React.FC = () => {
             alt={slide.title}
             className="w-full h-full object-cover md:hidden object-center"
           />
-          {/* Desktop Image */}
-          <img
-            src={slide.image}
-            alt={slide.title}
-            className="w-full h-full object-cover hidden md:block object-center"
-          />
+          {/* Desktop Image: the photo keeps (roughly) its own 3:2 shape in the right-hand panel,
+              anchored to the products, instead of being stretched across the whole banner and
+              cropped top and bottom. A short fade blends its edge into the text side. */}
+          <div className="absolute inset-y-0 right-0 hidden md:block w-[62%] lg:w-[60%]">
+            <img
+              src={slide.image}
+              alt={slide.title}
+              className="h-full w-full object-cover object-[85%_70%]"
+            />
+            <div className="absolute inset-y-0 left-0 w-1/4 bg-gradient-to-r from-bg to-transparent"></div>
+          </div>
           
           <div className="absolute inset-0 z-20 flex items-end pb-[70px] sm:pb-24 md:items-center md:pb-0">
             <div className="container mx-auto px-6 md:px-10">
-              <div className="max-w-xl mx-auto text-center md:text-left md:mx-0">
+              <div className="max-w-xl md:max-w-[min(36rem,40vw)] mx-auto text-center md:text-left md:mx-0">
                 <p className="caption text-brand mb-2 md:mb-3 transform translate-y-4 opacity-0 animate-fade-in text-xs sm:text-sm font-semibold tracking-wider"
                    style={{ animationDelay: '0.2s' }}>
                   {slide.subtitle}

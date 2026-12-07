@@ -844,7 +844,9 @@ class PaymentCreateOrderView(APIView):
         if not updated:
             return Response({'detail': 'This order can no longer be paid'}, status=status.HTTP_409_CONFLICT)
 
-        return Response({'order': response_data}, status=status.HTTP_201_CREATED)
+        # key_id is Razorpay's public key; the browser needs it to open the
+        # payment window, so the site doesn't need it baked in at build time.
+        return Response({'order': response_data, 'key_id': settings.RAZORPAY_KEY_ID}, status=status.HTTP_201_CREATED)
 
 
 class PaymentVerifyView(APIView):

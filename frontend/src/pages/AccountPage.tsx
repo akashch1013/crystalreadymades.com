@@ -403,9 +403,8 @@ const AccountPage: React.FC = () => {
     document.title = 'My Account | CrystalReadymade';
   }, []);
 
-  const handleAddressSubmit = (address: any) => {
-    console.log('Submitting address:', address);
-  };
+  // The address form saves through the API itself; nothing more to do here.
+  const handleAddressSubmit = () => {};
 
   if (!isAuthenticated || !user) {
     return <Navigate to="/login" replace />;

@@ -290,6 +290,7 @@ class PaymentTests(OrderTestBase):
         self.assertEqual(resp.status_code, 201, resp.content)
         sent = json.loads(urlopen.call_args[0][0].data)
         self.assertEqual(sent['amount'], 22599)  # 225.99 from the server-side Order
+        self.assertEqual(resp.json()['keyId'], 'rzp_test_dummy')  # public key for the payment window
         self.assertEqual(Order.objects.get(id=order_id).razorpay_order_id, 'order_RZP_A')
 
     def test_create_payment_rejects_other_users_order(self):

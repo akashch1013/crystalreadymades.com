@@ -99,7 +99,7 @@ class BrevoTests(TestCase):
         body = json.loads(req.data.decode('utf-8'))
         self.assertEqual(body['sender'], {'name': 'Crystal Readymade', 'email': 'support@crystalreadymades.com'})
         self.assertEqual(body['to'], [{'email': 'meera@example.com'}])
-        self.assertEqual(body['subject'], 'Verify your Crystal Readymade account')
+        self.assertEqual(body['subject'], 'Your Crystal Readymade verification code')
         self.assertIn('123456', body['textContent'])
         self.assertIn('123456', body['htmlContent'])
         self.assertEqual(len(mail.outbox), 0)

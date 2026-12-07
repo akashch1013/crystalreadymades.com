@@ -14,6 +14,7 @@ interface RazorpayOrderResponse {
     amount: number;
     currency: string;
   };
+  keyId?: string;
 }
 
 interface RazorpayOptions {
@@ -46,7 +47,7 @@ interface RazorpayOptions {
  */
 export const createRazorpayOrder = async (
   dbOrderId: string
-): Promise<{ razorpayOrderId: string; amount: number }> => {
+): Promise<{ razorpayOrderId: string; amount: number; keyId?: string }> => {
   try {
     const response = await axios.post<RazorpayOrderResponse>(
       `${API_BASE_URL}/api/payment/create-order`,
@@ -62,7 +63,7 @@ export const createRazorpayOrder = async (
       throw new Error('Invalid Razorpay order response');
     }
 
-    return { razorpayOrderId, amount };
+    return { razorpayOrderId, amount, keyId: response.data?.keyId };
   } catch (error) {
     console.error('Failed to create Razorpay order:', error);
     throw new Error(apiErrorMessage(error, 'Could not start the payment. Please try again.'));

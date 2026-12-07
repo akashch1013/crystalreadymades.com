@@ -137,8 +137,6 @@ const CheckoutForm: React.FC<CheckoutFormProps> = ({ onSuccess }) => {
         return;
       }
 
-      const razorpayKey = import.meta.env.VITE_RAZORPAY_KEY_ID;
-      if (!razorpayKey) throw new Error('Online payment is not available right now. Please try Cash on Delivery.');
 
       // Step 2: Create the DB order (status 'pending', payment 'pending'), or reuse the unpaid one
       // from a previous attempt with the same cart, coupon and address.
@@ -150,7 +148,7 @@ const CheckoutForm: React.FC<CheckoutFormProps> = ({ onSuccess }) => {
       }
 
       // Step 3: Create the Razorpay order; the backend charges the DB order's server total.
-      let razorpayOrder: { razorpayOrderId: string; amount: number };
+      let razorpayOrder: { razorpayOrderId: string; amount: number; keyId?: string };
       try {
         razorpayOrder = await createRazorpayOrder(order.id);
       } catch (err) {
@@ -163,6 +161,10 @@ const CheckoutForm: React.FC<CheckoutFormProps> = ({ onSuccess }) => {
       }
       const dbOrderId = order.id;
       const paidTotal = order.total;
+
+      // The API sends Razorpay's public key with the order; the build-time value is a fallback.
+      const razorpayKey = razorpayOrder.keyId || import.meta.env.VITE_RAZORPAY_KEY_ID;
+      if (!razorpayKey) throw new Error('Online payment is not available right now. Please try Cash on Delivery.');
 
       // Build prefill
       const prefill: any = {};

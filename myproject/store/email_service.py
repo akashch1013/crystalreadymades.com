@@ -599,7 +599,7 @@ def send_order_placed(user_name: str, to_email: str, order):
     )
     html_body = _html_wrap(subject, f"""
       {_eyebrow('Order confirmed')}
-      {_heading(f'Thank you, {_e(first)}.', 'It’s ours to pack now.')}
+      {_heading(f'Thank you, {_e(first)}. Your order is', 'confirmed')}
       {_para('We’ve received your order and our team is getting it ready. We’ll email you again as soon as it ships.', margin='0')}
       {_meta_row([('Order', f'#{order.id}'), ('Placed on', _order_date(order)), ('Payment', _payment_label(order))])}
       {_tracker(0)}
@@ -687,7 +687,7 @@ def send_order_status_update(user_name: str, to_email: str, order):
     html_body = _html_wrap(subject, f"""
       {_eyebrow(f"{cfg['eyebrow']} &middot; #{order.id}")}
       {_heading(plain, _e(accent))}
-      {_para(f'Hi <strong style="color:{INK};">{_e(first)}</strong>, {cfg["message"]}', margin='0')}
+      {_para(f'Hi <strong style="color:{INK};">{_e(first)}</strong>. {cfg["message"]}', margin='0')}
       {progress}
       {tracking_html}
       {_divider('24px 0 4px')}

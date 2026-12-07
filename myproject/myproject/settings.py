@@ -203,20 +203,28 @@ JSON_CAMEL_CASE = {
 CORS_ALLOW_ALL_ORIGINS = os.environ.get("CORS_ALLOW_ALL_ORIGINS") == 'True'
 CORS_ALLOW_CREDENTIALS = os.environ.get("CORS_ALLOW_CREDENTIALS") == 'True'
 
+# The store's own web addresses are always allowed to call the API; the
+# CORS_ALLOWED_ORIGINS / CSRF_TRUSTED_ORIGINS env vars add to this list.
+STORE_ORIGINS = [
+    'https://crystalreadymades.com',
+    'https://www.crystalreadymades.com',
+    'https://crystalreadymades.onrender.com',
+]
+
 # Allowed origins list
-CORS_ALLOWED_ORIGINS = [
-    origin.strip()
+CORS_ALLOWED_ORIGINS = list(dict.fromkeys([
+    origin.strip().rstrip('/')
     for origin in os.environ.get("CORS_ALLOWED_ORIGINS", "").split(",")
     if origin.strip()
-]
+] + STORE_ORIGINS))
 
 APPEND_SLASH = False
 
-CSRF_TRUSTED_ORIGINS = [
-    origin.strip()
+CSRF_TRUSTED_ORIGINS = list(dict.fromkeys([
+    origin.strip().rstrip('/')
     for origin in os.getenv("CSRF_TRUSTED_ORIGINS", "").split(",")
     if origin.strip()
-]
+] + STORE_ORIGINS))
 
 CSRF_COOKIE_SAMESITE = "None"
 CSRF_COOKIE_SECURE = True

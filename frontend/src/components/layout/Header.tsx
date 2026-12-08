@@ -151,7 +151,7 @@ const Header: React.FC = () => {
             >
               <ShoppingCart size={21} />
               {cartItemCount > 0 && (
-                <span className="absolute right-0.5 top-0.5 grid h-5 min-w-[1.25rem] place-items-center rounded-full bg-brand px-1 text-[11px] font-semibold text-white">
+                <span className="absolute right-0 top-0 bg-brand flex h-[18px] min-w-[18px] items-center justify-center rounded-full px-1 text-[10px] font-semibold leading-none tabular-nums text-white ring-2 ring-surface">
                   {cartItemCount}
                 </span>
               )}
@@ -214,7 +214,7 @@ const Header: React.FC = () => {
             <Link to="/cart" className="relative mr-4 text-muted" aria-label="Cart">
               <ShoppingCart size={22} />
               {cartItemCount > 0 && (
-                <span className="absolute -top-2 -right-2 bg-brand text-white text-xs rounded-full w-5 h-5 flex items-center justify-center">
+                <span className="absolute -top-2 -right-2 bg-brand flex h-[18px] min-w-[18px] items-center justify-center rounded-full px-1 text-[10px] font-semibold leading-none tabular-nums text-white ring-2 ring-surface">
                   {cartItemCount}
                 </span>
               )}

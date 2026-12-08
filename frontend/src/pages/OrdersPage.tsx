@@ -104,7 +104,7 @@ const OrdersPage: React.FC = () => {
                           </span>
                         )}
                         {item.quantity > 1 && (
-                          <span className="absolute -top-2 -right-2 bg-text text-white text-xs rounded-full w-5 h-5 flex items-center justify-center">
+                          <span className="absolute -top-2 -right-2 bg-text flex h-[18px] min-w-[18px] items-center justify-center rounded-full px-1 text-[10px] font-semibold leading-none tabular-nums text-white ring-2 ring-surface">
                             {item.quantity}
                           </span>
                         )}
